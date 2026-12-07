@@ -209,6 +209,7 @@
       if (x.kind === "surprise") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + l.nSurprise + '</span><button type="button" class="bp-link" data-scratch="' + x.id + '">' + l.surpriseOpen + "</button></div>";
       if (x.kind === "reward") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + esc(l.nReward.replace("{l}", x.label)) + "</span></div>";
       if (x.kind === "nextcut" || x.kind === "consult") return p4Note(x);
+      if (x.kind === "birthday") return p5Note(x);
       if (x.kind === "vip") return '<div class="my-note"><i aria-hidden="true">👑</i><span><b>' + l.nVip + "</b><br>" + esc(x.text) + "</span></div>";
       return "";
     }).join("");
@@ -277,7 +278,7 @@
   function openApCard(id) {
     var l = L(), a = apptById(id); if (!a) return;
     var name = S.data.name || "";
-    sheet('<div class="apc"><div class="apc-top"><img src="/images/logo.png" alt="il.cutzz"><span class="apc-ref">' + l.apRef + " · " + esc(a.ref) + '</span></div><h3>' + esc(svcName(a.service)) + '</h3><div class="apc-when"><b dir="ltr">' + a.time + '</b><span class="my-muted">' + esc(dLong(a.date)) + "</span></div>" +
+    sheet('<div class="apc"><div class="apc-top"><img src="/images/logo-mark.png" alt="il.cutzz"><span class="apc-ref">' + l.apRef + " · " + esc(a.ref) + '</span></div><h3>' + esc(svcName(a.service)) + '</h3><div class="apc-when"><b dir="ltr">' + a.time + '</b><span class="my-muted">' + esc(dLong(a.date)) + "</span></div>" +
       '<p style="margin:12px 0 0">' + liveBadge(a) + '</p><p class="my-muted" style="margin:10px 0 0">📍 ' + (lang() === "he" ? ADDR.he : ADDR.en) + '</p><div class="apc-name"><span>' + esc(name) + "</span><span>" + a.durationMin + (lang() === "he" ? " דק׳" : " min") + "</span></div></div>" +
       '<div class="my-row"><button type="button" class="my-chip" data-ics-sheet>' + ICON.cal + l.apApple + '</button><a class="my-chip" href="' + esc(a.google) + '" target="_blank" rel="noopener">' + ICON.cal + l.apGoogle + "</a>" +
       '<button type="button" class="my-chip" data-share-appt>' + l.apShare + '</button><button type="button" class="my-chip" data-download>' + l.apDownload + "</button></div>" + locBlock(), function (box) {
@@ -439,7 +440,7 @@
 
   function viewClub() {
     var l = L(), d = S.data, h = '<h1 class="my-hello">' + l.tabs[2] + "</h1>";
-    h += '<section class="my-sec">' + clubCard() + "</section>";
+    h += '<section class="my-sec">' + clubCard() + "</section>" + loyaltySections();
     if (d.club || (d.rewards || []).length) {
       h += '<section class="my-sec"><h2>' + l.rewards + '</h2><div class="my-card">' + ((d.rewards || []).length ? d.rewards.map(function (r) {
         if (r.hidden) return '<div class="my-reward"><span>🎁 ' + l.surprise + '</span><button type="button" class="bp-btn sm" data-scratch="' + r.id + '">' + l.surpriseOpen + "</button></div>";
@@ -779,6 +780,96 @@
   }
   function readFile(inp) { return inp && inp.files && inp.files[0] ? resizeImage(inp.files[0]) : Promise.resolve(null); }
 
+  // ───────── Phase 5 — loyalty (points, levels, offers, drops, challenges, rewards shop, membership, birthday) ─────────
+  var P5 = {
+    he: {
+      lvlH: "הרמה שלי", lvlNone: "עוד לא הגעת לרמה הראשונה", lvlNext: "עוד {n} ביקורים ל־{l}", lvlTop: "הגעת לרמה הגבוהה ביותר ✦", lvlBen: "ההטבות ברמה שלך", lvlVisits: "{n} ביקורים",
+      ptsH: "הנקודות שלי", ptsBal: "נקודות", ptsEarned: "נצברו", ptsRedeemed: "מומשו", ptsPer: "כל ביקור שהושלם = {n} נקודות", ptsHist: "היסטוריה", ptsNoHist: "עוד אין תנועות.", rs: { visit: "ביקור", redeem: "מימוש", adjust: "עדכון מהמספרה" }, ptsNext: "עוד {n} נקודות ל־{t}",
+      shopH: "il.cutzz REWARDS", shopSub: "ממירים נקודות להטבות שהמספרה אישרה. ההטבה תופיע ברשימת ההטבות שלך ותמומש במספרה.", shopCost: "{n} נק׳", shopLeft: "נשארו {n}", shopOut: "אזל", shopGo: "המרה", shopQ: "להמיר {n} נקודות ל״{t}״?", shopOk: "ההטבה נוספה להטבות שלך ✓",
+      offH: "הצעות בשבילך", dropH: "il.cutzz DROPS", offUntil: "בתוקף עד {d}", offFrom: "מ־{d}", offLeft: "נשארו {n}", offOut: "אזל", offClaim: "לקבלת ההטבה", offClaimed: "התקבלה ✓", offBook: "לקביעת תור", offOk: "ההטבה נוספה להטבות שלך ✓",
+      chH: "il.cutzz CHALLENGES", chM: { visits: "ביקורים", reviews: "ביקורות", referrals: "חברים שהגיעו" }, chReward: "פרס: {r}", chDone: "הושלם ✓", chSoon: "מתחיל ב־{d}", chUntil: "עד {d}",
+      memH: "המנוי שלי", memLeft: "נשארו לך {n} מתוך {t} תספורות החודש", memSince: "מנוי מאז {d}", memUntil: "עד {d}", plansH: "מנויים חודשיים", plansSub: "להצטרפות פונים למספרה. אין חיוב אונליין.", planPer: "{n} תספורות בחודש", planMonths: "ל־{n} חודשים", perMonth: "₪{n} לחודש",
+      bdH: "יום ההולדת שלי", bdSub: "לא חובה. אם תוסיף, נאחל לך מזל טוב{b}.", bdBen: " ונכין לך הטבה", bdSave: "שמירה", bdDel: "הסרה", bdHappy: "מזל טוב! 🎂 כל צוות il.cutzz מאחל לך יום הולדת שמח", bdNear: "יום ההולדת שלך מתקרב 🎂", bdGift: "ההטבה שלך: {b}. היא מחכה ברשימת ההטבות.",
+      comeback: "התגעגענו! מי שלא ביקר {n} ימים מקבל הטבת חזרה ברשימת ההטבות.",
+      eOff: { not_eligible: "ההטבה הזו לא זמינה לרמה שלך.", already: "כבר קיבלת את ההטבה הזו.", sold_out: "ההטבה אזלה.", not_found: "ההטבה כבר לא זמינה.", points: "אין מספיק נקודות." }
+    },
+    en: {
+      lvlH: "My level", lvlNone: "You haven't reached the first level yet", lvlNext: "{n} more visits to {l}", lvlTop: "You're at the top level ✦", lvlBen: "Your level benefits", lvlVisits: "{n} visits",
+      ptsH: "My points", ptsBal: "points", ptsEarned: "Earned", ptsRedeemed: "Redeemed", ptsPer: "Each completed visit = {n} points", ptsHist: "History", ptsNoHist: "No activity yet.", rs: { visit: "Visit", redeem: "Redeemed", adjust: "Shop adjustment" }, ptsNext: "{n} more points to {t}",
+      shopH: "il.cutzz REWARDS", shopSub: "Turn points into rewards the shop approved. They appear in your rewards and are used at the shop.", shopCost: "{n} pts", shopLeft: "{n} left", shopOut: "Out", shopGo: "Redeem", shopQ: "Redeem {n} points for \"{t}\"?", shopOk: "Added to your rewards ✓",
+      offH: "Offers for you", dropH: "il.cutzz DROPS", offUntil: "Valid until {d}", offFrom: "From {d}", offLeft: "{n} left", offOut: "Sold out", offClaim: "Get it", offClaimed: "Claimed ✓", offBook: "Book", offOk: "Added to your rewards ✓",
+      chH: "il.cutzz CHALLENGES", chM: { visits: "visits", reviews: "reviews", referrals: "friends who came" }, chReward: "Reward: {r}", chDone: "Completed ✓", chSoon: "Starts {d}", chUntil: "Until {d}",
+      memH: "My membership", memLeft: "{n} of {t} haircuts left this month", memSince: "Member since {d}", memUntil: "until {d}", plansH: "Monthly memberships", plansSub: "Ask at the shop to join. No online billing.", planPer: "{n} haircuts a month", planMonths: "for {n} months", perMonth: "₪{n}/month",
+      bdH: "My birthday", bdSub: "Optional. If you add it, we'll wish you a happy birthday{b}.", bdBen: " with a treat", bdSave: "Save", bdDel: "Remove", bdHappy: "Happy birthday! 🎂 The whole il.cutzz team wishes you a great day", bdNear: "Your birthday is coming up 🎂", bdGift: "Your treat: {b}. It's waiting in your rewards.",
+      comeback: "We missed you! After {n} days away you get a comeback reward in your rewards list.",
+      eOff: { not_eligible: "This offer isn't available for your level.", already: "You already claimed this.", sold_out: "Sold out.", not_found: "No longer available.", points: "Not enough points." }
+    }
+  };
+  function Q() { return P5[lang()] || P5.he; }
+  var LVL = { silver: "SILVER", gold: "GOLD", black: "BLACK" };
+  function loyaltySections() {
+    var q = Q(), y = S.data.loyalty; if (!y) return "";
+    var h = "";
+    if (y.level) {
+      var lv = y.level, cur = lv.current ? LVL[lv.current.key] : null, pct = lv.next ? Math.round(100 * lv.visits / lv.next.minVisits) : 100;
+      h += '<section class="my-sec"><h2>' + q.lvlH + '</h2><div class="my-card my-level ' + (lv.current ? lv.current.key : "none") + '"><div class="my-level-top"><b>' + (cur || "—") + '</b><span class="my-muted">' + esc(q.lvlVisits.replace("{n}", lv.visits)) + "</span></div>" +
+        '<div class="my-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="' + pct + '"><i style="width:' + pct + '%"></i></div><p class="my-muted bp-small">' + (lv.next ? esc(q.lvlNext.replace("{n}", lv.next.remaining).replace("{l}", LVL[lv.next.key])) : q.lvlTop) + (lv.current ? "" : " · " + q.lvlNone) + "</p>" +
+        '<div class="my-tiers">' + lv.tiers.map(function (t) { return '<span class="my-badge' + (lv.visits >= t.minVisits ? " on" : "") + '">' + LVL[t.key] + " · " + t.minVisits + "</span>"; }).join("") + "</div>" +
+        (lv.benefits && lv.benefits.length ? '<h3 class="my-eyebrow" style="margin-top:12px">' + q.lvlBen + '</h3><ul class="my-benefits">' + lv.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "") + "</div></section>";
+    }
+    if (y.membership) {
+      var m = y.membership;
+      h += '<section class="my-sec"><h2>' + q.memH + '</h2><div class="my-card gold"><h3>' + esc(m.plan.name) + '</h3><p class="my-big-line">' + esc(q.memLeft.replace("{n}", m.remaining).replace("{t}", m.plan.haircutsPerMonth)) + '</p><p class="my-muted bp-small">' + esc(q.memSince.replace("{d}", dShort(m.since))) + (m.until ? " · " + esc(q.memUntil.replace("{d}", dShort(m.until))) : "") + "</p>" +
+        (m.plan.benefits.length ? '<ul class="my-benefits">' + m.plan.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "") + "</div></section>";
+    }
+    if (y.points) {
+      var p = y.points, next = (y.shop || []).filter(function (i) { return i.cost > p.balance; })[0];
+      h += '<section class="my-sec"><h2>' + q.ptsH + '</h2><div class="my-card"><div class="my-stats"><div><b>' + p.balance + "</b><span>" + q.ptsBal + "</span></div><div><b>" + p.earned + "</b><span>" + q.ptsEarned + "</span></div><div><b>" + p.redeemed + "</b><span>" + q.ptsRedeemed + "</span></div></div>" +
+        '<p class="my-muted bp-small" style="margin-top:10px">' + esc(q.ptsPer.replace("{n}", p.perVisit)) + (next ? " · " + esc(q.ptsNext.replace("{n}", next.cost - p.balance).replace("{t}", next.title)) : "") + "</p>" +
+        '<details class="my-details"><summary>' + q.ptsHist + "</summary>" + (p.history.length ? '<ul class="my-ledger">' + p.history.map(function (x) { return "<li><span>" + esc(q.rs[x.reason] || x.reason) + (x.label && x.reason !== "visit" ? " · " + esc(x.label) : "") + ' <small class="my-muted">' + esc(dShort(x.date)) + '</small></span><b class="' + (x.delta > 0 ? "plus" : "minus") + '" dir="ltr">' + (x.delta > 0 ? "+" : "") + x.delta + "</b></li>"; }).join("") + "</ul>" : '<p class="my-muted">' + q.ptsNoHist + "</p>") + "</details></div></section>";
+      if (y.shop && y.shop.length) h += '<section class="my-sec"><h2>' + q.shopH + '</h2><p class="my-muted">' + q.shopSub + '</p><div class="my-grid">' + y.shop.map(function (i) {
+        var out = i.stock != null && i.stock <= 0;
+        return '<div class="my-card my-shop"><h3>' + esc(i.title) + "</h3>" + (i.description ? '<p class="my-muted">' + esc(i.description) + "</p>" : "") + '<div class="my-row"><b class="my-cost">' + esc(q.shopCost.replace("{n}", i.cost)) + "</b>" + (i.stock != null ? '<span class="my-muted bp-small">' + (out ? q.shopOut : esc(q.shopLeft.replace("{n}", i.stock))) + "</span>" : "") +
+          '<button type="button" class="bp-btn sm" data-shop="' + i.id + '" data-cost="' + i.cost + '" data-title="' + esc(i.title) + '"' + (i.affordable ? "" : " disabled") + ">" + q.shopGo + "</button></div></div>";
+      }).join("") + "</div></section>";
+    }
+    var offerCard = function (o) {
+      var out = o.remaining === 0 && !o.claimed;
+      return '<div class="my-card my-offer' + (o.kind === "drop" ? " drop" : "") + '"><h3>' + esc(o.title) + "</h3>" + (o.description ? '<p class="my-muted">' + esc(o.description) + "</p>" : "") +
+        '<p class="my-muted bp-small">' + [o.startsAt && o.startsAt > today() ? esc(q.offFrom.replace("{d}", dShort(o.startsAt))) : "", o.endsAt ? esc(q.offUntil.replace("{d}", dShort(o.endsAt))) : "", o.remaining != null ? (out ? q.offOut : esc(q.offLeft.replace("{n}", o.remaining))) : "", o.conditions ? esc(o.conditions) : ""].filter(Boolean).join(" · ") + "</p>" +
+        '<div class="my-row">' + (o.claimed ? '<span class="my-st on">' + q.offClaimed + "</span>" : '<button type="button" class="bp-btn sm" data-claim="' + o.id + '"' + (out ? " disabled" : "") + ">" + q.offClaim + "</button>") + (o.serviceId ? '<a class="bp-btn ghost sm" href="' + bookUrl(o.serviceId) + '">' + q.offBook + "</a>" : "") + "</div></div>";
+    };
+    if (y.offers && y.offers.length) h += '<section class="my-sec"><h2>' + q.offH + '</h2><div class="my-grid">' + y.offers.map(offerCard).join("") + "</div></section>";
+    if (y.drops && y.drops.length) h += '<section class="my-sec"><h2>' + q.dropH + '</h2><div class="my-grid">' + y.drops.map(offerCard).join("") + "</div></section>";
+    if (y.challenges && y.challenges.length) h += '<section class="my-sec"><h2>' + q.chH + '</h2><div class="my-grid">' + y.challenges.map(function (c) {
+      var pct = Math.round(100 * c.progress / c.target), done = c.progress >= c.target;
+      return '<div class="my-card my-chal"><h3>' + esc(c.title) + "</h3>" + (c.description ? '<p class="my-muted">' + esc(c.description) + "</p>" : "") +
+        '<div class="my-bar" role="progressbar" aria-valuemin="0" aria-valuemax="' + c.target + '" aria-valuenow="' + c.progress + '"><i style="width:' + pct + '%"></i></div><p class="bp-small"><b>' + c.progress + "/" + c.target + "</b> " + esc(q.chM[c.metric] || c.metric) + (done ? " · " + q.chDone : "") + "</p>" +
+        '<p class="my-muted bp-small">' + [c.rewardLabel ? esc(q.chReward.replace("{r}", c.rewardLabel)) : "", !c.started && c.startsAt ? esc(q.chSoon.replace("{d}", dShort(c.startsAt))) : "", c.endsAt ? esc(q.chUntil.replace("{d}", dShort(c.endsAt))) : ""].filter(Boolean).join(" · ") + "</p></div>";
+    }).join("") + "</div></section>";
+    if (y.comeback) h += '<p class="my-muted bp-small" style="margin-top:12px">💛 ' + esc(q.comeback.replace("{n}", y.comeback.afterDays)) + "</p>";
+    if (y.plans && y.plans.length) h += '<section class="my-sec"><h2>' + q.plansH + '</h2><p class="my-muted">' + q.plansSub + '</p><div class="my-grid">' + y.plans.map(function (pl) {
+      return '<div class="my-card"><h3>' + esc(pl.name) + "</h3><p>" + esc(q.planPer.replace("{n}", pl.haircutsPerMonth)) + (pl.durationMonths ? " · " + esc(q.planMonths.replace("{n}", pl.durationMonths)) : "") + (pl.monthlyPrice != null ? '<br><b class="my-cost">' + esc(q.perMonth.replace("{n}", pl.monthlyPrice)) + "</b>" : "") + "</p>" +
+        (pl.benefits.length ? '<ul class="my-benefits">' + pl.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "") + (pl.renewal || pl.cancellation ? '<p class="my-muted bp-small">' + esc([pl.renewal, pl.cancellation].filter(Boolean).join(" · ")) + "</p>" : "") + "</div>";
+    }).join("") + "</div></section>";
+    if (y.birthday) {
+      var bd = y.birthday, mm = bd.date ? bd.date.split("-") : ["", ""];
+      var months = []; for (var i = 1; i <= 12; i++) months.push('<option value="' + pad2(i) + '"' + (mm[0] === pad2(i) ? " selected" : "") + ">" + esc(new Intl.DateTimeFormat(lang() === "he" ? "he-IL" : "en-GB", { month: "long", timeZone: "UTC" }).format(new Date(Date.UTC(2000, i - 1, 1)))) + "</option>");
+      var days = []; for (var j = 1; j <= 31; j++) days.push('<option value="' + pad2(j) + '"' + (mm[1] === pad2(j) ? " selected" : "") + ">" + j + "</option>");
+      h += '<section class="my-sec"><h2>' + q.bdH + "</h2>" + (bd.today ? '<div class="my-card gold my-bday"><h3>' + q.bdHappy + "</h3>" + (bd.benefit ? "<p>" + esc(q.bdGift.replace("{b}", bd.benefit)) + "</p>" : "") + "</div>" : "") +
+        '<form class="my-form two my-card" id="bdForm" style="margin-top:12px" novalidate><p class="my-muted full" style="margin:0">' + esc(q.bdSub.replace("{b}", bd.benefit ? q.bdBen : "")) + '</p><label class="bp-field"><span class="sr-only">month</span><select name="m"><option value="">—</option>' + months.join("") + '</select></label><label class="bp-field"><span class="sr-only">day</span><select name="d"><option value="">—</option>' + days.join("") + "</select></label>" +
+        '<div class="my-row full"><button class="bp-btn sm" type="submit">' + q.bdSave + "</button>" + (bd.set ? '<button type="button" class="bp-link" data-bd-del>' + q.bdDel + "</button>" : "") + "</div></form></section>";
+    }
+    return h;
+  }
+  function pad2(n) { return (n < 10 ? "0" : "") + n; }
+  function today() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date()); }
+  function p5Note(x) {
+    var q = Q();
+    return '<div class="my-note hot"><i aria-hidden="true">🎂</i><span>' + (x.today ? q.bdHappy : q.bdNear) + (x.benefit ? "<br>" + esc(q.bdGift.replace("{b}", x.benefit)) : "") + "</span></div>";
+  }
+  function nonce() { var a = new Uint8Array(12); (window.crypto || window.msCrypto).getRandomValues(a); return Array.prototype.map.call(a, function (b) { return ("0" + b.toString(16)).slice(-2); }).join(""); }
+
   function renderTabs() {
     var l = L(), keys = ["home", "appts", "club", "cut", "looks"], icons = [ICON.home, ICON.cal, ICON.crown, ICON.cut, ICON.img];
     tabsEl.hidden = false;
@@ -928,6 +1019,14 @@
     } else if (t.dataset.resched) { openResched(t.dataset.resched);
     } else if (t.dataset.earlier) { openEarlier(t.dataset.earlier);
     } else if (t.dataset.myrate) { openRateHaircut(t.dataset.myrate);
+    } else if (t.dataset.shop) {
+      if (!confirm(Q().shopQ.replace("{n}", t.dataset.cost).replace("{t}", t.dataset.title))) return;
+      t.disabled = true; var nk = nonce();
+      api("shop.redeem", { itemId: t.dataset.shop, nonce: nk }).then(function () { toast(Q().shopOk); load(); }).catch(function (x) { t.disabled = false; toast(Q().eOff[x.message] || l.err); load(); });
+    } else if (t.dataset.claim) {
+      t.disabled = true;
+      api("offer.claim", { offerId: t.dataset.claim }).then(function () { toast(Q().offOk); load(); }).catch(function (x) { t.disabled = false; toast(Q().eOff[x.message] || l.err); load(); });
+    } else if (t.hasAttribute("data-bd-del")) { api("birthday.save", { birthday: null }).then(function () { toast(l.saved); load(); }).catch(function () { toast(l.err); });
     } else if (t.dataset.lk) { S.looksFilter = t.dataset.lk; render();
     } else if (t.hasAttribute("data-passport")) { openPassport();
     } else if (t.hasAttribute("data-journey")) { openJourney();
@@ -991,6 +1090,9 @@
     } else if (f.id === "cutForm") {
       var p = {}; ["style", "fade", "guards", "topLength", "beard", "styling", "notes", "photoId"].forEach(function (k) { p[k] = f[k].value; });
       api("haircut.save", { profile: p }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
+    } else if (f.id === "bdForm") {
+      if (!f.m.value || !f.d.value) { toast(l.err); return; }
+      api("birthday.save", { birthday: f.m.value + "-" + f.d.value }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
     } else if (f.id === "hairForm") {
       var cur = S.data.hair || {}, styles = (cur.styles || []).slice(); if (f.newStyle.value.trim()) styles.unshift(f.newStyle.value.trim());
       api("hair.save", { hair: { type: f.type.value || null, texture: f.texture.value || null, length: f.elements.namedItem("length").value || null, styles: styles, products: f.products.value, styling: f.styling.value } }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });

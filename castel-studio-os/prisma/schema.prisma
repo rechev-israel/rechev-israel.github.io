@@ -1195,6 +1195,8 @@ model ExperienceSettings {
   recurring  Json     @default("{}")
   /// Arrival info (entrance / parking / notes) shown to customers — owner-entered text only
   arrival    Json     @default("{}")
+  /// Loyalty programs: points per visit, SILVER/GOLD/BLACK levels, birthday and comeback benefits — all off, all owner-written
+  loyalty    Json     @default("{}")
   updatedAt  DateTime @updatedAt
 }
 
@@ -1516,4 +1518,122 @@ model ConsultationRequest {
 
   @@index([businessId, status, createdAt])
   @@index([customerId, createdAt])
+}
+
+/// Loyalty points ledger (balance = sum of delta). refKey is unique: a visit earns once, a redemption happens once.
+model PointsEntry {
+  id         String   @id @default(cuid())
+  businessId String
+  customerId String
+  delta      Int
+  /// visit | redeem | adjust
+  reason     String
+  refKey     String   @unique
+  label      String?
+  createdAt  DateTime @default(now())
+
+  @@index([customerId, createdAt])
+}
+
+/// Owner-defined perks: personal offers ("offer") and limited drops ("drop", optional real capacity).
+model LoyaltyOffer {
+  id          String    @id @default(cuid())
+  businessId  String
+  kind        String    @default("offer")
+  title       String
+  description String?
+  /// all | vip | level:silver | level:gold | level:black | visits:N
+  eligibility String    @default("all")
+  conditions  String?
+  startsAt    DateTime?
+  endsAt      DateTime?
+  capacity    Int?
+  serviceId   String?
+  active      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([businessId, active])
+}
+
+model LoyaltyOfferClaim {
+  id         String   @id @default(cuid())
+  businessId String
+  offerId    String
+  customerId String
+  createdAt  DateTime @default(now())
+
+  @@unique([offerId, customerId])
+  @@index([offerId])
+}
+
+/// il.cutzz CHALLENGES — progress is computed from verified activity only.
+model LoyaltyChallenge {
+  id          String    @id @default(cuid())
+  businessId  String
+  title       String
+  description String?
+  eligibility String    @default("all")
+  /// visits | reviews | referrals
+  metric      String    @default("visits")
+  target      Int       @default(3)
+  startsAt    DateTime?
+  endsAt      DateTime?
+  rewardLabel String?
+  active      Boolean   @default(false)
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  @@index([businessId, active])
+}
+
+/// il.cutzz REWARDS SHOP items (points cost and stock set by the owner).
+model RewardShopItem {
+  id          String   @id @default(cuid())
+  businessId  String
+  title       String
+  description String?
+  cost        Int
+  stock       Int?
+  active      Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([businessId, active])
+}
+
+/// Monthly haircut membership plans — configuration only; no automatic billing.
+model MembershipPlan {
+  id             String   @id @default(cuid())
+  businessId     String
+  name           String
+  monthlyPrice   Int?
+  serviceIds     String[]
+  haircutsPerMonth Int    @default(1)
+  durationMonths Int?
+  renewal        String?
+  cancellation   String?
+  benefits       String[]
+  active         Boolean  @default(false)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([businessId, active])
+}
+
+/// A customer's membership, activated manually by the owner after payment at the shop.
+model CustomerMembership {
+  id         String    @id @default(cuid())
+  businessId String
+  customerId String
+  planId     String
+  /// ACTIVE | ENDED
+  status     String    @default("ACTIVE")
+  startsAt   DateTime  @default(now())
+  endsAt     DateTime?
+  createdById String?
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime  @updatedAt
+
+  @@index([customerId, status])
 }

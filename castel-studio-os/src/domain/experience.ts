@@ -82,9 +82,9 @@ const ALPHA = "ABCDEFGHJKLMNPQRSTUVWXYZ23456789";
 export function makeReferralCode(rand: (n: number) => number = (n) => Math.floor(Math.random() * n)) {
   let s = "";
   for (let i = 0; i < 6; i++) s += ALPHA[rand(ALPHA.length)];
-  return `CS-${s}`;
+  return `IL-${s}`; // new codes carry the il.cutzz prefix; existing CS- codes stay valid
 }
-export const isReferralCode = (v: unknown): v is string => typeof v === "string" && /^CS-[A-HJ-NP-Z2-9]{6}$/.test(v);
+export const isReferralCode = (v: unknown): v is string => typeof v === "string" && /^(?:IL|CS)-[A-HJ-NP-Z2-9]{6}$/.test(v);
 
 /** A slot fits a waitlist request when it starts inside the customer's time range. */
 export const fitsWindow = (startMin: number, fromMin: number, toMin: number) => startMin >= fromMin && startMin < toMin;
@@ -198,4 +198,48 @@ export function addDaysKey(day: string, n: number) {
   const [y, m, d] = day.split("-").map(Number);
   const t = new Date(Date.UTC(y, m - 1, d + n));
   return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}
+
+// ───────── Loyalty: points, levels, birthday, comeback (all OFF and owner-written) ─────────
+export const LEVEL_KEYS = ["silver", "gold", "black"] as const;
+const Tier = z.object({ minVisits: z.coerce.number().int().min(0).max(1000).catch(0), benefits: z.array(z.string().trim().max(120)).max(6).catch([]) });
+export const LoyaltySettings = z.object({
+  pointsEnabled: z.boolean().catch(false),
+  /** points per qualifying completed visit (one per day). 0 = no points. */
+  pointsPerVisit: z.coerce.number().int().min(0).max(1000).catch(0),
+  /** visits before this date don't earn points (empty = all completed visits) */
+  pointsSince: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).or(z.literal("")).catch(""),
+  levelsEnabled: z.boolean().catch(false),
+  /** minVisits 0 = this level is not configured (hidden) */
+  levels: z.object({ silver: Tier.catch({ minVisits: 0, benefits: [] }), gold: Tier.catch({ minVisits: 0, benefits: [] }), black: Tier.catch({ minVisits: 0, benefits: [] }) }).catch({ silver: { minVisits: 0, benefits: [] }, gold: { minVisits: 0, benefits: [] }, black: { minVisits: 0, benefits: [] } }),
+  birthdayEnabled: z.boolean().catch(false),
+  /** empty = greeting only, no benefit */
+  birthdayBenefit: text(120),
+  birthdayWindowDays: z.coerce.number().int().min(0).max(31).catch(7),
+  comebackEnabled: z.boolean().catch(false),
+  comebackAfterDays: z.coerce.number().int().min(14).max(730).catch(60),
+  comebackBenefit: text(120),
+  rewardExpiryDays: z.coerce.number().int().min(0).max(3650).catch(30),
+});
+export type LoyaltyCfg = z.infer<typeof LoyaltySettings>;
+export const parseLoyalty = (v: unknown) => LoyaltySettings.parse(v ?? {});
+
+/** Current level from qualifying visits; only levels the owner configured (minVisits > 0) count. */
+export function levelFor(visits: number, cfg: Pick<LoyaltyCfg, "levelsEnabled" | "levels">) {
+  if (!cfg.levelsEnabled) return null;
+  const tiers = LEVEL_KEYS.map((k) => ({ key: k, ...cfg.levels[k] })).filter((t) => t.minVisits > 0).sort((a, b) => a.minVisits - b.minVisits);
+  if (!tiers.length) return null;
+  let cur: (typeof tiers)[number] | null = null;
+  for (const t of tiers) if (visits >= t.minVisits) cur = t;
+  const next = tiers.find((t) => t.minVisits > visits) ?? null;
+  return { current: cur ? { key: cur.key, benefits: cur.benefits } : null, next: next ? { key: next.key, minVisits: next.minVisits, remaining: next.minVisits - visits } : null, tiers: tiers.map((t) => ({ key: t.key, minVisits: t.minVisits })) };
+}
+
+/** Eligibility rule shared by offers, drops and challenges. */
+export function eligible(rule: string, ctx: { vip: boolean; level: string | null; visits: number }) {
+  if (!rule || rule === "all") return true;
+  if (rule === "vip") return ctx.vip;
+  if (rule.startsWith("level:")) { const order = ["silver", "gold", "black"]; const need = order.indexOf(rule.slice(6)); return need >= 0 && ctx.level != null && order.indexOf(ctx.level) >= need; }
+  if (rule.startsWith("visits:")) return ctx.visits >= Number(rule.slice(7) || 0);
+  return false;
 }

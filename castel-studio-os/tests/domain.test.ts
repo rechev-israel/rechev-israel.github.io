@@ -167,6 +167,8 @@ describe("CASTEL CLUB rules", () => {
     const c = makeReferralCode();
     expect(isReferralCode(c)).toBe(true);
     expect(isReferralCode("CS-0OI1AA")).toBe(false);
+    expect(isReferralCode("CS-TC7U8A")).toBe(true); // existing codes keep working
+    expect(isReferralCode("IL-TC7U8A")).toBe(true);
     expect(fitsWindow(600, 540, 720)).toBe(true);
     expect(fitsWindow(720, 540, 720)).toBe(false);
   });

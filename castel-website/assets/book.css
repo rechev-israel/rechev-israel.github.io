@@ -289,3 +289,4 @@ html[dir="rtl"] .bp-rate { direction: rtl; }
 .duo-pick .bp-chips, .duo-days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
 .duo-person { margin: 0; padding: 14px; border: 1px solid var(--line); display: grid; gap: 12px; }
 .duo-person legend { padding: 0 6px; color: var(--gold2); font-size: 14px; }
+.bp-logo .wm-mark { height: 24px; width: auto; margin-inline-end: 10px; } .bp-logo { direction: ltr; }

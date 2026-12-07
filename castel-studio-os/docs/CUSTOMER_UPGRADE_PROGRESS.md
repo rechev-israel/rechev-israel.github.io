@@ -28,7 +28,7 @@ Website deploys cost Netlify credits (15/deploy, 300/month on the free plan) →
 ## Phase 1 — Branding & essentials
 - [x] il.cutzz rebrand of all customer-facing text (site pages, titles, SEO/OG, manifest/PWA name, loader, footer, booking, portal, cards, gift, model, style, ICS/calendar titles, customer-facing server texts). Internal identifiers unchanged.
 - [x] Address יריחו 11, אשקלון + copy button + Waze / Google Maps buttons (exact links from the brief) — homepage location card, footer, booking summary + confirmation, MY CASTEL, appointment card, ICS location.
-- [ ] Logo image: current files are the old "CS" monogram → header now uses a text wordmark "il.cutzz"; ⛔ owner to supply a logo/icon file for the PWA icon & favicon.
+- [x] Logo: owner's IC monogram (2026-12-07) → PWA icons (192/512/maskable), apple-touch, favicon, header mark next to the wordmark, appointment card.
 
 ## Phase 2 — Model system
 - [x] Rebrand to "il.cutzz MODEL", new description, 7th condition, 9-step flow (conditions and notes as their own steps).
@@ -44,7 +44,7 @@ Website deploys cost Netlify credits (15/deploy, 300/month on the free plan) →
 - [x] Playwright innerText scan on /, /book/, /my/, /model/, /style/, /gift/, /academy/: no "CASTEL", "Castel Studio" or "IL.CUTZZ" leaks
 - [x] Address יריחו 11, אשקלון + Waze / Google Maps (exact URLs) + copy: homepage contact, booking confirm step, booking success, MY next-appointment card, appointment card sheet, approved model request
 - [x] ICS / Google Calendar location = address; ICS description includes Waze link
-- [ ] PWA icons still old CS images — needs a logo/icon file from the owner
+- [x] PWA icons from the owner's monogram
 
 ### Phase 2 — il.cutzz MODEL: PARTIAL (local)
 - [x] New description text, 7th condition ("שליחת בקשה אינה מהווה אישור לתור."), name "il.cutzz MODEL"
@@ -89,4 +89,18 @@ Migration `20261213090000_personal` (additive: HaircutProfile.hair/goals, Custom
 - [x] 10.4 Personal consultation: question + optional photos (private, shared with the shop only) → owner page /consultations (new sidebar item "ייעוץ אישי"), answer appears in MY + notification. Max 3 open, rate-limited.
 - Test infra: vitest now runs DB test files one at a time (integration.test.ts truncates the shared DB; earlier files only passed by timing).
 
-### Phases 5–8 — not started
+### Phase 5 — Loyalty & retention: DONE (local, 2026-12-07)
+Migration `20261214090000_loyalty` (additive: ExperienceSettings.loyalty, PointsEntry, LoyaltyOffer(+Claim), LoyaltyChallenge, RewardShopItem, MembershipPlan, CustomerMembership). Service `src/server/services/loyalty.ts`, tests `tests/loyalty.test.ts` (7). Everything OFF by default; every number and benefit is written by the owner.
+- [x] 11.1 Points: ledger (unique refKey per visit / redemption), balance / earned / redeemed / history in MY; "count from date" option; owner manual adjustment on the customer card
+- [x] 11.2 Levels SILVER / GOLD / BLACK: owner thresholds (visits) + benefits; 0 = level not used; progress bar to the next level
+- [x] 11.3 Personal offers + 11.10 drops (owner page /loyalty): eligibility (all / VIP / level / visits), real dates, real remaining capacity, one claim per customer (DB unique + serializable)
+- [x] 11.4 Birthday: voluntary month/day in MY, greeting in the window, benefit only if the owner wrote one (once a year)
+- [x] 11.5 Comeback: reward after N days without a visit, shown in MY only (no messages)
+- [x] 11.6 Challenges: visits / reviews / qualified referrals in the period, reward only if written
+- [x] 11.7 Rewards shop: server-side balance + stock check, atomic (SERIALIZABLE) deduction, client nonce → no double redemption (tested with two parallel requests), history in the ledger
+- [x] 11.8 Membership plans: configuration only, no billing; owner activates on the customer card after payment; MY shows remaining haircuts this month
+- [x] 11.9 Gift cards: existing system kept (unique GIFT- codes, manual payment confirmation, atomic redemption); no online purchase
+- [x] 11.11 Referral kept; new codes "IL-XXXXXX", existing "CS-" codes still valid
+- All benefits become LoyaltyReward rows → the existing "rewards earned" list where the owner marks them redeemed.
+
+### Phases 6–8 — not started

@@ -4,6 +4,7 @@ import { bookableStaff } from "./online-booking";
 import { ADDRESS_HE, BRAND, GMAPS_URL, WAZE_URL } from "@/lib/brand";
 import { publicView } from "./model-applications";
 import { personalOverview } from "./personal";
+import { loyaltyView, syncLoyalty } from "./loyalty";
 import { db } from "@/lib/db";
 import { zonedDate, zonedParts } from "@/lib/dates";
 import { icsEvent } from "@/domain/booking";
@@ -67,6 +68,9 @@ export async function portalOverview(device: unknown) {
   const soon = base.upcoming.filter((a) => at(a.date, a.time) - now < 26 * 3600_000);
   const available = rewards.filter((r) => r.status === "AVAILABLE");
   const personal = await personalOverview(c, base.upcoming.length > 0);
+  const vipNow = exp.vip.enabled && (await db.vipMembership.findUnique({ where: { customerId: c.id }, select: { status: true } }))?.status === "ACTIVE";
+  await syncLoyalty(c, exp.loyalty, { vip: vipNow, clubVisits: club.visits });
+  const loyalty = await loyaltyView(c, exp.loyalty, { vip: vipNow, clubVisits: club.visits });
   const notifications = [
     ...soon.map((a) => ({ kind: "reminder", id: a.id, date: a.date, time: a.time, service: a.service })),
     // "earlier appointment" match → the customer can move their appointment there in one tap (it stays booked until then)
@@ -77,6 +81,7 @@ export async function portalOverview(device: unknown) {
     ...(vipActive && exp.vip.announcement ? [{ kind: "vip", id: "vip", text: exp.vip.announcement }] : []),
     // optional "time for a haircut" reminder — only when the customer switched it on, at most one at a time
     ...(personal.reminder.enabled && personal.nextCut?.due ? [{ kind: "nextcut", id: "nextcut", weeks: personal.nextCut.weeksSince }] : []),
+    ...(loyalty.birthday?.inWindow ? [{ kind: "birthday", id: "birthday", today: loyalty.birthday.today, benefit: loyalty.birthday.benefit }] : []),
     ...personal.consultations.filter((x) => x.status === "ANSWERED").slice(0, 2).map((x) => ({ kind: "consult", id: x.id })),
   ];
   const transfers = new Map(await Promise.all(base.upcoming.map(async (a) => [a.id, await transferStatus(a.id)] as const)));
@@ -113,6 +118,7 @@ export async function portalOverview(device: unknown) {
     recurring: exp.recurring.enabled ? { intervals: exp.recurring.intervals, series: await (await import("./recurring")).seriesForCustomer(c.id) } : null,
     models: (await db.modelApplication.findMany({ where: { customerId: c.id }, orderBy: { createdAt: "desc" }, take: 5 })).map(publicView),
     ...personal,
+    loyalty,
     notifications,
   };
 }

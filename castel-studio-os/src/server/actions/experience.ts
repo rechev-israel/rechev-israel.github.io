@@ -15,13 +15,17 @@ const done = () => { revalidatePath("/experience"); revalidatePath("/crm/[id]", 
 export async function saveExperienceAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser("services.edit");
-    const section = str(fd, "section") as "club" | "vip" | "referral" | "reminders" | "surprise" | "gifts" | "recurring" | "arrival";
+    const section = str(fd, "section") as "club" | "vip" | "referral" | "reminders" | "surprise" | "gifts" | "recurring" | "arrival" | "loyalty";
     const value =
       section === "club" ? { enabled: on(fd, "enabled"), visitsRequired: str(fd, "visitsRequired"), rewardType: str(fd, "rewardType"), rewardValue: str(fd, "rewardValue"), rewardLabel: str(fd, "rewardLabel"), premiumQualifies: on(fd, "premiumQualifies"), expiryDays: str(fd, "expiryDays"), conditions: str(fd, "conditions") }
       : section === "vip" ? { enabled: on(fd, "enabled"), autoEnabled: on(fd, "autoEnabled"), autoMinVisits: str(fd, "autoMinVisits"), benefits: str(fd, "benefits").split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 8), announcement: str(fd, "announcement"), waitlistPriority: on(fd, "waitlistPriority"), earlyAccessDays: str(fd, "earlyAccessDays") }
       : section === "referral" ? { enabled: on(fd, "enabled"), referrerRewardLabel: str(fd, "referrerRewardLabel"), friendRewardLabel: str(fd, "friendRewardLabel"), bothBenefit: on(fd, "bothBenefit"), minCompleted: str(fd, "minCompleted"), maxPerCustomer: str(fd, "maxPerCustomer"), expiryDays: str(fd, "expiryDays"), conditions: str(fd, "conditions") }
       : section === "reminders" ? { enabled: on(fd, "enabled"), h24: on(fd, "h24"), h2: on(fd, "h2") }
       : section === "arrival" ? { buttons: on(fd, "buttons"), entranceHe: str(fd, "entranceHe"), entranceEn: str(fd, "entranceEn"), parkingHe: str(fd, "parkingHe"), parkingEn: str(fd, "parkingEn"), notesHe: str(fd, "notesHe"), notesEn: str(fd, "notesEn") }
+      : section === "loyalty" ? { pointsEnabled: on(fd, "pointsEnabled"), pointsPerVisit: str(fd, "pointsPerVisit"), pointsSince: str(fd, "pointsSince"), levelsEnabled: on(fd, "levelsEnabled"),
+          levels: Object.fromEntries((["silver", "gold", "black"] as const).map((k) => [k, { minVisits: str(fd, `${k}Min`), benefits: str(fd, `${k}Benefits`).split("\n").map((x) => x.trim()).filter(Boolean).slice(0, 6) }])),
+          birthdayEnabled: on(fd, "birthdayEnabled"), birthdayBenefit: str(fd, "birthdayBenefit"), birthdayWindowDays: str(fd, "birthdayWindowDays"),
+          comebackEnabled: on(fd, "comebackEnabled"), comebackAfterDays: str(fd, "comebackAfterDays"), comebackBenefit: str(fd, "comebackBenefit"), rewardExpiryDays: str(fd, "rewardExpiryDays") }
       : section === "recurring" ? { enabled: on(fd, "enabled"), horizonWeeks: str(fd, "horizonWeeks"), maxPerCustomer: str(fd, "maxPerCustomer"), intervals: [1, 2, 3, 4].filter((n) => on(fd, `i${n}`)) }
       : section === "surprise" ? { enabled: on(fd, "enabled"), windowDays: str(fd, "windowDays"), expiryDays: str(fd, "expiryDays"), terms: str(fd, "terms"),
           rewards: str(fd, "rewards").split("\n").map((l) => l.trim()).filter(Boolean).slice(0, 10).map((l) => { const m = /^(.*?)\s*[|×x*]\s*(\d+)$/.exec(l); return m ? { label: m[1], weight: Number(m[2]) } : { label: l, weight: 1 }; }) }

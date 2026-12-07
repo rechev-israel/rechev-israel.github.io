@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, Crown, Gift, Hourglass, MapPin, MessageSquareQuote, Repeat, Sparkles, Ticket, Users } from "lucide-react";
+import { Award, BellRing, Crown, Gift, Hourglass, MapPin, MessageSquareQuote, Repeat, Sparkles, Ticket, Users } from "lucide-react";
 import { pageGuard } from "@/server/auth/guard";
 import { can } from "@/server/auth/rbac";
 import { db } from "@/lib/db";
@@ -29,7 +29,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
   const staff = can(user.role, "crm.edit");
   const biz = user.businessId;
   const sp = await searchParams;
-  const tab = (["club", "vip", "friends", "surprise", "gifts", "recurring", "arrival", "waitlist", "reminders", "feedback"] as const).find((x) => x === sp.tab) ?? "club";
+  const tab = (["club", "vip", "friends", "surprise", "gifts", "recurring", "arrival", "loyalty", "waitlist", "reminders", "feedback"] as const).find((x) => x === sp.tab) ?? "club";
   const exp = await getExperience(biz);
   const [rewardsAvail, vipCount, waitActive, refPending, fb] = await Promise.all([
     db.loyaltyReward.count({ where: { businessId: biz, status: "AVAILABLE" } }),
@@ -39,7 +39,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
     db.review.aggregate({ where: { businessId: biz }, _avg: { rating: true, serviceRating: true }, _count: true }),
   ]);
   const TABS = [
-    ["club", "il.cutzz CLUB", Gift], ["vip", "il.cutzz VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat], ["arrival", L("הגעה", "Arrival"), MapPin],
+    ["club", "il.cutzz CLUB", Gift], ["vip", "il.cutzz VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat], ["arrival", L("הגעה", "Arrival"), MapPin], ["loyalty", L("נאמנות ורמות", "Loyalty & levels"), Award],
     ["waitlist", L("רשימת המתנה", "Waitlist"), Hourglass], ["reminders", L("תזכורות", "Reminders"), BellRing], ["feedback", L("משוב", "Feedback"), MessageSquareQuote],
   ] as const;
   const onOff = (v: boolean) => <Badge tone={v ? "success" : "neutral"}>{v ? L("פעיל", "On") : L("כבוי", "Off")}</Badge>;
@@ -90,7 +90,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
               <ul className="divide-y divide-border">
                 {rewards.map((r) => (
                   <li key={r.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
-                    <span><Link href={`/crm/${r.customer.id}`} className="font-medium hover:text-gold">{[r.customer.firstName, r.customer.lastName].filter(Boolean).join(" ")}</Link> · {r.label} <span className="text-xs text-muted">({r.kind === "referral" ? L("חבר מביא חבר", "referral") : "CLUB"} · {formatDate(r.earnedAt, locale)}{r.expiresAt ? ` · ${L("בתוקף עד", "until")} ${formatDate(r.expiresAt, locale)}` : ""})</span></span>
+                    <span><Link href={`/crm/${r.customer.id}`} className="font-medium hover:text-gold">{[r.customer.firstName, r.customer.lastName].filter(Boolean).join(" ")}</Link> · {r.label} <span className="text-xs text-muted">({({ referral: L("חבר מביא חבר", "referral"), surprise: L("הפתעה", "surprise"), birthday: L("יום הולדת", "birthday"), comeback: L("חזרה", "comeback"), challenge: L("אתגר", "challenge"), shop: L("חנות הטבות", "rewards shop"), offer: L("הצעה", "offer"), drop: "DROP" } as Record<string, string>)[r.kind] ?? "CLUB"} · {formatDate(r.earnedAt, locale)}{r.expiresAt ? ` · ${L("בתוקף עד", "until")} ${formatDate(r.expiresAt, locale)}` : ""})</span></span>
                     <span className="flex items-center gap-2">
                       <Badge tone={r.status === "AVAILABLE" ? "gold" : r.status === "REDEEMED" ? "success" : "neutral"}>{({ AVAILABLE: L("זמינה", "Available"), REDEEMED: L("מומשה", "Redeemed"), EXPIRED: L("פגה", "Expired"), VOID: L("בוטלה", "Void") } as Record<string, string>)[r.status]}</Badge>
                       {staff && r.status === "AVAILABLE" && <InlineAction action={setRewardStatusAction} fields={{ id: r.id, status: "REDEEMED" }} variant="primary">{L("מימוש", "Redeem")}</InlineAction>}
@@ -242,6 +242,39 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
           </Card>
         </>);
       })())}
+
+      {tab === "loyalty" && (() => {
+        const c = exp.loyalty;
+        const tier = (k: "silver" | "gold" | "black", label: string) => (
+          <div className="rounded-lg border border-border p-3">
+            <p className="mb-2 font-semibold tracking-widest">{label}</p>
+            <Label>{L("מינימום ביקורים (0 = לא בשימוש)", "Min. visits (0 = not used)")}</Label><Input type="number" name={`${k}Min`} min={0} max={1000} defaultValue={c.levels[k].minVisits} disabled={!owner} />
+            <Label className="mt-2">{L("הטבות (שורה לכל הטבה)", "Benefits (one per line)")}</Label><Textarea name={`${k}Benefits`} rows={2} defaultValue={c.levels[k].benefits.join("\n")} disabled={!owner} />
+          </div>
+        );
+        return (
+          <Card className="p-5">
+            <CardTitle action={onOff(c.pointsEnabled || c.levelsEnabled || c.birthdayEnabled || c.comebackEnabled)}>{L("נאמנות, רמות, יום הולדת וחזרה", "Loyalty, levels, birthday & comeback")}</CardTitle>
+            <p className="mb-4 text-sm text-muted">{L("הכל כבוי עד שתפעיל. כל ערך, סף והטבה נקבעים רק על ידך. הטבה שלקוח מקבל מופיעה ברשימת ההטבות ב־CLUB, ואתה מסמן כשמומשה. ההצעות, הדרופים, האתגרים, חנות ההטבות והמנויים מנוהלים בעמוד \"נאמנות\".", "Everything is off until you enable it. Every value, threshold and benefit is set by you. Earned benefits appear in the CLUB rewards list. Offers, drops, challenges, shop and memberships live on the Loyalty page.")} <Link href="/loyalty" className="text-gold underline">{L("לעמוד נאמנות", "Open Loyalty")}</Link></p>
+            <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
+              <input type="hidden" name="section" value="loyalty" />
+              <div className="md:col-span-2">{check("pointsEnabled", L("נקודות: כל ביקור שהושלם (פעם ביום) מזכה בנקודות לחנות ההטבות", "Points: each completed visit (once a day) earns points for the rewards shop"), c.pointsEnabled)}</div>
+              <div><Label>{L("נקודות לביקור", "Points per visit")}</Label><Input type="number" name="pointsPerVisit" min={0} max={1000} defaultValue={c.pointsPerVisit} disabled={!owner} /></div>
+              <div><Label>{L("נספרים ביקורים מתאריך (ריק = כולם)", "Count visits from (empty = all)")}</Label><Input type="date" name="pointsSince" defaultValue={c.pointsSince} disabled={!owner} /></div>
+              <div className="md:col-span-2">{check("levelsEnabled", L("רמות לקוח SILVER / GOLD / BLACK לפי מספר ביקורים", "Customer levels SILVER / GOLD / BLACK by visits"), c.levelsEnabled)}</div>
+              <div className="grid gap-3 md:col-span-2 md:grid-cols-3">{tier("silver", "SILVER")}{tier("gold", "GOLD")}{tier("black", "BLACK")}</div>
+              <div className="md:col-span-2">{check("birthdayEnabled", L("יום הולדת: הלקוח יכול להוסיף תאריך (לא חובה) ולקבל ברכה", "Birthday: customers may add a date (optional) and get a greeting"), c.birthdayEnabled)}</div>
+              <div><Label>{L("הטבת יום הולדת (ריק = ברכה בלבד)", "Birthday benefit (empty = greeting only)")}</Label><Input name="birthdayBenefit" maxLength={120} defaultValue={c.birthdayBenefit} disabled={!owner} /></div>
+              <div><Label>{L("חלון ימים סביב יום ההולדת", "Days around the birthday")}</Label><Input type="number" name="birthdayWindowDays" min={0} max={31} defaultValue={c.birthdayWindowDays} disabled={!owner} /></div>
+              <div className="md:col-span-2">{check("comebackEnabled", L("בונוס חזרה ללקוח שלא ביקר תקופה (מוצג רק ב־MY, בלי הודעות שיווקיות)", "Comeback bonus for customers who haven't visited (shown in MY only, no marketing messages)"), c.comebackEnabled)}</div>
+              <div><Label>{L("אחרי כמה ימים בלי ביקור", "After days without a visit")}</Label><Input type="number" name="comebackAfterDays" min={14} max={730} defaultValue={c.comebackAfterDays} disabled={!owner} /></div>
+              <div><Label>{L("הטבת חזרה", "Comeback benefit")}</Label><Input name="comebackBenefit" maxLength={120} defaultValue={c.comebackBenefit} disabled={!owner} /></div>
+              <div><Label>{L("תוקף הטבות אלה בימים (0 = ללא)", "These rewards expire after days (0 = never)")}</Label><Input type="number" name="rewardExpiryDays" min={0} max={3650} defaultValue={c.rewardExpiryDays} disabled={!owner} /></div>
+              <div className="md:col-span-2">{save}</div>
+            </ActionForm>
+          </Card>
+        );
+      })()}
 
       {tab === "arrival" && (() => {
         const c = exp.arrival;

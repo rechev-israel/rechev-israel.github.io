@@ -11,6 +11,9 @@ import { findByToken } from "@/server/services/online-booking";
 import { ArrivalError, arrivalTap, rescheduleByCustomer, rescheduleSlots } from "@/server/services/arrival";
 import { PlusError, cancelTransfer, requestEarlier, requestTransfer, saveFavorites } from "@/server/services/booking-plus";
 import { ReviewError } from "@/server/services/reviews";
+import { LoyaltyError, claimOffer, redeemShopItem, setBirthday } from "@/server/services/loyalty";
+import { getExperience } from "@/server/services/experience";
+import { levelFor } from "@/domain/experience";
 import { PersonalError, addPreferredStyle, closeConsultationByCustomer, createConsultation, glance, goalAction, journey, rateHaircut, saveHair, saveReminder, setPhotoMeta, wrapped } from "@/server/services/personal";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
@@ -99,6 +102,17 @@ export async function POST(req: Request) {
         const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await createConsultation(c, body as never)) });
       }
       case "consult.close": { const c = await portalCustomer(body.device); await closeConsultationByCustomer(c, body.id); return json(req, { ok: true }); }
+      case "birthday.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, birthday: await setBirthday(c, body.birthday) }); }
+      case "offer.claim": case "shop.redeem": {
+        if (!rateLimit(`loyal:${ip}`, 20, 10 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        const c = await portalCustomer(body.device);
+        const exp = await getExperience(c.businessId);
+        if (body.action === "shop.redeem") { if (!exp.loyalty.pointsEnabled) return json(req, { error: "not_found" }, 404); return json(req, await redeemShopItem(c, body.itemId, body.nonce, exp.loyalty.rewardExpiryDays)); }
+        const vip = exp.vip.enabled && (await (await import("@/lib/db")).db.vipMembership.findUnique({ where: { customerId: c.id }, select: { status: true } }))?.status === "ACTIVE";
+        const { syncCustomerPrograms } = await import("@/server/services/experience");
+        const { club } = await syncCustomerPrograms(c.businessId, c.id, exp);
+        return json(req, await claimOffer(c, body.offerId, { vip, level: levelFor(club.visits, exp.loyalty)?.current?.key ?? null, visits: club.visits }, exp.loyalty.rewardExpiryDays));
+      }
       case "surprise.reveal": { const c = await portalCustomer(body.device); return json(req, await revealSurprise(c.id, body.id)); }
       case "referral.phone": {
         if (!rateLimit(`portalrefph:${ip}`, 20, 60_000).ok) return json(req, { error: "rate_limited" }, 429);
@@ -115,6 +129,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     if (e instanceof PlusError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
+    if (e instanceof LoyaltyError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PersonalError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof ArrivalError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
     if (e instanceof RecurringError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);

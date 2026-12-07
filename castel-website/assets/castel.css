@@ -1040,3 +1040,7 @@ html[dir="ltr"] .acc-sheet { transform: translateX(100%); }
 [dir="rtl"] .lv-first { padding: 10px 14px 10px 40px; }
 .lv-first b { font-weight: 400; color: var(--gold2, #e0c79f); }
 .lv-x { position: absolute; top: 6px; inset-inline-end: 6px; width: 32px; height: 32px; background: none; border: 0; color: inherit; opacity: .7; cursor: pointer; }
+/* owner's monogram next to the wordmark */
+.wm-mark { height: 24px; width: auto; vertical-align: middle; margin-inline-end: 10px; display: inline-block; }
+.logo .wm-mark { height: 28px; }
+.bp-logo { display: inline-flex; align-items: center; direction: ltr; }

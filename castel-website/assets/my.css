@@ -281,3 +281,20 @@
 .st-bat-n { padding: 10px 12px; font-size: 15px; } .st-bat-n small { display: block; color: var(--muted); font-size: 11.5px; letter-spacing: .08em; margin-top: 2px; }
 .st-vs { font-family: var(--serif); font-size: 22px; color: var(--gold2); letter-spacing: .1em; }
 @media (prefers-reduced-motion: reduce) { .st-bat { transition: none; } .st-bat:hover { transform: none; } }
+
+/* ───────── Phase 5 — loyalty ───────── */
+.my-level-top { display: flex; justify-content: space-between; align-items: baseline; }
+.my-level-top b { font-family: var(--serif); font-size: 34px; letter-spacing: .18em; font-weight: 400; color: var(--gold2); }
+.my-level.silver .my-level-top b { color: #d9d9d9; } .my-level.black { background: linear-gradient(135deg, #050505, #1a1814); border-color: var(--gold); } .my-level.black .my-level-top b { color: #f3eadb; }
+.my-bar { height: 6px; background: rgba(255,255,255,.08); margin: 12px 0 8px; overflow: hidden; }
+.my-bar i { display: block; height: 100%; background: linear-gradient(90deg, var(--gold), var(--gold2)); }
+.my-tiers { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 6px; }
+.my-big-line { font-size: 18px; margin: 6px 0; }
+.my-cost { font-family: var(--serif); font-size: 20px; color: var(--gold2); font-weight: 400; font-variant-numeric: lining-nums; }
+.my-shop .my-row, .my-offer .my-row { align-items: center; justify-content: space-between; margin-top: 10px; }
+.my-offer.drop { border-color: var(--gold); }
+.my-details { margin-top: 10px; } .my-details summary { cursor: pointer; color: var(--gold2); font-size: 13.5px; }
+.my-ledger { list-style: none; padding: 0; margin: 8px 0 0; }
+.my-ledger li { display: flex; justify-content: space-between; gap: 10px; padding: 7px 0; border-bottom: 1px solid var(--line); font-size: 13.5px; }
+.my-ledger b.plus { color: #9fd39a; font-weight: 500; } .my-ledger b.minus { color: #f0c7c2; font-weight: 500; }
+.my-bday h3 { font-weight: 300; font-size: 20px; }

@@ -13,6 +13,7 @@ export const NAV: NavGroup[] = [
       { key: "bookings", href: "/bookings", icon: "CalendarDays", state: "live", permission: "bookings.view" },
       { key: "transfers", href: "/transfers", icon: "ArrowLeftRight", state: "live", permission: "bookings.view" },
       { key: "consultations", href: "/consultations", icon: "MessageCircleQuestion", state: "live", permission: "crm.view" },
+      { key: "loyalty", href: "/loyalty", icon: "Award", state: "live", permission: "crm.view" },
       { key: "hours", href: "/hours", icon: "Clock", state: "live", permission: "bookings.view" },
       { key: "models", href: "/models", icon: "Sparkles", state: "live", permission: "bookings.view" },
       { key: "reviews", href: "/reviews", icon: "Star", state: "live", permission: "crm.view" },

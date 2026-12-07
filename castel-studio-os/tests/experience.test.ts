@@ -90,7 +90,7 @@ d("MY CASTEL / customer experience (PostgreSQL)", () => {
     await xp.saveExperience(biz, "referral", { enabled: true, referrerRewardLabel: "תספורת ב־50%", friendRewardLabel: "10% הנחה", bothBenefit: true, minCompleted: 1 });
     const ref = await book("0521000006", undefined, "2027-04-06");
     const code = (await my.portalOverview(ref.deviceToken)).referral.code;
-    expect(code).toMatch(/^CS-/);
+    expect(code).toMatch(/^IL-/);
     expect(await xp.recordReferral(code, ref.appointment)).toMatchObject({ reason: "self" });
     const old = await book("0521000002", undefined, "2027-04-13"); // existing customer (booked before)
     expect(await xp.recordReferral(code, old.appointment)).toMatchObject({ reason: "not_new" });
