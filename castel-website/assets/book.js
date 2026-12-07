@@ -25,7 +25,7 @@
       hi: "שלום {n} 👋", savedDetails: "הפרטים שמורים במכשיר הזה", editDetails: "עריכת פרטים", notMe: "לא אני",
       quickNote: "בלחיצה על אישור קביעת תור את/ה מאשר/ת שימוש בפרטים לניהול התור.",
       recT: "רוצה שזה יהיה התור הקבוע שלך?", recSub: "{d} ב־{t}. נקבע לך מראש את התורים הבאים באותו יום ובאותה שעה. אם שעה מסוימת תפוסה, נדלג על אותו שבוע ונודיע לך. אפשר לבטל בכל רגע באזור האישי.", recEvery: ["כל שבוע", "כל שבועיים", "כל 3 שבועות", "כל 4 שבועות"], recOk: "🔁 זה התור הקבוע שלך. התורים הבאים נקבעו באזור האישי.", recIn: "🔁 זה חלק מהתור הקבוע שלך", recErr: { limit: "כבר יש לך תור קבוע.", already: "התור כבר קבוע.", service: "את השירות הזה אי אפשר לקבוע כתור קבוע." },
-      ref: "מספר הזמנה", google: "Google Calendar", shareAppt: "שתף את התור", details: "צפה בפרטי התור", detailsSub: "בקשות מיוחדות, תזכורת והאזור האישי", styleAttached: "הסגנון שבחרת צורף לתור ✓",
+      ref: "מספר הזמנה", google: "Google Calendar", shareAppt: "שתף את התור", otw: "🚶 אני בדרך", otwDone: "עדכנו את הספר שאתה בדרך ✓", here: "📍 הגעתי למספרה", hereDone: "עשית צ׳ק־אין ✓", tooEarly: "אפשר ללחוץ רק סמוך לתור.", resched: "↺ שינוי מועד", arrEntrance: "כניסה", arrParking: "חניה", arrNotes: "חשוב לדעת", details: "צפה בפרטי התור", detailsSub: "בקשות מיוחדות, תזכורת והאזור האישי", styleAttached: "הסגנון שבחרת צורף לתור ✓",
       live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת" }, delayBy: "כ־{n} דק׳", shareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       booked: "התור נקבע", pending: "הבקשה התקבלה. נאשר בהקדם", cancelled: "התור בוטל", cal: "הוספה ליומן", cancel: "ביטול התור", cancelQ: "לבטל את התור?",
       save: "שמרו את הקישור הזה כדי לנהל את התור:", copy: "העתקה", copied: "הועתק", again: "קביעת תור נוסף", home: "חזרה לאתר",
@@ -50,7 +50,7 @@
       hi: "Hi {n} 👋", savedDetails: "Details saved on this device", editDetails: "Edit details", notMe: "Not me",
       quickNote: "By confirming you agree your details are used to manage this booking.",
       recT: "Make this your regular appointment?", recSub: "{d} at {t}. We'll book the next visits on the same day and time. If a week is taken we'll skip it and let you know. Cancel any time in your account.", recEvery: ["Every week", "Every 2 weeks", "Every 3 weeks", "Every 4 weeks"], recOk: "🔁 This is now your regular appointment. Upcoming visits are in your account.", recIn: "🔁 Part of your regular appointment", recErr: { limit: "You already have a regular appointment.", already: "Already recurring.", service: "This service can't be recurring." },
-      ref: "Booking ref", google: "Google Calendar", shareAppt: "Share", details: "Booking details", detailsSub: "Special requests, reminders and your account", styleAttached: "Your chosen style was attached ✓",
+      ref: "Booking ref", google: "Google Calendar", shareAppt: "Share", otw: "🚶 On my way", otwDone: "The barber knows you're on your way ✓", here: "📍 I'm here", hereDone: "Checked in ✓", tooEarly: "Available only close to the appointment.", resched: "↺ Change time", arrEntrance: "Entrance", arrParking: "Parking", arrNotes: "Good to know", details: "Booking details", detailsSub: "Special requests, reminders and your account", styleAttached: "Your chosen style was attached ✓",
       live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "~{n} min", shareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       booked: "You're booked", pending: "Request received. We'll confirm soon", cancelled: "Booking cancelled", cal: "Add to calendar", cancel: "Cancel booking", cancelQ: "Cancel this booking?",
       save: "Keep this link to manage your booking:", copy: "Copy", copied: "Copied", again: "Book another", home: "Back to site",
@@ -330,7 +330,18 @@
       if (S.styleAttached) h += '<p class="bp-muted bp-small" style="color:var(--gold2)">' + L.styleAttached + "</p>";
       h += '<div class="bp-row"><a class="bp-btn ghost sm" href="' + API + "/ics?t=" + encodeURIComponent(S.token) + '">' + L.cal + "</a>" + (m.google ? '<a class="bp-btn ghost sm" href="' + esc(m.google) + '" target="_blank" rel="noopener">' + L.google + "</a>" : "") +
         '<button type="button" class="bp-btn ghost sm" data-share-appt>' + L.shareAppt + "</button>" + (m.canCancel ? '<button type="button" class="bp-btn ghost sm bp-danger" data-cancel>' + L.cancel + "</button>" : "") + "</div>";
+      if (m.arrival) {
+        var ar = m.arrival, ab = "";
+        if (ar.arrived) ab = '<span class="my-arr ok">' + L.hereDone + "</span>";
+        else { if (ar.onTheWay) ab += '<span class="my-arr ok">' + L.otwDone + "</span>"; if (ar.canOnTheWay) ab += '<button type="button" class="bp-btn ghost sm" data-arrive="on_the_way">' + L.otw + "</button>"; if (ar.canCheckIn) ab += '<button type="button" class="bp-btn sm" data-arrive="arrived">' + L.here + "</button>"; }
+        if (ab) h += '<div class="bp-row my-arrive">' + ab + "</div>";
+      }
+      if (m.canReschedule) h += '<div class="bp-row"><a class="bp-btn ghost sm" href="/my/?booking=' + encodeURIComponent(S.token) + '&resched=1">' + L.resched + "</a></div>";
       h += locBlock();
+      if (m.arrival && m.arrival.info) {
+        var k = lang(), inf = m.arrival.info, rows = [[L.arrEntrance, inf.entrance[k]], [L.arrParking, inf.parking[k]], [L.arrNotes, inf.notes[k]]].filter(function (r) { return r[1]; });
+        if (rows.length) h += '<dl class="bp-dl my-arrinfo">' + rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>";
+      }
       h += '<div class="bp-row"><a class="bp-btn sm" href="/my/?booking=' + encodeURIComponent(S.token) + '">✦ ' + L.details + '</a></div><p class="bp-muted bp-small" style="margin-top:6px">' + L.detailsSub + "</p>";
       if (!m.canCancel) h += '<p class="bp-muted bp-small">' + L.cancelUntil.replace("{h}", Math.round(m.cancelNoticeMin / 60)) + "</p>";
       h += '<p class="bp-muted bp-small" style="margin:18px 0 0;text-align:start">' + L.save + '</p><div class="bp-linkbox"><input readonly dir="ltr" value="' + esc(link) + '"><button type="button" class="bp-btn ghost sm" data-copy>' + L.copy + "</button></div>";
@@ -389,6 +400,12 @@
     } else if (b.hasAttribute("data-copy")) {
       var inp = root.querySelector(".bp-linkbox input"); inp.select();
       (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.resolve(document.execCommand("copy"))).then(function () { b.textContent = L.copied; });
+    } else if (b.dataset.arrive && S.manage) {
+      b.disabled = true;
+      fetch(PORTAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "arrival." + b.dataset.arrive, token: S.token }) })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); })
+        .then(function () { return openManage(S.token); })
+        .catch(function (x) { b.disabled = false; S.error = x.message === "too_early" ? L.tooEarly : L.err; renderManage(); });
     } else if (b.dataset.recurring && S.manage) {
       b.disabled = true;
       fetch(PORTAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "recurring.create", token: S.token, intervalWeeks: Number(b.dataset.recurring) }) })

@@ -53,6 +53,9 @@
       loginT: "MY <span class=\"ilc\">il.cutzz</span>", loginH: "האזור האישי שלך", loginSub: "התורים, המועדון, התספורת שלך והגלריה הפרטית, במקום אחד.", loginHow: "האזור האישי נפתח אוטומטית במכשיר שממנו קבעת תור, או אחרי שפותחים את הקישור של התור שלך.", loginBook: "קביעת תור", loginPhone: "צפייה בתורים לפי מספר טלפון", phone: "מספר טלפון", show: "הצגה", notFound: "לא מצאנו תורים על המספר הזה.",
       live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת לתור" }, delayBy: "עיכוב של כ־{n} דקות",
       cdLeft: "נותרו עוד {s} לתספורת שלך", cdDays: "ימים", cdHours: "שעות", cdMins: "דקות", cdNow: "התור שלך מתחיל עכשיו ✂️", and: " ו־",
+      otw: "🚶 אני בדרך", otwDone: "עדכנו את הספר שאתה בדרך ✓", here: "📍 הגעתי למספרה", hereDone: "עשית צ׳ק־אין ✓ הספר יודע שהגעת", tooEarly: "אפשר ללחוץ רק סמוך לתור.",
+      resched: "שינוי מועד", reschedH: "שינוי מועד התור", reschedSub: "התור הנוכחי נשאר שמור עד שהמועד החדש נקבע בפועל.", reschedPick: "בחרו יום", reschedTime: "בחרו שעה", reschedNone: "אין שעות פנויות ביום הזה.", reschedOk: "המועד שונה ✓", reschedConfirm: "להעביר את התור ל־{d} ב־{t}?", reschedTaken: "השעה נתפסה הרגע. בחרו שעה אחרת.", reschedLate: "כבר מאוחר מדי לשנות את התור באתר. צרו קשר עם המספרה.",
+      sugH: "מומלץ בשבילך", sugBody: "לפי הביקורים שלך: {s}, {d} ב־{t}", sugGo: "לבחירת שעה ואישור", sugNote: "שעה פנויה אמיתית לפי היומן. התור נקבע רק אחרי שתאשר.",
       apCard: "כרטיס התור", apRef: "מספר הזמנה", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "שתף את התור", apDownload: "הורדת הכרטיס", apShareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       rq: "בקשות מיוחדות", rqSub: "ספרו לספר מה אתם רוצים לפני התור. הבקשה לא משנה את משך התור או את המחיר.", rqStyle: "סגנון", rqFade: "סוג פייד", rqBeard: "העדפות לזקן", rqChanges: "מה לשנות מהפעם הקודמת", rqNote: "הערה", rqPhoto: "תמונת השראה (תוצג לספר)", rqReview: "סיכום הבקשה", rqConfirm: "שליחה לספר", rqEdit: "עריכה", rqSent: "הבקשה נשלחה לספר ✓", rqRemove: "מחיקת הבקשה", rqHas: "יש בקשה", rqEmpty: "מלאו לפחות פרט אחד.", rqPh: { changes: "למשל: פייד נמוך ולהשאיר יותר אורך למעלה" },
       surprise: "ההפתעה שלך מ־il.cutzz", surpriseSub: "גרדו את הכרטיס כדי לחשוף את ההטבה שלכם.", surpriseOpen: "לחשיפת ההפתעה", surpriseGot: "ההטבה נשמרה בהטבות שלך ✓", surpriseHint: "גרדו כאן ✨", nSurprise: "מחכה לך הפתעה מ־il.cutzz 🎁",
@@ -79,6 +82,9 @@
       loginT: "MY <span class=\"ilc\">il.cutzz</span>", loginH: "Your private area", loginSub: "Your bookings, club, haircut and private gallery in one place.", loginHow: "MY il.cutzz opens automatically on the device you booked from, or after opening your booking link.", loginBook: "Book an appointment", loginPhone: "View bookings by phone number", phone: "Phone number", show: "Show", notFound: "No bookings found for this number.",
       live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "About {n} minutes late",
       cdLeft: "{s} until your haircut", cdDays: "days", cdHours: "hours", cdMins: "minutes", cdNow: "Your appointment is starting ✂️", and: " and ",
+      otw: "🚶 On my way", otwDone: "The barber knows you're on your way ✓", here: "📍 I'm here", hereDone: "Checked in ✓ the barber knows you've arrived", tooEarly: "Available only close to the appointment.",
+      resched: "Change time", reschedH: "Change your appointment", reschedSub: "Your current appointment stays booked until the new time is actually set.", reschedPick: "Pick a day", reschedTime: "Pick a time", reschedNone: "No free times on this day.", reschedOk: "Time changed ✓", reschedConfirm: "Move your appointment to {d} at {t}?", reschedTaken: "That time was just taken. Pick another.", reschedLate: "It's too late to change online. Please contact the shop.",
+      sugH: "Recommended for you", sugBody: "Based on your visits: {s}, {d} at {t}", sugGo: "Pick the time & confirm", sugNote: "A real free time from the calendar. Booked only after you confirm.",
       apCard: "Appointment card", apRef: "Booking ref", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "Share", apDownload: "Download card", apShareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       rq: "Special requests", rqSub: "Tell your barber what you'd like before the appointment. It doesn't change duration or price.", rqStyle: "Style", rqFade: "Fade type", rqBeard: "Beard", rqChanges: "What to change from last time", rqNote: "Note", rqPhoto: "Inspiration photo (shown to your barber)", rqReview: "Summary", rqConfirm: "Send to barber", rqEdit: "Edit", rqSent: "Sent to your barber ✓", rqRemove: "Delete request", rqHas: "Request sent", rqEmpty: "Fill in at least one detail.", rqPh: { changes: "e.g. low fade, keep more length on top" },
       surprise: "Your il.cutzz surprise", surpriseSub: "Scratch the card to reveal your benefit.", surpriseOpen: "Reveal", surpriseGot: "Saved to your rewards ✓", surpriseHint: "Scratch here ✨", nSurprise: "A surprise from CASTEL is waiting 🎁",
@@ -126,17 +132,59 @@
   function lastRebook() { return (S.data.history || []).filter(function (a) { return a.serviceId && a.status === "COMPLETED"; })[0] || (S.data.history || []).filter(function (a) { return a.serviceId; })[0]; }
   function bookUrl(svc, date) { return "/book/" + (svc ? "?service=" + encodeURIComponent(svc) + (date ? "&date=" + date : "") : ""); }
 
+  function arrivalRow(n) {
+    var a = n.arrival, l = L(); if (!a) return "";
+    var b = "";
+    if (a.arrived) b = '<span class="my-arr ok">' + l.hereDone + "</span>";
+    else {
+      if (a.onTheWay) b += '<span class="my-arr ok">' + l.otwDone + "</span>";
+      if (a.canOnTheWay) b += '<button type="button" class="bp-btn ghost sm" data-otw="' + n.id + '">' + l.otw + "</button>";
+      if (a.canCheckIn) b += '<button type="button" class="bp-btn sm" data-here="' + n.id + '">' + l.here + "</button>";
+    }
+    return b ? '<div class="my-row my-arrive" style="grid-column:1/-1">' + b + "</div>" : "";
+  }
+  function arrivalInfoHtml() {
+    var a = S.data && S.data.arrivalInfo, k = lang(); if (!a) return "";
+    var rows = [[k === "he" ? "כניסה" : "Entrance", a.entrance[k]], [k === "he" ? "חניה" : "Parking", a.parking[k]], [k === "he" ? "חשוב לדעת" : "Good to know", a.notes[k]]].filter(function (r) { return r[1]; });
+    return rows.length ? '<dl class="bp-dl my-arrinfo">' + rows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" : "";
+  }
+  function openResched(id) {
+    var l = L();
+    sheet('<h2 style="margin:0 0 4px;font-weight:300;font-size:24px">' + l.reschedH + '</h2><p class="my-muted bp-small">' + l.reschedSub + '</p><p class="my-eyebrow" style="margin-top:14px">' + l.reschedPick + '</p><div class="my-chips" data-days><div class="bp-skel" style="height:44px"></div></div><div data-times></div>', function (box, close) {
+      api("reschedule.slots", { appointmentId: id }).then(function (r) {
+        var days = r.days || [];
+        box.querySelector("[data-days]").innerHTML = days.length ? days.map(function (dd) { return '<button type="button" class="my-chip" data-rd="' + dd + '">' + esc(dShort(dd)) + "</button>"; }).join("") : '<p class="my-muted">' + l.reschedNone + "</p>";
+      }).catch(function (x) { box.querySelector("[data-days]").innerHTML = '<p class="bp-err">' + (x.message === "too_late" ? l.reschedLate : l.err) + "</p>"; });
+      box.addEventListener("click", function (e) {
+        var b = e.target.closest("button"); if (!b) return;
+        if (b.dataset.rd) {
+          box.querySelectorAll("[data-rd]").forEach(function (x) { x.classList.toggle("on", x === b); });
+          var t = box.querySelector("[data-times]"); t.innerHTML = '<div class="bp-skel" style="height:44px;margin-top:12px"></div>';
+          api("reschedule.slots", { appointmentId: id, date: b.dataset.rd }).then(function (r) {
+            t.innerHTML = '<p class="my-eyebrow" style="margin-top:14px">' + l.reschedTime + "</p>" + (r.slots && r.slots.length ? '<div class="my-chips">' + r.slots.map(function (x) { return '<button type="button" class="my-chip" dir="ltr" data-rs="' + x.start + '" data-day="' + b.dataset.rd + '" data-lb="' + x.label + '">' + x.label + "</button>"; }).join("") + "</div>" : '<p class="my-muted">' + l.reschedNone + "</p>");
+          }).catch(function () { t.innerHTML = '<p class="bp-err">' + l.err + "</p>"; });
+        } else if (b.dataset.rs) {
+          if (!confirm(l.reschedConfirm.replace("{d}", dLong(b.dataset.day)).replace("{t}", b.dataset.lb))) return;
+          b.disabled = true;
+          api("reschedule.move", { appointmentId: id, date: b.dataset.day, start: Number(b.dataset.rs) }).then(function () { close(); toast(l.reschedOk); load(); })
+            .catch(function (x) { b.disabled = false; toast(x.message === "slot_taken" ? l.reschedTaken : x.message === "too_late" ? l.reschedLate : l.err); if (x.message === "slot_taken") b.remove(); });
+        }
+      });
+    });
+  }
+
   function viewHome() {
     var l = L(), d = S.data, n = d.upcoming[0], h = "";
-    h += '<p class="my-eyebrow">MY il.cutzz</p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + esc(l.member.replace("{d}", fmtD(d.memberSince, { month: "long", year: "numeric" }))) + " · " + l.visits.replace("{n}", d.visits) + "</p>";
+    h += '<p class="my-eyebrow">MY <span class="ilc">il.cutzz</span></p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + esc(l.member.replace("{d}", fmtD(d.memberSince, { month: "long", year: "numeric" }))) + " · " + l.visits.replace("{n}", d.visits) + "</p>";
     h += '<section class="my-sec"><h2>' + l.next + "</h2>";
     if (n) {
       h += '<div class="my-card gold my-next"><div class="my-date"><b>' + Number(n.date.slice(8, 10)) + "</b><span>" + esc(fmtD(n.date, { month: "short" })) + '</span></div><div><h3>' + esc(svcName(n.service)) + '</h3><p class="my-muted">' + esc(dLong(n.date)) + ' · <span class="my-time" dir="ltr">' + n.time + "</span></p>" +
         '<p class="my-muted">' + n.durationMin + (lang() === "he" ? " דק׳" : " min") + (n.staff ? " · " + esc(n.staff) : "") + '</p><p style="margin:8px 0 0">' + liveBadge(n) + "</p></div>" +
-        countdown(n) + '<div style="grid-column:1/-1">' + locBlock() + "</div>" +
+        countdown(n) + arrivalRow(n) + '<div style="grid-column:1/-1">' + locBlock() + arrivalInfoHtml() + "</div>" +
         '<div class="my-row" style="grid-column:1/-1"><button type="button" class="my-chip" data-apcard="' + n.id + '">✦ ' + l.apCard + '</button><button type="button" class="my-chip" data-request="' + n.id + '">✂ ' + (n.hasRequest ? l.rqHas : l.rq) + '</button><button type="button" class="my-chip" data-ics="' + n.id + '">' + ICON.cal + l.cal + '</button><a class="my-chip" href="' + esc(d.shop.waze) + '" target="_blank" rel="noopener">' + ICON.pin + l.waze + '</a><a class="my-chip" href="' + esc(d.shop.maps) + '" target="_blank" rel="noopener">' + ICON.pin + l.maps + "</a>" +
-        (d.shop.phone ? '<a class="my-chip" href="tel:' + esc(d.shop.phone) + '">' + ICON.phone + l.call + "</a>" : "") + (n.canCancel ? '<button type="button" class="my-chip danger" data-cancel="' + n.id + '">' + l.cancelAppt + "</button>" : "") + "</div></div>";
+        (d.shop.phone ? '<a class="my-chip" href="tel:' + esc(d.shop.phone) + '">' + ICON.phone + l.call + "</a>" : "") + (n.canCancel ? '<button type="button" class="my-chip" data-resched="' + n.id + '">↺ ' + l.resched + '</button><button type="button" class="my-chip danger" data-cancel="' + n.id + '">' + l.cancelAppt + "</button>" : "") + "</div></div>";
     } else {
+      if (d.suggestion) { var sg = d.suggestion; h += '<div class="my-card gold my-sug"><p class="my-eyebrow">✦ ' + l.sugH + "</p><h3>" + esc(l.sugBody.replace("{s}", svcName(sg.service)).replace("{d}", dLong(sg.date)).replace("{t}", sg.time)) + '</h3><p class="my-muted bp-small">' + l.sugNote + '</p><div class="my-row"><a class="bp-btn sm" href="' + bookUrl(sg.serviceId, sg.date) + '">' + l.sugGo + "</a></div></div>"; }
       h += '<div class="my-card"><h3>' + l.noNext + '</h3><p class="my-muted">' + l.noNextSub + '</p><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + "</a>" + (lastRebook() ? '<a class="bp-btn ghost sm" href="' + bookUrl(lastRebook().serviceId) + '">' + l.again + "</a>" : "") + "</div></div>";
     }
     h += "</section>";
@@ -435,7 +483,7 @@
     var l = L(), d = S.phoneView;
     tabsEl.hidden = true;
     var row = function (a) { return '<div class="my-appt"><b>' + esc(svcName(a.service)) + '</b><div class="my-appt-act"></div><p class="my-muted">' + esc(dShort(a.date)) + ' · <span dir="ltr">' + a.time + "</span> · " + (l.st[a.status] || a.status) + "</p></div>"; };
-    root.innerHTML = '<p class="my-eyebrow">MY il.cutzz</p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + l.visits.replace("{n}", d.visits) + "</p>" +
+    root.innerHTML = '<p class="my-eyebrow">MY <span class="ilc">il.cutzz</span></p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + l.visits.replace("{n}", d.visits) + "</p>" +
       '<section class="my-sec"><h2>' + l.upcoming + '</h2><div class="my-card">' + (d.upcoming.length ? d.upcoming.map(row).join("") : '<p class="my-muted">' + l.noNext + "</p>") + "</div></section>" +
       (S.phoneRef ? '<section class="my-sec"><h2>' + l.friends + "</h2>" + referralCard(S.phoneRef) + "</section>" : "") +
       '<section class="my-sec"><div class="my-lock">' + ICON.lock + "<span><b>" + l.lockT + "</b>" + l.lockS + '</span></div><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + '</a><button type="button" class="bp-btn ghost sm" data-back-login>' + l.close + "</button></div></section>" +
@@ -541,6 +589,11 @@
       api("ics", { appointmentId: t.dataset.ics }).then(function (txt) {
         var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([txt], { type: "text/calendar" })); a.download = "castel-appointment.ics"; document.body.appendChild(a); a.click(); a.remove();
       }).catch(function () { toast(l.err); });
+    } else if (t.dataset.otw || t.dataset.here) {
+      t.disabled = true;
+      api(t.dataset.otw ? "arrival.on_the_way" : "arrival.arrived", { appointmentId: t.dataset.otw || t.dataset.here }).then(function () { toast(t.dataset.otw ? l.otwDone : l.hereDone); load(); })
+        .catch(function (x) { t.disabled = false; toast(x.message === "too_early" ? l.tooEarly : l.err); });
+    } else if (t.dataset.resched) { openResched(t.dataset.resched);
     } else if (t.dataset.cancel) {
       if (!confirm(l.cancelQ)) return;
       api("cancel", { appointmentId: t.dataset.cancel }).then(function () { load(); }).catch(function (x) { toast(x.message === "too_late" ? l.tooLate : l.err); });
@@ -605,8 +658,12 @@
   document.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { applyLang(b.dataset.lang); }); });
 
   // A booking link opened here proves who the customer is → this device can open MY il.cutzz.
-  var q = new URLSearchParams(location.search), bk = q.get("booking");
-  var start = function () { var h = (location.hash || "").slice(1); if (["appts", "club", "cut", "looks"].indexOf(h) >= 0) S.tab = h; applyLang(lang()); if (device()) load(); };
+  var q = new URLSearchParams(location.search), bk = q.get("booking"), wantResched = q.get("resched") === "1";
+  var start = function () {
+    var h = (location.hash || "").slice(1); if (["appts", "club", "cut", "looks"].indexOf(h) >= 0) S.tab = h; applyLang(lang());
+    // "שינוי מועד" from the booking page: open the picker for the next appointment once the data is in
+    if (device()) load().then(function () { if (wantResched && S.data && S.data.upcoming[0] && S.data.upcoming[0].canCancel) openResched(S.data.upcoming[0].id); });
+  };
   if (bk && /^[A-Za-z0-9_-]{20,64}$/.test(bk)) {
     fetch(BASE + "/me/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: bk, d: device() || undefined }) })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.deviceToken) store(DEV, d.deviceToken); history.replaceState(null, "", location.pathname); start(); })

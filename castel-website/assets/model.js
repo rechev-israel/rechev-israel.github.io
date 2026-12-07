@@ -36,6 +36,7 @@
       svcName: "il.cutzz MODEL", svcBadge: "מקום אחד בלבד בכל יום", free: "ללא עלות", dur: "כשעתיים", pick: "אני רוצה להגיש בקשה",
       desc: "פתוחים לשינוי וסומכים על היצירתיות שלנו? הצטרפו לחוויית המודליסטים של il.cutzz. במסגרת החוויה, הספר בוחר את התספורת, הסגנון והעיצוב בהתאם לקונספט המקצועי שלו. ההשתתפות ללא עלות, אורכת כשעתיים ומותנית בהתאמה ובאישור אישי של הספר.",
       conds: ["בחירת התספורת והסגנון היא בידי הספר בלבד.", "השירות אינו מיועד למי שמחפש תספורת ספציפית.", "יש להקצות שעתיים מלאות למפגש.", "חובה לצרף תמונות עדכניות של השיער.", "ניתן לקבל מודליסט אחד בלבד בכל יום.", "ההגעה מותנית באישור אישי של הספר.", "שליחת בקשה אינה מהווה אישור לתור."],
+      castH: "MODEL CASTING", castSub: "קריאות פתוחות למודליסטים. אפשר להגיש לקאסטינג מסוים או בקשה כללית.", castGeneral: "בקשה כללית", castApply: "הגשה לקאסטינג הזה", castLen: "אורך שיער", castType: "סוג שיער", castStyle: "תספורת נוכחית", castConcept: "קונספט", castReq: "דרישות", castDates: "תאריכים", castAny: "כל יום פנוי", sumCasting: "קאסטינג",
       condsH: "תנאי ההשתתפות", condsOk: "קראתי, אפשר להמשיך", notesH: "הערות לספר", notesSub: "לא חובה",
       notRegular: "זו לא תספורת רגילה שבה בוחרים סגנון. הספר מחליט על התספורת.",
       h2: "בחירת יום", h2s: "ימים עם מקום פנוי למודליסט", h3: "בחירת שעה", h3s: "חלון של שעתיים רצופות", h4: "הפרטים שלך", h5: "תמונות השיער", h6: "התנאים", h7: "סיכום ושליחה",
@@ -52,13 +53,14 @@
       myArea: "לאזור האישי", statusT: "סטטוס הבקשה", cancel: "ביטול הבקשה", cancelQ: "לבטל את הבקשה?", reason: "הערת הספר", altT: "הוצע לך מועד חלופי", applyAlt: "הגשת בקשה למועד הזה", newApp: "הגשת בקשה חדשה", save: "שמרו את הקישור הזה כדי לעקוב אחרי הבקשה.",
       st: { PENDING_APPROVAL: "ממתין לאישור", APPROVED: "הבקשה אושרה", REJECTED: "הבקשה נדחתה", ALT_PROPOSED: "הוצע מועד חלופי", CANCELLED: "הבקשה בוטלה", EXPIRED: "תוקף הבקשה פג" },
       approvedNote: "נתראה! התור מופיע עכשיו באזור האישי שלך, עם כרטיס התור.",
-      e: { name: "נא למלא שם מלא.", phone: "מספר הטלפון לא תקין.", photos: "יש לצרף את שלוש התמונות.", terms: "יש לאשר את התנאים.", photo_consent: "יש לאשר את שמירת התמונות לבדיקה.", day_taken: "לא ניתן להגיש בקשת מודליסט נוספת ביום זה.", slot_taken: "השעה הזאת כבר לא פנויה. בחרו שעה אחרת.", day_closed: "אין מודליסטים ביום הזה.", too_big: "אחת התמונות גדולה מדי.", photo_invalid: "אחת התמונות אינה קובץ תמונה תקין.", limit: "הגעת למספר התמונות המקסימלי.", blocked: "לא ניתן להגיש בקשה אונליין. צרו קשר עם המספרה.", rate_limited: "יותר מדי ניסיונות. נסו שוב מאוחר יותר.", disabled: "בקשות מודליסט סגורות כרגע.", err: "משהו השתבש. נסו שוב." }
+      e: { name: "נא למלא שם מלא.", phone: "מספר הטלפון לא תקין.", photos: "יש לצרף את שלוש התמונות.", terms: "יש לאשר את התנאים.", photo_consent: "יש לאשר את שמירת התמונות לבדיקה.", day_taken: "לא ניתן להגיש בקשת מודליסט נוספת ביום זה.", slot_taken: "השעה הזאת כבר לא פנויה. בחרו שעה אחרת.", day_closed: "אין מודליסטים ביום הזה.", too_big: "אחת התמונות גדולה מדי.", photo_invalid: "אחת התמונות אינה קובץ תמונה תקין.", limit: "הגעת למספר התמונות המקסימלי.", blocked: "לא ניתן להגיש בקשה אונליין. צרו קשר עם המספרה.", rate_limited: "יותר מדי ניסיונות. נסו שוב מאוחר יותר.", casting_closed: "הקאסטינג הזה נסגר. אפשר להגיש בקשה כללית.", disabled: "בקשות מודליסט סגורות כרגע.", err: "משהו השתבש. נסו שוב." }
     },
     en: {
       title: "Hair Model", intro: "A creative barbering experience, the barber's choice.", steps: ["Service", "Terms", "Day", "Time", "Details", "Photos", "Notes", "Confirm", "Send"], back: "Back", stepOf: "Step {n} of 9",
       svcName: "il.cutzz MODEL", svcBadge: "Only one spot per day", free: "Free", dur: "About 2 hours", pick: "Apply",
       desc: "Open to change and trust our creativity? Join the il.cutzz hair-model experience. The barber chooses the cut, style and finish according to his professional concept. Free of charge, about two hours, subject to suitability and the barber's personal approval.",
       conds: ["The cut and style are the barber's choice only.", "Not for anyone looking for a specific haircut.", "Allow a full two hours.", "Recent photos of your hair are required.", "Only one hair model per day.", "Subject to the barber's personal approval.", "Sending a request does not confirm an appointment."],
+      castH: "MODEL CASTING", castSub: "Open hair-model calls. Apply to a specific casting or send a general request.", castGeneral: "General request", castApply: "Apply to this casting", castLen: "Hair length", castType: "Hair type", castStyle: "Current style", castConcept: "Concept", castReq: "Requirements", castDates: "Dates", castAny: "Any open day", sumCasting: "Casting",
       condsH: "Participation terms", condsOk: "I've read it, continue", notesH: "Notes for the barber", notesSub: "Optional",
       notRegular: "This is not a regular haircut where you choose the style. The barber decides.",
       h2: "Choose a day", h2s: "Days with a free model spot", h3: "Choose a time", h3s: "A two-hour window", h4: "Your details", h5: "Hair photos", h6: "Terms", h7: "Summary",
@@ -75,14 +77,14 @@
       myArea: "My account", statusT: "Request status", cancel: "Cancel request", cancelQ: "Cancel this request?", reason: "Barber's note", altT: "An alternative time was proposed", applyAlt: "Apply for this time", newApp: "New request", save: "Keep this link to follow your request.",
       st: { PENDING_APPROVAL: "Awaiting approval", APPROVED: "Approved", REJECTED: "Declined", ALT_PROPOSED: "Alternative proposed", CANCELLED: "Cancelled", EXPIRED: "Expired" },
       approvedNote: "See you! The appointment is now in your account with its appointment card.",
-      e: { name: "Please enter your full name.", phone: "Invalid phone number.", photos: "All three photos are required.", terms: "Please accept the terms.", photo_consent: "Please allow storing the photos for review.", day_taken: "Another hair-model request can't be submitted for this day.", slot_taken: "That time is no longer free. Pick another.", day_closed: "No hair models on this day.", too_big: "One of the photos is too large.", photo_invalid: "One of the files isn't a valid image.", limit: "Photo limit reached.", blocked: "Online requests aren't available. Please contact the shop.", rate_limited: "Too many attempts. Try later.", disabled: "Hair-model requests are closed right now.", err: "Something went wrong. Please try again." }
+      e: { name: "Please enter your full name.", phone: "Invalid phone number.", photos: "All three photos are required.", terms: "Please accept the terms.", photo_consent: "Please allow storing the photos for review.", day_taken: "Another hair-model request can't be submitted for this day.", slot_taken: "That time is no longer free. Pick another.", day_closed: "No hair models on this day.", too_big: "One of the photos is too large.", photo_invalid: "One of the files isn't a valid image.", limit: "Photo limit reached.", blocked: "Online requests aren't available. Please contact the shop.", rate_limited: "Too many attempts. Try later.", casting_closed: "This casting has closed. You can send a general request.", disabled: "Hair-model requests are closed right now.", err: "Something went wrong. Please try again." }
     }
   };
   var L = function () { return T[lang()]; };
   var fmt = function (d, o) { return new Intl.DateTimeFormat(lang() === "he" ? "he-IL" : "en-GB", Object.assign({ timeZone: "UTC" }, o)).format(new Date(d + "T12:00:00Z")); };
   var longDay = function (d) { return fmt(d, { weekday: "long", day: "numeric", month: "long" }); };
 
-  var S = { step: 1, dir: "fwd", days: null, enabled: true, date: "", month: "", slots: null, start: null, label: "", info: "", form: { name: me.name || "", phone: me.phone || "", notes: "" }, photos: { front: "", side: "", back: "" }, terms: false, photoConsent: false, error: "", busy: false };
+  var S = { casting: null, castings: [], step: 1, dir: "fwd", days: null, enabled: true, date: "", month: "", slots: null, start: null, label: "", info: "", form: { name: me.name || "", phone: me.phone || "", notes: "" }, photos: { front: "", side: "", back: "" }, terms: false, photoConsent: false, error: "", busy: false };
 
   function prog() { var l = L(); return '<ol class="bp-prog" style="grid-template-columns:repeat(9,1fr)">' + l.steps.map(function (s, i) { var n = i + 1; return '<li class="' + (n < S.step ? "done" : n === S.step ? "cur" : "") + '">' + s + "</li>"; }).join("") + "</ol>"; }
   function bar() { var l = L(); return '<div class="bp-bar">' + (S.step > 1 ? '<button type="button" class="bp-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' + l.back + "</button>" : "<span></span>") + '<span class="bp-stepno">' + l.stepOf.replace("{n}", S.step) + "</span></div>"; }
@@ -95,7 +97,17 @@
       '<span class="bp-svc-name">' + l.svcName + '</span><span class="bp-svc-desc">' + l.desc + "</span>" +
       '<p class="bp-note" style="margin-top:12px">' + l.notRegular + "</p>" +
       '<span class="bp-svc-meta"><span class="dur">' + l.dur + ' · 120 ' + (lang() === "he" ? "דק׳" : "min") + '</span><span class="price">' + l.free + "</span></span></span></div>" +
-      '<div class="my-row"><button type="button" class="bp-btn" data-go2>' + l.pick + "</button></div>";
+      '<div class="my-row"><button type="button" class="bp-btn" data-go2>' + (S.castings.length ? l.castGeneral : l.pick) + "</button></div>" + err() + castingList();
+  }
+  function castingList() {
+    var l = L(); if (!S.castings.length) return "";
+    var row = function (k, v) { return v ? "<dt>" + k + "</dt><dd>" + esc(v) + "</dd>" : ""; };
+    return '<div class="md-cast"><p class="bp-label" style="margin-top:22px">' + l.castH + '</p><p class="bp-muted bp-small">' + l.castSub + "</p>" + S.castings.map(function (c) {
+      return '<article class="bp-sum md-cast-item"><p class="md-cast-t">' + esc(c.title) + "</p>" + (c.description ? '<p class="bp-muted bp-small">' + esc(c.description) + "</p>" : "") +
+        '<dl class="bp-dl">' + row(l.castLen, c.hairLength) + row(l.castType, c.hairType) + row(l.castStyle, c.currentStyle) + row(l.castConcept, c.concept) + row(l.castReq, c.requirements) +
+        "<dt>" + l.castDates + "</dt><dd>" + (c.dates.length ? c.dates.map(function (d) { return esc(fmt(d, { day: "numeric", month: "numeric" })); }).join(" · ") : l.castAny) + "</dd></dl>" +
+        '<button type="button" class="bp-btn sm" data-casting="' + esc(c.id) + '">' + l.castApply + "</button></article>";
+    }).join("") + "</div>";
   }
   function stepConds() {
     var l = L();
@@ -156,7 +168,7 @@ err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
   }
   function stepSend() {
     var l = L();
-    return head(l.h7, "") + '<div class="bp-sum"><dl class="bp-dl"><dt>' + l.sumService + "</dt><dd>" + l.svcName + "</dd><dt>" + l.sumDate + "</dt><dd>" + esc(longDay(S.date)) + "</dd><dt>" + l.sumTime + '</dt><dd><bdi dir="ltr">' + esc(S.label) + "</bdi></dd><dt>" + l.sumDur + "</dt><dd>" + l.dur + "</dd><dt>" + l.sumName + "</dt><dd>" + esc(S.form.name) + "</dd><dt>" + l.sumPhone + '</dt><dd><bdi dir="ltr">' + esc(S.form.phone) + "</bdi></dd><dt>" + l.sumPhotos + "</dt><dd>" + l.photosOk + "</dd><dt>" + l.sumPrice + '</dt><dd class="price">' + l.free + "</dd></dl></div>" +
+    return head(l.h7, "") + '<div class="bp-sum"><dl class="bp-dl"><dt>' + l.sumService + "</dt><dd>" + l.svcName + "</dd>" + (S.casting ? "<dt>" + l.sumCasting + "</dt><dd>" + esc(S.casting.title) + "</dd>" : "") + "<dt>" + l.sumDate + "</dt><dd>" + esc(longDay(S.date)) + "</dd><dt>" + l.sumTime + '</dt><dd><bdi dir="ltr">' + esc(S.label) + "</bdi></dd><dt>" + l.sumDur + "</dt><dd>" + l.dur + "</dd><dt>" + l.sumName + "</dt><dd>" + esc(S.form.name) + "</dd><dt>" + l.sumPhone + '</dt><dd><bdi dir="ltr">' + esc(S.form.phone) + "</bdi></dd><dt>" + l.sumPhotos + "</dt><dd>" + l.photosOk + "</dd><dt>" + l.sumPrice + '</dt><dd class="price">' + l.free + "</dd></dl></div>" +
       '<p class="bp-note">' + l.notConfirmed + "</p>" + err() + '<div class="bp-confirm"><button type="button" class="bp-btn" data-submit' + (S.busy ? " disabled" : "") + ">" + (S.busy ? l.sending : l.submit) + "</button></div>";
   }
 
@@ -167,8 +179,10 @@ err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
   function go(n, dir) { S.step = n; S.dir = dir; S.error = ""; render(true); window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.pageYOffset - 70), behavior: reduce ? "auto" : "smooth" }); }
   function loadDays() {
     S.days = null; render();
-    fetch(API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+    fetch(API + (S.casting ? "?casting=" + encodeURIComponent(S.casting.id) : ""), { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) {
+      if (d.error === "casting_closed") { S.casting = null; S.castings = []; S.info = L().e.casting_closed; loadDays(); return; }
       S.enabled = !!d.enabled; S.days = d.days || [];
+      if (!S.casting) { S.castings = d.castings || []; if (S.step === 1) render(); }
       var want = new URLSearchParams(location.search).get("date"), firstOpen = S.days.filter(function (x) { return x.status === "open"; })[0];
       S.month = (want && S.days.some(function (x) { return x.date === want; }) ? want : firstOpen ? firstOpen.date : (S.days[0] || {}).date || "").slice(0, 7);
       if (S.step === 3) render();
@@ -176,7 +190,7 @@ err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
   }
   function loadSlots() {
     S.slots = null; S.start = null;
-    fetch(API + "?date=" + S.date, { cache: "no-store" }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); })
+    fetch(API + "?date=" + S.date + (S.casting ? "&casting=" + encodeURIComponent(S.casting.id) : ""), { cache: "no-store" }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); })
       .then(function (d) { S.slots = d.slots || []; if (S.step === 4) render(); })
       .catch(function (e) { S.slots = []; S.error = L().e[e.message] || ""; if (S.step === 4) render(); });
   }
@@ -199,8 +213,9 @@ err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     var l = L();
     if (b.hasAttribute("data-back")) go(S.step - 1, "back");
-    else if (b.hasAttribute("data-go2")) go(2, "fwd");
-    else if (b.hasAttribute("data-go3")) { go(3, "fwd"); if (S.days === null) loadDays(); }
+    else if (b.hasAttribute("data-go2")) { if (S.casting) { S.casting = null; S.date = ""; S.days = null; } go(2, "fwd"); }
+    else if (b.dataset.casting) { S.casting = S.castings.filter(function (c) { return c.id === b.dataset.casting; })[0] || null; S.date = ""; S.days = null; go(2, "fwd"); }
+    else if (b.hasAttribute("data-go3")) { var need = S.days === null; go(3, "fwd"); if (need) loadDays(); }
     else if (b.classList.contains("bp-mnav")) { if (b.dataset.month) { S.month = b.dataset.month; render(); } }
     else if (b.dataset.taken) { S.info = l.taken; render(); }
     else if (b.dataset.date) { S.info = ""; S.date = b.dataset.date; loadSlots(); setTimeout(function () { go(4, "fwd"); }, reduce ? 0 : 120); }
@@ -235,7 +250,7 @@ err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
     if (sending) return;
     var l = L(); sending = true; S.busy = true; S.error = ""; render();
     var dev = read(DEV);
-    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "submit", name: S.form.name, phone: S.form.phone, notes: S.form.notes, date: S.date, start: S.start, photos: S.photos, consentTerms: S.terms, consentPhotos: S.photoConsent, deviceToken: dev && /^[A-Za-z0-9_-]{30,64}$/.test(dev) ? dev : undefined }) })
+    fetch(API, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "submit", name: S.form.name, phone: S.form.phone, notes: S.form.notes, date: S.date, start: S.start, photos: S.photos, consentTerms: S.terms, consentPhotos: S.photoConsent, castingId: S.casting ? S.casting.id : undefined, deviceToken: dev && /^[A-Za-z0-9_-]{30,64}$/.test(dev) ? dev : undefined }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || "err"); return d; }); })
       .then(function (d) {
         sending = false; S.busy = false;
@@ -247,7 +262,8 @@ err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
       })
       .catch(function (x) {
         sending = false; S.busy = false; S.error = l.e[x.message] || l.e.err;
-        if (x.message === "day_taken" || x.message === "slot_taken") { go(x.message === "day_taken" ? 3 : 4, "back"); S.error = l.e[x.message]; if (x.message === "day_taken") loadDays(); else loadSlots(); }
+        if (x.message === "casting_closed") { S.casting = null; S.days = null; go(1, "back"); S.error = l.e.casting_closed; loadDays(); }
+        else if (x.message === "day_taken" || x.message === "slot_taken") { go(x.message === "day_taken" ? 3 : 4, "back"); S.error = l.e[x.message]; if (x.message === "day_taken") loadDays(); else loadSlots(); }
         render();
       });
   }

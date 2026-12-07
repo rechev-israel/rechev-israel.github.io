@@ -8,6 +8,7 @@ import { getRequest, removeRequest, saveRequest } from "@/server/services/client
 import { revealSurprise } from "@/server/services/experience";
 import { RecurringError, createSeriesFromToken, endSeries } from "@/server/services/recurring";
 import { findByToken } from "@/server/services/online-booking";
+import { ArrivalError, arrivalTap, rescheduleByCustomer, rescheduleSlots } from "@/server/services/arrival";
 import { ReviewError } from "@/server/services/reviews";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
@@ -65,6 +66,14 @@ export async function POST(req: Request) {
         const s = await createSeriesFromToken(body.token, body.intervalWeeks); return json(req, { ok: true, id: s.id });
       }
       case "recurring.end": { const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await endSeries({ customerId: c.id }, body.id)) }); }
+      // Arrival + smart reschedule: device key (MY il.cutzz) or the booking's private link token
+      case "arrival.on_the_way": return json(req, { ok: true, ...(await arrivalTap(body, "on_the_way")) });
+      case "arrival.arrived": return json(req, { ok: true, ...(await arrivalTap(body, "arrived")) });
+      case "reschedule.slots": return json(req, await rescheduleSlots(body, body.date));
+      case "reschedule.move": {
+        if (!rateLimit(`resched:${ip}`, 10, 10 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        return json(req, await rescheduleByCustomer(body, body as never));
+      }
       case "surprise.reveal": { const c = await portalCustomer(body.device); return json(req, await revealSurprise(c.id, body.id)); }
       case "referral.phone": {
         if (!rateLimit(`portalrefph:${ip}`, 20, 60_000).ok) return json(req, { error: "rate_limited" }, 429);
@@ -80,6 +89,7 @@ export async function POST(req: Request) {
       default: return json(req, { error: "unknown_action" }, 400);
     }
   } catch (e) {
+    if (e instanceof ArrivalError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
     if (e instanceof RecurringError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PortalError || e instanceof ReviewError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : 404);
     if (e instanceof Error && ["invalid", "too_big", "limit", "not_found", "photo", "too_late", "empty"].includes(e.message)) return json(req, { error: e.message }, 400);

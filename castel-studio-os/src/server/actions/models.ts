@@ -5,13 +5,13 @@ import { audit } from "@/server/audit";
 import { db } from "@/lib/db";
 import { parseLocalDateTime } from "@/lib/dates";
 import { saveExperience } from "@/server/services/experience";
-import { ModelError, approveModel, deleteModelPhotos, rejectModel } from "@/server/services/model-applications";
+import { ModelError, approveModel, deleteModelPhotos, rejectModel, saveCasting, setCastingStatus } from "@/server/services/model-applications";
 import type { ActionState } from "@/lib/validation";
 import { runAction } from "./util";
 
 const MSG: Record<string, string> = {
   forbidden: "רק בעל העסק יכול לאשר בקשת מודליסט.", not_pending: "הבקשה כבר טופלה.", day_taken: "כבר יש מודליסט ביום הזה.",
-  conflict: "השעות האלה כבר תפוסות ביומן. אפשר לדחות ולהציע מועד חלופי.", past: "המועד כבר עבר.", not_found: "הבקשה לא נמצאה.", busy: "נסו שוב.",
+  title: "נא לתת שם לקאסטינג.", conflict: "השעות האלה כבר תפוסות ביומן. אפשר לדחות ולהציע מועד חלופי.", past: "המועד כבר עבר.", not_found: "הבקשה לא נמצאה.", busy: "נסו שוב.",
 };
 const done = () => { revalidatePath("/models"); revalidatePath("/bookings"); };
 
@@ -54,4 +54,27 @@ export async function saveModelSettingsAction(_: ActionState, fd: FormData): Pro
     await audit({ businessId: user.businessId, userId: user.id, action: "experience.model.saved", entityType: "ExperienceSettings", metadata: v });
     done();
   });
+}
+
+/** MODEL CASTING — publish / edit a casting call (same applications, same one-model-per-day limit). */
+export async function saveCastingAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return runAction(async () => {
+    const user = await requireUser("services.edit");
+    const id = String(fd.get("id") ?? "") || undefined;
+    let c;
+    try {
+      c = await saveCasting(user.businessId, { title: fd.get("title"), description: fd.get("description"), hairLength: fd.get("hairLength"), hairType: fd.get("hairType"), currentStyle: fd.get("currentStyle"), concept: fd.get("concept"), requirements: fd.get("requirements"), dates: fd.get("dates") }, id);
+    } catch (e) { if (e instanceof ModelError) return { error: MSG[e.message] ?? e.message }; throw e; }
+    await audit({ businessId: user.businessId, userId: user.id, action: id ? "model.casting_updated" : "model.casting_published", entityType: "ModelCasting", entityId: c.id });
+    done();
+    return { ok: true, message: id ? "הקאסטינג עודכן ✓" : "הקאסטינג פורסם באתר ✓" };
+  });
+}
+
+export async function castingStatusAction(fd: FormData) {
+  const user = await requireUser("services.edit");
+  const id = String(fd.get("id") ?? ""), status = fd.get("status") === "OPEN" ? "OPEN" : "CLOSED";
+  try { await setCastingStatus(user.businessId, id, status); } catch (e) { if (e instanceof ModelError) return; throw e; }
+  await audit({ businessId: user.businessId, userId: user.id, action: status === "OPEN" ? "model.casting_reopened" : "model.casting_closed", entityType: "ModelCasting", entityId: id });
+  done();
 }

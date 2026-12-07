@@ -32,6 +32,8 @@ export async function GET(req: Request) {
     google: googleCalendarUrl({ title: `${a.service?.nameHe ?? "תור"} — il.cutzz`, start: a.startsAt, end: a.endsAt, location: ADDRESS_HE }),
     // "תור קבוע" offer right after booking (owner setting; not for premium-only services)
     recurring: await (async () => { const { getExperience } = await import("@/server/services/experience"); const r = (await getExperience(a.businessId)).recurring; return r.enabled && !a.service?.premiumOnly && a.service?.externalRef !== "auto:model" ? { intervals: r.intervals, inSeries: Boolean(a.seriesId) } : null; })(),
+    arrival: await (async () => { const { getExperience } = await import("@/server/services/experience"); const { arrivalState } = await import("@/server/services/arrival"); const { arrivalInfo } = await import("@/server/services/my-castel"); const x = (await getExperience(a.businessId)).arrival; return { ...arrivalState(a, x.buttons), info: arrivalInfo(x) }; })(),
+    canReschedule: active && a.startsAt.getTime() > Date.now() && canCustomerCancel(a.startsAt.getTime(), Date.now(), s.cancelNoticeMin),
     hasRequest: Boolean(await db.appointmentRequest.findUnique({ where: { appointmentId: a.id }, select: { id: true } })),
   }, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } }));
 }

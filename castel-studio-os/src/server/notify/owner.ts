@@ -4,13 +4,15 @@ import { logger } from "@/lib/logger";
 import { zonedParts } from "@/lib/dates";
 import { sendPush } from "./push";
 
-export type OwnerEvent = "booking_created" | "booking_pending" | "booking_cancelled" | "booking_rescheduled";
+export type OwnerEvent = "booking_created" | "booking_pending" | "booking_cancelled" | "booking_rescheduled" | "customer_on_way" | "customer_arrived";
 
 const TITLE: Record<OwnerEvent, string> = {
   booking_created: "תור חדש נקבע",
   booking_pending: "תור חדש ממתין לאישור",
   booking_cancelled: "תור בוטל",
   booking_rescheduled: "תור הוזז",
+  customer_on_way: "הלקוח בדרך",
+  customer_arrived: "הלקוח הגיע למספרה",
 };
 const STATUS_HE: Record<string, string> = { CONFIRMED: "מאושר", SCHEDULED: "ממתין לאישור", CANCELLED: "בוטל", COMPLETED: "הושלם", NO_SHOW: "לא הגיע" };
 const pad = (n: number) => String(n).padStart(2, "0");

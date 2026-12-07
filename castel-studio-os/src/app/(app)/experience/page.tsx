@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { BellRing, Crown, Gift, Hourglass, MessageSquareQuote, Repeat, Sparkles, Ticket, Users } from "lucide-react";
+import { BellRing, Crown, Gift, Hourglass, MapPin, MessageSquareQuote, Repeat, Sparkles, Ticket, Users } from "lucide-react";
 import { pageGuard } from "@/server/auth/guard";
 import { can } from "@/server/auth/rbac";
 import { db } from "@/lib/db";
@@ -29,7 +29,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
   const staff = can(user.role, "crm.edit");
   const biz = user.businessId;
   const sp = await searchParams;
-  const tab = (["club", "vip", "friends", "surprise", "gifts", "recurring", "waitlist", "reminders", "feedback"] as const).find((x) => x === sp.tab) ?? "club";
+  const tab = (["club", "vip", "friends", "surprise", "gifts", "recurring", "arrival", "waitlist", "reminders", "feedback"] as const).find((x) => x === sp.tab) ?? "club";
   const exp = await getExperience(biz);
   const [rewardsAvail, vipCount, waitActive, refPending, fb] = await Promise.all([
     db.loyaltyReward.count({ where: { businessId: biz, status: "AVAILABLE" } }),
@@ -39,7 +39,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
     db.review.aggregate({ where: { businessId: biz }, _avg: { rating: true, serviceRating: true }, _count: true }),
   ]);
   const TABS = [
-    ["club", "il.cutzz CLUB", Gift], ["vip", "il.cutzz VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat],
+    ["club", "il.cutzz CLUB", Gift], ["vip", "il.cutzz VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat], ["arrival", L("הגעה", "Arrival"), MapPin],
     ["waitlist", L("רשימת המתנה", "Waitlist"), Hourglass], ["reminders", L("תזכורות", "Reminders"), BellRing], ["feedback", L("משוב", "Feedback"), MessageSquareQuote],
   ] as const;
   const onOff = (v: boolean) => <Badge tone={v ? "success" : "neutral"}>{v ? L("פעיל", "On") : L("כבוי", "Off")}</Badge>;
@@ -241,6 +241,25 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
           </Card>
         </>);
       })())}
+
+      {tab === "arrival" && (() => {
+        const c = exp.arrival;
+        const field = (name: keyof typeof c, label: string, en = false) => <div><Label>{label}</Label><Textarea name={name} rows={2} maxLength={300} defaultValue={String(c[name] ?? "")} disabled={!owner} dir={en ? "ltr" : undefined} /></div>;
+        return (
+          <Card className="p-5">
+            <CardTitle action={onOff(c.buttons)}>{L("הגעה למספרה", "Arrival")}</CardTitle>
+            <p className="mb-4 text-sm text-muted">{L("מה שתכתוב כאן יופיע ללקוח ליד הכתובת וכפתורי הניווט (באתר, בכרטיס התור ובאזור האישי). שדה ריק פשוט לא מוצג. לא כותבים שום דבר בשמך.", "What you write here appears next to the address and navigation buttons. Empty fields are not shown. Nothing is written for you.")}</p>
+            <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
+              <input type="hidden" name="section" value="arrival" />
+              <div className="md:col-span-2">{check("buttons", L("כפתורי \"אני בדרך\" ו\"הגעתי למספרה\" בכרטיס התור (תקבל התראה פעם אחת לכל לחיצה, בלי מעקב מיקום)", "\"On my way\" and \"I'm here\" buttons on the appointment (one notification each, no location tracking)"), c.buttons)}</div>
+              {field("entranceHe", L("הוראות כניסה", "Entrance (Hebrew)"))}{field("entranceEn", L("הוראות כניסה (אנגלית, לא חובה)", "Entrance (English)"), true)}
+              {field("parkingHe", L("חניה", "Parking (Hebrew)"))}{field("parkingEn", L("חניה (אנגלית, לא חובה)", "Parking (English)"), true)}
+              {field("notesHe", L("הערות הגעה נוספות", "Other arrival notes (Hebrew)"))}{field("notesEn", L("הערות הגעה (אנגלית, לא חובה)", "Other arrival notes (English)"), true)}
+              <div className="md:col-span-2">{save}</div>
+            </ActionForm>
+          </Card>
+        );
+      })()}
 
       {tab === "recurring" && (await (async () => {
         const c = exp.recurring;

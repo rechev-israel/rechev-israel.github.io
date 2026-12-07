@@ -1011,3 +1011,25 @@ html[dir="ltr"] .acc-sheet { transform: translateX(100%); }
 .loc-card { border-color: var(--hair) !important; background: radial-gradient(120% 120% at 100% 0%, rgba(198,164,119,.10), transparent 55%); }
 .loc-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
 .loc-row { flex-wrap: wrap; gap: 10px; margin-top: 16px; }
+/* ── live status (homepage) ── */
+.live-shop { margin-top: 18px; display: grid; gap: 10px; max-width: 420px; }
+.lv-status { margin: 0; display: flex; align-items: center; gap: 8px; font-size: 14px; color: var(--text); }
+.lv-status i { width: 8px; height: 8px; border-radius: 50%; background: var(--muted); flex: none; }
+.lv-status.lv-open i { background: #5fbf7f; box-shadow: 0 0 0 4px rgba(95,191,127,.15); animation: lvPulse 2.4s ease-in-out infinite; }
+.lv-status.lv-opening_soon i { background: var(--gold); }
+.lv-status.lv-vacation i { background: #c98a6b; }
+.lv-status span { color: var(--muted); }
+@keyframes lvPulse { 50% { box-shadow: 0 0 0 7px rgba(95,191,127,0); } }
+@media (prefers-reduced-motion: reduce) { .lv-status.lv-open i { animation: none; } }
+.lv-next { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 6px 14px; padding: 12px 14px; border: 1px solid var(--hair); background: radial-gradient(120% 120% at 100% 0%, rgba(198,164,119,.10), transparent 60%); color: var(--text); text-decoration: none; font-size: 14px; transition: border-color .3s var(--ease); }
+.lv-next:hover { border-color: var(--gold); }
+.lv-next span { color: var(--muted); }
+.lv-next b { color: var(--gold); font-weight: 500; }
+.lv-last p { margin: 0 0 6px; font-size: 12px; letter-spacing: .14em; color: var(--muted); }
+.lv-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+.lv-chip { padding: 7px 11px; border: 1px solid var(--line); color: var(--text); text-decoration: none; font-size: 13px; }
+.lv-chip:hover { border-color: var(--gold); color: var(--gold); }
+.arr-info { margin-top: 14px; }
+.arr-dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 14px; font-size: 14px; }
+.arr-dl dt { color: var(--muted); }
+.arr-dl dd { margin: 0; color: var(--text); }

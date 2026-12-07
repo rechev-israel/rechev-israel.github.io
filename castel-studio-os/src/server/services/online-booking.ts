@@ -141,7 +141,7 @@ export async function availableDays(businessId: string, q: { serviceId: string; 
   });
 }
 
-export async function getSlots(businessId: string, q: { serviceId: string; staffId: string; date: string }, now = new Date(), opts: { includeHidden?: boolean } = {}) {
+export async function getSlots(businessId: string, q: { serviceId: string; staffId: string; date: string }, now = new Date(), opts: { includeHidden?: boolean; excludeAppointmentId?: string } = {}) {
   const settings = await getBookingSettings(businessId);
   if (!settings.enabled) throw new BookingError("disabled");
   // includeHidden: server-internal only (the hair-model service is never bookable through the regular booking flow)
@@ -151,7 +151,7 @@ export async function getSlots(businessId: string, q: { serviceId: string; staff
   const staff = await bookableStaff(businessId);
   const ids = q.staffId === "any" ? staff.map((s) => s.id) : staff.some((s) => s.id === q.staffId) ? [q.staffId] : [];
   if (!ids.length) throw new BookingError("staff");
-  const days = await staffDays(businessId, q.date, ids);
+  const days = await staffDays(businessId, q.date, ids, opts.excludeAppointmentId);
   return { service, surcharge: 0, slots: computeSlots({ staff: days, durationMin: service.durationMin, stepMin: settings.slotStepMin, bufferMin: settings.bufferMin, now: now.getTime(), minNoticeMin: settings.minNoticeMin, premiumOnly: service.premiumOnly }) };
 }
 

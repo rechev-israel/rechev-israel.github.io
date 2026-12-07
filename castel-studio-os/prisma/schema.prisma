@@ -293,9 +293,13 @@ model Appointment {
   paymentStatus    String            @default("UNPAID")
   /// SHA-256 of the customer's private manage link token (online bookings only).
   manageTokenHash  String?           @unique
-  /// Live status set by the shop (never invented): "delay" | "ready" | null
   /// Part of a recurring appointment ("תור קבוע")
   seriesId         String?
+  /// Customer pressed "אני בדרך" (once; no location tracking)
+  onTheWayAt       DateTime?
+  /// Customer pressed "הגעתי למספרה" (check-in, once)
+  arrivedAt        DateTime?
+  /// Live status set by the shop (never invented): "delay" | "ready" | null
   liveStatus       String?
   liveDelayMin     Int?
   liveUpdatedAt    DateTime?
@@ -1174,6 +1178,8 @@ model ExperienceSettings {
   gifts      Json     @default("{}")
   model      Json     @default("{}")
   recurring  Json     @default("{}")
+  /// Arrival info (entrance / parking / notes) shown to customers — owner-entered text only
+  arrival    Json     @default("{}")
   updatedAt  DateTime @updatedAt
 }
 
@@ -1386,12 +1392,36 @@ model ModelApplication {
   decidedAt       DateTime?
   decidedById     String?
   photosDeletedAt DateTime?
+  /// Set when the application answers a MODEL CASTING call (same table, same one-per-day index)
+  castingId       String?
   createdAt       DateTime  @default(now())
   updatedAt       DateTime  @updatedAt
 
   @@unique([businessId, activeDay])
   @@index([businessId, status, startsAt])
   @@index([customerId])
+}
+
+/// MODEL CASTING — a hair-model call the owner publishes (wanted hair length / type / style / concept, optional dates).
+/// Applications reuse ModelApplication, so the one-model-per-day database limit covers every casting.
+model ModelCasting {
+  id           String   @id @default(cuid())
+  businessId   String
+  title        String
+  description  String?
+  hairLength   String?
+  hairType     String?
+  currentStyle String?
+  concept      String?
+  requirements String?
+  /// Allowed days (YYYY-MM-DD). Empty = any open model day.
+  dates        String[] @default([])
+  /// OPEN | CLOSED
+  status       String   @default("OPEN")
+  createdAt    DateTime @default(now())
+  updatedAt    DateTime @updatedAt
+
+  @@index([businessId, status])
 }
 
 /// "תור קבוע": the same service, weekday and time every N weeks. Each visit is a normal appointment

@@ -174,6 +174,23 @@ export const RecurringSettings = z.object({
 });
 export type RecurringCfg = z.infer<typeof RecurringSettings>;
 export const parseRecurring = (v: unknown) => RecurringSettings.parse(v ?? {});
+// ───────── Arrival (owner-entered text only — nothing invented) ─────────
+const txt = (n: number) => z.string().trim().max(n).catch("");
+export const ArrivalSettings = z.object({
+  entranceHe: txt(300), entranceEn: txt(300), parkingHe: txt(300), parkingEn: txt(300), notesHe: txt(300), notesEn: txt(300),
+  /** "אני בדרך" / "הגעתי למספרה" buttons on the customer's appointment */
+  buttons: z.boolean().catch(true),
+});
+export type ArrivalCfg = z.infer<typeof ArrivalSettings>;
+export const parseArrival = (v: unknown) => ArrivalSettings.parse(v ?? {});
+/** Arrival buttons are offered only around the appointment itself (never days ahead). */
+export const ON_THE_WAY_FROM_MIN = 180, CHECK_IN_FROM_MIN = 60;
+export function arrivalWindow(a: { status: string; startsAt: Date; endsAt: Date }, now: number) {
+  const active = a.status === "SCHEDULED" || a.status === "CONFIRMED";
+  const s = a.startsAt.getTime(), e = a.endsAt.getTime();
+  return { onTheWay: active && now >= s - ON_THE_WAY_FROM_MIN * 60_000 && now < e, checkIn: active && now >= s - CHECK_IN_FROM_MIN * 60_000 && now < e };
+}
+
 /** YYYY-MM-DD + n days (calendar arithmetic, no timezone drift). */
 export function addDaysKey(day: string, n: number) {
   const [y, m, d] = day.split("-").map(Number);

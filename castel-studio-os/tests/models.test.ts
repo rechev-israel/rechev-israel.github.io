@@ -110,4 +110,26 @@ d("CASTEL MODEL EXPERIENCE — hair-model applications (PostgreSQL)", () => {
     await expect(md.modelSlots(biz, "2027-03-10", now)).rejects.toThrow("day_closed");
     expect((await ob.getSlots(biz, { serviceId, staffId: "any", date: "2027-03-10" }, now)).slots.length).toBeGreaterThan(0);
   });
+
+  it("MODEL CASTING: limits days to its dates, tags the application, and shares the one-model-per-day limit", async () => {
+    const c = await md.saveCasting(biz, { title: "שיער ארוך לקונספט", hairLength: "ארוך", dates: "2027-03-16, bad, 2027-02-01" });
+    expect(c.dates).toEqual(["2027-02-01", "2027-03-16"]);
+    const pub = await md.publicCastings(biz, now);
+    expect(pub.find((x: any) => x.id === c.id).dates).toEqual(["2027-03-16"]); // past dates hidden
+    const days = (await md.modelDays(biz, now, c.id)).days;
+    expect(days.find((x: any) => x.date === "2027-03-16").status).toBe("open");
+    expect(days.find((x: any) => x.date === "2027-03-17").status).toBe("closed");
+    await expect(md.modelSlots(biz, "2027-03-17", now, c.id)).rejects.toThrow("day_closed");
+    await md.submitModelApplication(biz, input({ phone: "0554000001", date: "2027-03-16", start: Date.UTC(2027, 2, 16, 7, 0), castingId: c.id }), now);
+    expect((await db.modelApplication.findFirstOrThrow({ where: { businessId: biz, dayKey: "2027-03-16" } })).castingId).toBe(c.id);
+    // a general request (or another casting) can't take the same day
+    await expect(md.submitModelApplication(biz, input({ phone: "0554000002", date: "2027-03-16", start: Date.UTC(2027, 2, 16, 9, 0) }), now)).rejects.toThrow("day_taken");
+    const c2 = await md.saveCasting(biz, { title: "קונספט שני" });
+    await expect(md.submitModelApplication(biz, input({ phone: "0554000003", date: "2027-03-16", start: Date.UTC(2027, 2, 16, 9, 0), castingId: c2.id }), now)).rejects.toThrow("day_taken");
+    // a closed casting accepts nothing and disappears from the website
+    await md.setCastingStatus(biz, c2.id, "CLOSED");
+    await expect(md.submitModelApplication(biz, input({ phone: "0554000003", date: "2027-03-17", start: Date.UTC(2027, 2, 17, 7, 0), castingId: c2.id }), now)).rejects.toThrow("casting_closed");
+    expect((await md.publicCastings(biz, now)).some((x: any) => x.id === c2.id)).toBe(false);
+    await expect(md.saveCasting(biz, { title: " " })).rejects.toThrow("title");
+  });
 });

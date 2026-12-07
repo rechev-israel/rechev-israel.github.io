@@ -261,3 +261,17 @@ html[dir="rtl"] .bp-rate { direction: rtl; }
 .loc-btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
 .loc-b { display: inline-flex; align-items: center; min-height: 40px; padding: 0 12px; border: 1px solid var(--line); background: var(--card2); color: var(--text); font: inherit; font-size: 13.5px; cursor: pointer; }
 .loc-b:hover { border-color: var(--hair); color: var(--gold2); }
+/* ── MODEL CASTING ── */
+.md-cast { margin-top: 8px; }
+.md-cast-item { margin-top: 14px; padding: 16px; }
+.md-cast-t { margin: 0 0 6px; font-size: 18px; color: var(--ivory); }
+.md-cast-item .bp-dl { margin: 10px 0 14px; }
+/* ── MY: reschedule, arrival, suggestion ── */
+.my-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.my-chip.on { border-color: var(--gold); color: var(--gold2); background: rgba(198,164,119,.08); }
+.my-arrive { align-items: center; }
+.my-arr { font-size: 13.5px; color: var(--gold2); }
+.my-arr.ok::before { content: ""; display: inline-block; width: 7px; height: 7px; margin-inline-end: 7px; border-radius: 50%; background: #5fbf7f; vertical-align: middle; }
+.my-arrinfo { margin-top: 10px; }
+.my-sug { margin-top: 14px; }
+.my-sug h3 { font-weight: 400; }

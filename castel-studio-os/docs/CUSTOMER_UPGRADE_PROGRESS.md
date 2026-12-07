@@ -49,6 +49,19 @@ Website deploys cost Netlify credits (15/deploy, 300/month on the free plan) →
 ### Phase 2 — il.cutzz MODEL: PARTIAL (local)
 - [x] New description text, 7th condition ("שליחת בקשה אינה מהווה אישור לתור."), name "il.cutzz MODEL"
 - [x] 9-step flow: service → conditions → date → time → info → photos → notes → accept → submit
-- [ ] MODEL CASTING (shares one-per-day limit) — not started
+- [x] MODEL CASTING: owner publishes casting calls (hair length / type / current style / concept / requirements / optional dates) in /models; site lists open castings on the model page; applying reuses ModelApplication (castingId) → the DB one-model-per-day index covers castings and general requests together. Closed castings accept nothing. Migration `20261210090000_model_casting`. Tests in tests/models.test.ts.
 
-### Phases 3–8 — not started
+### Phase 3 — Smart booking & arrival: PARTIAL (local, 2026-12-07)
+Migration `20261211090000_arrival` (Appointment.onTheWayAt / arrivedAt, ExperienceSettings.arrival). Service `src/server/services/arrival.ts`, tests `tests/arrival.test.ts`.
+- [x] 8.5 Live business status (open / closed / vacation / opening soon) from real hours, special dates and shop-wide closures, Asia/Jerusalem — homepage (`assets/live.js`, `GET /api/public/booking/status`)
+- [x] 7.1 Nearest genuinely free appointment on the homepage → booking page with service + day preselected (customer picks the time and confirms)
+- [x] 7.2 Last-minute: times freed by cancellations in the last 48 h, starting within 3 days, and still free now. No discounts.
+- [x] 7.3 Smart booking: recommendation from the customer's own completed visits (favourite service, usual weekday + time, usual gap); real free slot only; null for new customers / already booked. Shown in MY when there's no upcoming appointment.
+- [x] 7.10 Smart reschedule: same appointment row moved atomically (serializable, validated before moving), cancellation notice = change policy, owner notified. MY sheet + link from the booking page.
+- [x] 8.2 "אני בדרך" + 8.3 "הגעתי למספרה": one tap each, only near the appointment (3 h / 60 min before), one owner notification each (dedupe), no location tracking; calendar badges "🚶 בדרך" / "✓ הגיע". Owner can switch the buttons off.
+- [x] 8.4 Smart arrival: owner-entered entrance / parking / notes (Experience → הגעה), shown next to address + Waze / Maps (homepage, booking page, MY). Empty = not shown.
+- [x] 7.4 One-click rebooking (existed: "again" in MY → service preselected), 7.13/7.14 inspiration photo + special requests (existed), 7.15 appointment card + countdown (existed, address added), 7.16 calendar (existed; model requests get no calendar entry until approved)
+- [x] 8.1 Live queue = owner's real updates (delay / ready) — existed
+- [ ] 7.5 Favourites, 7.6 earlier-appointment request, 7.7 smart-waitlist extensions (earliest/latest), 7.8 duo booking, 7.9 book for someone, 7.11 transfer (owner approval), 7.12 VIP early access — next
+
+### Phases 4–8 — not started

@@ -41,23 +41,69 @@ async function takenDays(businessId: string) {
   return new Set(rows.map((r) => r.activeDay!));
 }
 
+// ── MODEL CASTING ─────────────────────────────────────────────────────────────
+const DAY_RE = /^\d{4}-\d{2}-\d{2}$/;
+const clip = (v: unknown, n: number) => (typeof v === "string" ? v.replace(/\s+/g, " ").trim().slice(0, n) || null : null);
+
+/** Open casting calls for the website (only while model requests are on). Past dates are dropped. */
+export async function publicCastings(businessId: string, now = new Date()) {
+  const exp = await getExperience(businessId);
+  if (!exp.model.enabled) return [];
+  const today = dayKeyOf(now);
+  const rows = await db.modelCasting.findMany({ where: { businessId, status: "OPEN" }, orderBy: { createdAt: "desc" }, take: 20 });
+  // A casting with dates that have all passed is hidden; one without dates stays open for any model day.
+  return rows
+    .filter((c) => !c.dates.length || c.dates.some((d) => d >= today))
+    .map((c) => ({ id: c.id, title: c.title, description: c.description, hairLength: c.hairLength, hairType: c.hairType, currentStyle: c.currentStyle, concept: c.concept, requirements: c.requirements, dates: c.dates.filter((d) => d >= today) }));
+}
+
+async function openCasting(businessId: string, castingId: unknown) {
+  if (castingId == null || castingId === "") return null;
+  if (typeof castingId !== "string") throw new ModelError("casting_closed");
+  const c = await db.modelCasting.findFirst({ where: { id: castingId, businessId, status: "OPEN" } });
+  if (!c) throw new ModelError("casting_closed");
+  return c;
+}
+
+export type CastingInput = { title?: unknown; description?: unknown; hairLength?: unknown; hairType?: unknown; currentStyle?: unknown; concept?: unknown; requirements?: unknown; dates?: unknown };
+export async function saveCasting(businessId: string, input: CastingInput, id?: string) {
+  const title = clip(input.title, 80);
+  if (!title || title.length < 2) throw new ModelError("title");
+  const dates = [...new Set((Array.isArray(input.dates) ? input.dates : String(input.dates ?? "").split(/[\s,]+/)).map((x) => String(x).trim()).filter((x) => DAY_RE.test(x)))].sort().slice(0, 60);
+  const data = { title, description: clip(input.description, 600), hairLength: clip(input.hairLength, 80), hairType: clip(input.hairType, 80), currentStyle: clip(input.currentStyle, 80), concept: clip(input.concept, 160), requirements: clip(input.requirements, 300), dates };
+  if (id) {
+    const own = await db.modelCasting.findFirst({ where: { id, businessId }, select: { id: true } });
+    if (!own) throw new ModelError("not_found");
+    return db.modelCasting.update({ where: { id }, data });
+  }
+  return db.modelCasting.create({ data: { businessId, ...data } });
+}
+export async function setCastingStatus(businessId: string, id: string, status: "OPEN" | "CLOSED") {
+  const r = await db.modelCasting.updateMany({ where: { id, businessId }, data: { status } });
+  if (!r.count) throw new ModelError("not_found");
+}
+
 /** Days for the application calendar: a day is open only if model requests are on, it isn't disabled, nobody holds it, and a 120-minute window exists. */
-export async function modelDays(businessId: string, now = new Date()) {
+export async function modelDays(businessId: string, now = new Date(), castingId?: string | null) {
   const exp = await getExperience(businessId);
   if (!exp.model.enabled) return { enabled: false as const, days: [] };
+  const casting = await openCasting(businessId, castingId);
+  const only = casting?.dates.length ? new Set(casting.dates) : null;
   const service = await ensureModelService(businessId);
   const [days, taken] = await Promise.all([availableDays(businessId, { serviceId: service.id, staffId: "any" }, now, { includeHidden: true }), takenDays(businessId)]);
   const disabled = new Set(exp.model.disabledDates);
   return {
     enabled: true as const,
-    days: days.map((d) => ({ date: d.date, status: disabled.has(d.date) ? "closed" : taken.has(d.date) ? "taken" : d.free > 0 ? "open" : "full" })),
+    days: days.map((d) => ({ date: d.date, status: disabled.has(d.date) || (only && !only.has(d.date)) ? "closed" : taken.has(d.date) ? "taken" : d.free > 0 ? "open" : "full" })),
   };
 }
 
-export async function modelSlots(businessId: string, date: string, now = new Date()) {
+export async function modelSlots(businessId: string, date: string, now = new Date(), castingId?: string | null) {
   const exp = await getExperience(businessId);
   if (!exp.model.enabled) throw new ModelError("disabled");
   if (exp.model.disabledDates.includes(date)) throw new ModelError("day_closed");
+  const casting = await openCasting(businessId, castingId);
+  if (casting?.dates.length && !casting.dates.includes(date)) throw new ModelError("day_closed");
   if ((await takenDays(businessId)).has(date)) throw new ModelError("day_taken");
   const service = await ensureModelService(businessId);
   const { slots } = await getSlots(businessId, { serviceId: service.id, staffId: "any", date }, now, { includeHidden: true });
@@ -66,7 +112,7 @@ export async function modelSlots(businessId: string, date: string, now = new Dat
 
 export type ModelInput = {
   name?: unknown; phone?: unknown; date?: unknown; start?: unknown; notes?: unknown;
-  photos?: { front?: unknown; side?: unknown; back?: unknown }; consentTerms?: unknown; consentPhotos?: unknown; deviceToken?: unknown;
+  photos?: { front?: unknown; side?: unknown; back?: unknown }; consentTerms?: unknown; consentPhotos?: unknown; deviceToken?: unknown; castingId?: unknown;
 };
 
 /** Submit an application (status PENDING_APPROVAL). All three photos and both consents are mandatory. */
@@ -83,7 +129,8 @@ export async function submitModelApplication(businessId: string, input: ModelInp
   if (typeof ph.front !== "string" || typeof ph.side !== "string" || typeof ph.back !== "string" || !ph.front || !ph.side || !ph.back) throw new ModelError("photos");
   const date = typeof input.date === "string" ? input.date : "";
   const start = Number(input.start);
-  const slots = await modelSlots(businessId, date, now);
+  const casting = await openCasting(businessId, input.castingId);
+  const slots = await modelSlots(businessId, date, now, casting?.id);
   if (!slots.some((s) => s.start === start)) throw new ModelError("slot_taken");
   const startsAt = new Date(start), endsAt = new Date(start + MODEL_DURATION_MIN * 60_000);
   const dayKey = dayKeyOf(startsAt);
@@ -118,7 +165,7 @@ export async function submitModelApplication(businessId: string, input: ModelInp
         const hold = await tx.timeOff.create({ data: { businessId, staffId: null, startsAt, endsAt, reason: HOLD_REASON } });
         return tx.modelApplication.create({
           data: { businessId, customerId: customer!.id, dayKey, activeDay: dayKey, startsAt, endsAt, notes: typeof input.notes === "string" ? input.notes.trim().slice(0, 600) || null : null,
-            photoFrontId: ids[0], photoSideId: ids[1], photoBackId: ids[2], consentTerms: true, consentPhotos: true, holdId: hold.id, manageTokenHash: hashManageToken(token), expiresAt },
+            castingId: casting?.id ?? null, photoFrontId: ids[0], photoSideId: ids[1], photoBackId: ids[2], consentTerms: true, consentPhotos: true, holdId: hold.id, manageTokenHash: hashManageToken(token), expiresAt },
         });
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 15_000 });
       await audit({ businessId, userId: null, action: "model.applied", entityType: "ModelApplication", entityId: app.id });

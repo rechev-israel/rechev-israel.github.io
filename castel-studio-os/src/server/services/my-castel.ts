@@ -1,3 +1,4 @@
+import { arrivalState, recommendation } from "./arrival";
 import { ADDRESS_HE, BRAND, GMAPS_URL, WAZE_URL } from "@/lib/brand";
 import { publicView } from "./model-applications";
 import { db } from "@/lib/db";
@@ -14,6 +15,9 @@ import { ReviewError, saveReview, type ReviewInput } from "./reviews";
  * reaches their own records.
  */
 export class PortalError extends Error {}
+/** Owner-entered arrival text (empty fields are simply not shown). */
+export const arrivalInfo = (a: { entranceHe: string; entranceEn: string; parkingHe: string; parkingEn: string; notesHe: string; notesEn: string }) =>
+  ({ entrance: { he: a.entranceHe, en: a.entranceEn || a.entranceHe }, parking: { he: a.parkingHe, en: a.parkingEn || a.parkingHe }, notes: { he: a.notesHe, en: a.notesEn || a.notesHe } });
 const pad = (n: number) => String(n).padStart(2, "0");
 const SITE = "https://remarkable-sfogliatella-b3c7b4.netlify.app";
 
@@ -30,7 +34,7 @@ export async function portalOverview(device: unknown) {
   const { exp, club } = await syncCustomerPrograms(c.businessId, c.id);
   const ids = [...base.upcoming, ...base.history].map((a) => a.id);
   const [apptMeta, reviews, rewards, vip, refCode, refs, profile, photos, waitlist, branch, services] = await Promise.all([
-    db.appointment.findMany({ where: { id: { in: ids } }, select: { id: true, serviceId: true, status: true, startsAt: true, endsAt: true, liveStatus: true, liveDelayMin: true, liveUpdatedAt: true, service: { select: { nameHe: true } } } }),
+    db.appointment.findMany({ where: { id: { in: ids } }, select: { id: true, serviceId: true, status: true, startsAt: true, endsAt: true, liveStatus: true, liveDelayMin: true, liveUpdatedAt: true, onTheWayAt: true, arrivedAt: true, service: { select: { nameHe: true } } } }),
     db.review.findMany({ where: { appointmentId: { in: ids } }, select: { appointmentId: true, rating: true } }),
     db.loyaltyReward.findMany({ where: { customerId: c.id }, orderBy: { earnedAt: "desc" }, take: 30 }),
     db.vipMembership.findUnique({ where: { customerId: c.id } }),
@@ -71,6 +75,7 @@ export async function portalOverview(device: unknown) {
     upcoming: base.upcoming.map((a) => {
       const m = metaOf.get(a.id)!;
       return { ...withMeta(a), live: liveState(m), delayMin: m.liveStatus === "delay" ? m.liveDelayMin : null, ref: bookingRef(a.id), startsAtMs: m.startsAt.getTime(), endsAtMs: m.endsAt.getTime(), hasRequest: hasReq.has(a.id),
+        arrival: arrivalState(m, exp.arrival.buttons, now),
         google: googleCalendarUrl({ title: `${m.service?.nameHe ?? "תור"} — il.cutzz`, start: m.startsAt, end: m.endsAt, location: place }) };
     }),
     history: base.history.map(withMeta),
@@ -88,6 +93,9 @@ export async function portalOverview(device: unknown) {
     waitlist: waitlist.map((w) => ({ id: w.id, serviceId: w.serviceId, dates: w.dates, from: w.fromMin, to: w.toMin, notify: w.notify, status: w.status, match: w.status === "NOTIFIED" && w.matchDate ? { date: w.matchDate, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}` } : null })),
     services: services.map((s) => ({ id: s.id, he: s.nameHe, en: s.nameEn, premiumOnly: s.premiumOnly })),
     giftsEnabled: exp.gifts.enabled,
+    // Smart booking: a real free time based on this customer's own visits (null for new customers / already booked)
+    suggestion: await recommendation(c.businessId, c.id).catch(() => null),
+    arrivalInfo: arrivalInfo(exp.arrival),
     recurring: exp.recurring.enabled ? { intervals: exp.recurring.intervals, series: await (await import("./recurring")).seriesForCustomer(c.id) } : null,
     models: (await db.modelApplication.findMany({ where: { customerId: c.id }, orderBy: { createdAt: "desc" }, take: 5 })).map(publicView),
     notifications,

@@ -1,6 +1,6 @@
 import { rateLimit } from "@/lib/rate-limit";
 import { publicBusiness } from "@/server/services/online-booking";
-import { ModelError, cancelModelByToken, modelByToken, modelDays, modelSlots, submitModelApplication } from "@/server/services/model-applications";
+import { ModelError, cancelModelByToken, modelByToken, modelDays, modelSlots, publicCastings, submitModelApplication } from "@/server/services/model-applications";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
 
@@ -12,16 +12,17 @@ const fail = (req: Request, e: unknown) => {
   throw e;
 };
 
-/** GET → days; ?date= → two-hour times; ?t= → the applicant's status (private link). */
+/** GET → days (+ open casting calls); ?date= → two-hour times; ?casting= limits both to that casting's dates; ?t= → the applicant's status (private link). */
 export async function GET(req: Request) {
   if (!rateLimit(`model:${clientIp(req)}`, 90, 60_000).ok) return json(req, { error: "rate_limited" }, 429);
-  const u = new URL(req.url), t = u.searchParams.get("t"), date = u.searchParams.get("date");
+  const u = new URL(req.url), t = u.searchParams.get("t"), date = u.searchParams.get("date"), casting = u.searchParams.get("casting");
   try {
     if (t) { const a = await modelByToken(t); return a ? json(req, a) : json(req, { error: "not_found" }, 404); }
     const b = await publicBusiness();
     if (!b) return json(req, { enabled: false, days: [] });
-    if (date) return json(req, { slots: await modelSlots(b.id, date) });
-    return json(req, await modelDays(b.id));
+    if (date) return json(req, { slots: await modelSlots(b.id, date, new Date(), casting) });
+    const [days, castings] = await Promise.all([modelDays(b.id, new Date(), casting), publicCastings(b.id)]);
+    return json(req, { ...days, castings });
   } catch (e) { return fail(req, e); }
 }
 
