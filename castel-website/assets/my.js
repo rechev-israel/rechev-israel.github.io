@@ -55,6 +55,11 @@
       cdLeft: "נותרו עוד {s} לתספורת שלך", cdDays: "ימים", cdHours: "שעות", cdMins: "דקות", cdNow: "התור שלך מתחיל עכשיו ✂️", and: " ו־",
       otw: "🚶 אני בדרך", otwDone: "עדכנו את הספר שאתה בדרך ✓", here: "📍 הגעתי למספרה", hereDone: "עשית צ׳ק־אין ✓ הספר יודע שהגעת", tooEarly: "אפשר ללחוץ רק סמוך לתור.",
       resched: "שינוי מועד", reschedH: "שינוי מועד התור", reschedSub: "התור הנוכחי נשאר שמור עד שהמועד החדש נקבע בפועל.", reschedPick: "בחרו יום", reschedTime: "בחרו שעה", reschedNone: "אין שעות פנויות ביום הזה.", reschedOk: "המועד שונה ✓", reschedConfirm: "להעביר את התור ל־{d} ב־{t}?", reschedTaken: "השעה נתפסה הרגע. בחרו שעה אחרת.", reschedLate: "כבר מאוחר מדי לשנות את התור באתר. צרו קשר עם המספרה.",
+      earlier: "⏩ תור מוקדם יותר", earlierH: "רוצה תור מוקדם יותר?", earlierSub: "בחר ימים וטווח שעות. כשיתפנה מועד מתאים נודיע לך כאן, והתור הנוכחי שלך נשאר שמור עד שתאשר את ההחלפה.", earlierDays: "באילו ימים", earlierFrom: "משעה", earlierTo: "עד שעה", earlierSend: "נודיע לי", earlierOn: "ביקשת תור מוקדם יותר. נודיע לך כשיתפנה.", earlierNone: "אין ימים מוקדמים יותר בחלון ההזמנות.",
+      nEarlier: "התפנה מועד מוקדם יותר: {d} ב־{t}", nEarlierGo: "להעביר את התור לשם", nEarlierQ: "להעביר את התור שלך ל־{d} ב־{t}? המועד הנוכחי ישתחרר.",
+      transfer: "↪ העברה למישהו אחר", transferH: "העברת התור למישהו אחר", transferSub: "המספרה צריכה לאשר את ההעברה. עד אז התור נשאר שלך בדיוק כמו שהוא.", transferName: "שם מלא של מי שיגיע", transferPhone: "הטלפון שלו/ה", transferSend: "שליחת בקשה", transferPending: "בקשת העברה ל־{n} ממתינה לאישור המספרה.", transferRejected: "בקשת ההעברה לא אושרה. התור נשאר שלך.", transferCancel: "ביטול הבקשה", transferSent: "הבקשה נשלחה ✓",
+      favH: "המועדפים שלי", favSub: "נשתמש בזה כדי להציע לך תורים מתאימים. אפשר לשנות בכל רגע.", favService: "שירות מועדף", favStaff: "ספר מועדף", favDays: "ימים מועדפים", favFrom: "שעות מועדפות: מ־", favTo: "עד", favSave: "שמירת מועדפים", anyOpt: "ללא העדפה",
+      eTransfer: { same_phone: "זה המספר שלך. צריך מספר של אדם אחר.", pending: "כבר יש בקשת העברה ממתינה.", name: "נא למלא שם מלא.", phone: "מספר טלפון לא תקין.", not_active: "אי אפשר להעביר את התור הזה." },
       sugH: "מומלץ בשבילך", sugBody: "לפי הביקורים שלך: {s}, {d} ב־{t}", sugGo: "לבחירת שעה ואישור", sugNote: "שעה פנויה אמיתית לפי היומן. התור נקבע רק אחרי שתאשר.",
       apCard: "כרטיס התור", apRef: "מספר הזמנה", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "שתף את התור", apDownload: "הורדת הכרטיס", apShareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       rq: "בקשות מיוחדות", rqSub: "ספרו לספר מה אתם רוצים לפני התור. הבקשה לא משנה את משך התור או את המחיר.", rqStyle: "סגנון", rqFade: "סוג פייד", rqBeard: "העדפות לזקן", rqChanges: "מה לשנות מהפעם הקודמת", rqNote: "הערה", rqPhoto: "תמונת השראה (תוצג לספר)", rqReview: "סיכום הבקשה", rqConfirm: "שליחה לספר", rqEdit: "עריכה", rqSent: "הבקשה נשלחה לספר ✓", rqRemove: "מחיקת הבקשה", rqHas: "יש בקשה", rqEmpty: "מלאו לפחות פרט אחד.", rqPh: { changes: "למשל: פייד נמוך ולהשאיר יותר אורך למעלה" },
@@ -84,6 +89,11 @@
       cdLeft: "{s} until your haircut", cdDays: "days", cdHours: "hours", cdMins: "minutes", cdNow: "Your appointment is starting ✂️", and: " and ",
       otw: "🚶 On my way", otwDone: "The barber knows you're on your way ✓", here: "📍 I'm here", hereDone: "Checked in ✓ the barber knows you've arrived", tooEarly: "Available only close to the appointment.",
       resched: "Change time", reschedH: "Change your appointment", reschedSub: "Your current appointment stays booked until the new time is actually set.", reschedPick: "Pick a day", reschedTime: "Pick a time", reschedNone: "No free times on this day.", reschedOk: "Time changed ✓", reschedConfirm: "Move your appointment to {d} at {t}?", reschedTaken: "That time was just taken. Pick another.", reschedLate: "It's too late to change online. Please contact the shop.",
+      earlier: "⏩ Earlier time", earlierH: "Want an earlier time?", earlierSub: "Pick days and a time range. When a matching time opens we'll tell you here; your current appointment stays booked until you confirm the switch.", earlierDays: "Which days", earlierFrom: "From", earlierTo: "Until", earlierSend: "Notify me", earlierOn: "You asked for an earlier time. We'll let you know.", earlierNone: "No earlier days within the booking window.",
+      nEarlier: "An earlier time opened: {d} at {t}", nEarlierGo: "Move my appointment there", nEarlierQ: "Move your appointment to {d} at {t}? Your current time will be released.",
+      transfer: "↪ Give to someone else", transferH: "Transfer your appointment", transferSub: "The shop needs to approve the transfer. Until then the appointment stays yours exactly as it is.", transferName: "Full name of who's coming", transferPhone: "Their phone", transferSend: "Send request", transferPending: "Transfer to {n} is waiting for the shop's approval.", transferRejected: "The transfer wasn't approved. The appointment is still yours.", transferCancel: "Cancel request", transferSent: "Request sent ✓",
+      favH: "My favourites", favSub: "We use this to suggest times that suit you. Change it anytime.", favService: "Favourite service", favStaff: "Favourite barber", favDays: "Favourite days", favFrom: "Preferred hours: from", favTo: "until", favSave: "Save favourites", anyOpt: "No preference",
+      eTransfer: { same_phone: "That's your number. Use the other person's number.", pending: "A transfer request is already pending.", name: "Please enter a full name.", phone: "Invalid phone number.", not_active: "This appointment can't be transferred." },
       sugH: "Recommended for you", sugBody: "Based on your visits: {s}, {d} at {t}", sugGo: "Pick the time & confirm", sugNote: "A real free time from the calendar. Booked only after you confirm.",
       apCard: "Appointment card", apRef: "Booking ref", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "Share", apDownload: "Download card", apShareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       rq: "Special requests", rqSub: "Tell your barber what you'd like before the appointment. It doesn't change duration or price.", rqStyle: "Style", rqFade: "Fade type", rqBeard: "Beard", rqChanges: "What to change from last time", rqNote: "Note", rqPhoto: "Inspiration photo (shown to your barber)", rqReview: "Summary", rqConfirm: "Send to barber", rqEdit: "Edit", rqSent: "Sent to your barber ✓", rqRemove: "Delete request", rqHas: "Request sent", rqEmpty: "Fill in at least one detail.", rqPh: { changes: "e.g. low fade, keep more length on top" },
@@ -182,7 +192,9 @@
         '<p class="my-muted">' + n.durationMin + (lang() === "he" ? " דק׳" : " min") + (n.staff ? " · " + esc(n.staff) : "") + '</p><p style="margin:8px 0 0">' + liveBadge(n) + "</p></div>" +
         countdown(n) + arrivalRow(n) + '<div style="grid-column:1/-1">' + locBlock() + arrivalInfoHtml() + "</div>" +
         '<div class="my-row" style="grid-column:1/-1"><button type="button" class="my-chip" data-apcard="' + n.id + '">✦ ' + l.apCard + '</button><button type="button" class="my-chip" data-request="' + n.id + '">✂ ' + (n.hasRequest ? l.rqHas : l.rq) + '</button><button type="button" class="my-chip" data-ics="' + n.id + '">' + ICON.cal + l.cal + '</button><a class="my-chip" href="' + esc(d.shop.waze) + '" target="_blank" rel="noopener">' + ICON.pin + l.waze + '</a><a class="my-chip" href="' + esc(d.shop.maps) + '" target="_blank" rel="noopener">' + ICON.pin + l.maps + "</a>" +
-        (d.shop.phone ? '<a class="my-chip" href="tel:' + esc(d.shop.phone) + '">' + ICON.phone + l.call + "</a>" : "") + (n.canCancel ? '<button type="button" class="my-chip" data-resched="' + n.id + '">↺ ' + l.resched + '</button><button type="button" class="my-chip danger" data-cancel="' + n.id + '">' + l.cancelAppt + "</button>" : "") + "</div></div>";
+        (d.shop.phone ? '<a class="my-chip" href="tel:' + esc(d.shop.phone) + '">' + ICON.phone + l.call + "</a>" : "") + (n.canCancel ? '<button type="button" class="my-chip" data-resched="' + n.id + '">↺ ' + l.resched + "</button>" + (n.earlier ? "" : '<button type="button" class="my-chip" data-earlier="' + n.id + '">' + l.earlier + "</button>") + (n.transfer && n.transfer.status === "PENDING" ? "" : '<button type="button" class="my-chip" data-transfer="' + n.id + '">' + l.transfer + "</button>") + '<button type="button" class="my-chip danger" data-cancel="' + n.id + '">' + l.cancelAppt + "</button>" : "") + "</div>" +
+        (n.earlier ? '<p class="my-muted bp-small" style="grid-column:1/-1;margin:0">⏩ ' + l.earlierOn + "</p>" : "") +
+        (n.transfer && n.transfer.status === "PENDING" ? '<p class="my-muted bp-small" style="grid-column:1/-1;margin:0">↪ ' + esc(l.transferPending.replace("{n}", n.transfer.toName)) + ' <button type="button" class="bp-link" data-transfer-cancel="' + n.id + '">' + l.transferCancel + "</button></p>" : n.transfer && n.transfer.status === "REJECTED" ? '<p class="my-muted bp-small" style="grid-column:1/-1;margin:0">' + l.transferRejected + "</p>" : "") + "</div>";
     } else {
       if (d.suggestion) { var sg = d.suggestion; h += '<div class="my-card gold my-sug"><p class="my-eyebrow">✦ ' + l.sugH + "</p><h3>" + esc(l.sugBody.replace("{s}", svcName(sg.service)).replace("{d}", dLong(sg.date)).replace("{t}", sg.time)) + '</h3><p class="my-muted bp-small">' + l.sugNote + '</p><div class="my-row"><a class="bp-btn sm" href="' + bookUrl(sg.serviceId, sg.date) + '">' + l.sugGo + "</a></div></div>"; }
       h += '<div class="my-card"><h3>' + l.noNext + '</h3><p class="my-muted">' + l.noNextSub + '</p><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + "</a>" + (lastRebook() ? '<a class="bp-btn ghost sm" href="' + bookUrl(lastRebook().serviceId) + '">' + l.again + "</a>" : "") + "</div></div>";
@@ -190,6 +202,7 @@
     h += "</section>";
     var notes = (d.notifications || []).map(function (x) {
       if (x.kind === "reminder") return '<div class="my-note"><i aria-hidden="true">⏰</i><span>' + esc(l.nReminder.replace("{d}", dShort(x.date)).replace("{t}", x.time)) + "</span></div>";
+      if (x.kind === "earlier") return '<div class="my-note hot"><i aria-hidden="true">⏩</i><span>' + esc(l.nEarlier.replace("{d}", dShort(x.date)).replace("{t}", x.time)) + '</span><button type="button" class="bp-link" data-earlier-go="' + esc(x.appointmentId) + '" data-day="' + x.date + '" data-start="' + x.start + '" data-lb="' + x.time + '">' + l.nEarlierGo + "</button></div>";
       if (x.kind === "waitlist") return '<div class="my-note hot"><i aria-hidden="true">✨</i><span>' + esc(l.nWaitlist.replace("{d}", dShort(x.date)).replace("{t}", x.time)) + '</span><a class="bp-link" href="' + bookUrl(x.serviceId, x.date) + '">' + l.nWaitlistGo + "</a></div>";
       if (x.kind === "surprise") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + l.nSurprise + '</span><button type="button" class="bp-link" data-scratch="' + x.id + '">' + l.surpriseOpen + "</button></div>";
       if (x.kind === "reward") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + esc(l.nReward.replace("{l}", x.label)) + "</span></div>";
@@ -441,7 +454,45 @@
       '<label class="bp-field full">' + l.cutNotes + '<textarea name="notes" maxlength="800" placeholder="' + esc(l.ph.notes) + '">' + esc(p.notes || "") + "</textarea></label>" +
       '<label class="bp-field full">' + l.refPhoto + '<select name="photoId"><option value="">' + l.noRef + "</option>" + photos.map(function (x, i) { return '<option value="' + x.id + '"' + (p.photoId === x.id ? " selected" : "") + ">" + esc(x.note || (lang() === "he" ? "תמונה " : "Photo ") + (photos.length - i)) + " · " + esc(dShort(x.date)) + "</option>"; }).join("") + "</select></label>" +
       (p.photoId ? '<div class="full" style="max-width:180px"><div class="my-ph"><img data-photo="' + esc(p.photoId) + '" alt=""></div></div>' : "") +
-      '<p class="my-saved full" aria-live="polite">' + (p.updatedAt ? esc(l.updated.replace("{d}", dShort(p.updatedAt))) : "") + '</p><button class="bp-btn full" type="submit">' + l.saveCut + "</button></form>";
+      '<p class="my-saved full" aria-live="polite">' + (p.updatedAt ? esc(l.updated.replace("{d}", dShort(p.updatedAt))) : "") + '</p><button class="bp-btn full" type="submit">' + l.saveCut + "</button></form>" + favForm();
+  }
+  function favForm() {
+    var l = L(), fv = S.data.favorites || {}, he = lang() === "he", days = he ? ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+    var hours = []; for (var h = 7; h <= 23; h++) hours.push(h);
+    var opt = function (v, cur, label) { return '<option value="' + v + '"' + (String(cur) === String(v) ? " selected" : "") + ">" + label + "</option>"; };
+    return '<section class="my-sec"><h2>' + l.favH + '</h2><p class="my-muted">' + l.favSub + '</p><form class="my-form two my-card" id="favForm" style="margin-top:12px" novalidate>' +
+      '<label class="bp-field">' + l.favService + '<select name="serviceId">' + opt("", fv.serviceId || "", l.anyOpt) + (S.data.services || []).filter(function (x) { return !x.premiumOnly; }).map(function (x) { return opt(x.id, fv.serviceId, esc(svcName(x))); }).join("") + "</select></label>" +
+      ((S.data.staff || []).length > 1 ? '<label class="bp-field">' + l.favStaff + '<select name="staffId">' + opt("", fv.staffId || "", l.anyOpt) + S.data.staff.map(function (x) { return opt(x.id, fv.staffId, esc(x.name)); }).join("") + "</select></label>" : "") +
+      '<fieldset class="bp-field full" style="border:0;padding:0;margin:0"><legend>' + l.favDays + '</legend><div class="my-chips">' + days.map(function (d, i) { return '<label class="my-chip"><input type="checkbox" name="days" value="' + i + '"' + ((fv.days || []).indexOf(i) >= 0 ? " checked" : "") + "> " + d + "</label>"; }).join("") + "</div></fieldset>" +
+      '<label class="bp-field">' + l.favFrom + '<select name="fromMin">' + opt("", fv.fromMin == null ? "" : fv.fromMin, l.anyOpt) + hours.map(function (x) { return opt(x * 60, fv.fromMin, (x < 10 ? "0" : "") + x + ":00"); }).join("") + "</select></label>" +
+      '<label class="bp-field">' + l.favTo + '<select name="toMin">' + opt("", fv.toMin == null ? "" : fv.toMin, l.anyOpt) + hours.map(function (x) { return opt(x * 60, fv.toMin, (x < 10 ? "0" : "") + x + ":00"); }).join("") + "</select></label>" +
+      '<button class="bp-btn full" type="submit">' + l.favSave + "</button></form></section>";
+  }
+  function openEarlier(id) {
+    var l = L(), n = S.data.upcoming.filter(function (x) { return x.id === id; })[0]; if (!n) return;
+    var today = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date()), ds = [];
+    for (var i = 0; i < 31 && ds.length < 7; i++) { var dd = new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(new Date(Date.now() + i * 864e5)); if (dd > n.date) break; if (dd >= today) ds.push(dd); }
+    var hours = []; for (var h = 7; h <= 23; h++) hours.push(h);
+    var sel = function (name, def) { return '<select name="' + name + '">' + hours.map(function (x) { return '<option value="' + x * 60 + '"' + (x === def ? " selected" : "") + ">" + (x < 10 ? "0" : "") + x + ":00</option>"; }).join("") + "</select>"; };
+    sheet('<h2 style="margin:0 0 4px;font-weight:300;font-size:24px">' + l.earlierH + '</h2><p class="my-muted bp-small">' + l.earlierSub + "</p>" + (ds.length ? '<form class="my-form" id="earlierForm" novalidate><fieldset style="border:0;padding:0;margin:0"><legend class="my-eyebrow">' + l.earlierDays + '</legend><div class="my-chips">' + ds.map(function (d) { return '<label class="my-chip"><input type="checkbox" name="d" value="' + d + '" checked> ' + esc(dShort(d)) + "</label>"; }).join("") + '</div></fieldset><div class="my-form two" style="margin:0"><label class="bp-field">' + l.earlierFrom + sel("fromMin", 8) + '</label><label class="bp-field">' + l.earlierTo + sel("toMin", 22) + '</label></div><p class="bp-err" hidden></p><button class="bp-btn" type="submit">' + l.earlierSend + "</button></form>" : '<p class="my-muted">' + l.earlierNone + "</p>"), function (box, close) {
+      var f = box.querySelector("#earlierForm"); if (!f) return;
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); var dates = [].slice.call(f.querySelectorAll("[name=d]:checked")).map(function (x) { return x.value; }), er = f.querySelector(".bp-err");
+        if (!dates.length || +f.toMin.value <= +f.fromMin.value) { er.textContent = l.err; er.hidden = false; return; }
+        api("earlier.request", { appointmentId: id, dates: dates, fromMin: +f.fromMin.value, toMin: +f.toMin.value }).then(function () { close(); toast(l.saved); load(); }).catch(function () { er.textContent = l.err; er.hidden = false; });
+      });
+    });
+  }
+  function openTransfer(id) {
+    var l = L();
+    sheet('<h2 style="margin:0 0 4px;font-weight:300;font-size:24px">' + l.transferH + '</h2><p class="my-muted bp-small">' + l.transferSub + '</p><form class="my-form" id="trForm" novalidate><label class="bp-field">' + l.transferName + '<input name="name" maxlength="80"></label><label class="bp-field">' + l.transferPhone + '<input name="phone" type="tel" inputmode="tel" dir="ltr" maxlength="20" placeholder="050-0000000"></label><p class="bp-err" hidden></p><button class="bp-btn" type="submit">' + l.transferSend + "</button></form>", function (box, close) {
+      var f = box.querySelector("#trForm");
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); var er = f.querySelector(".bp-err");
+        api("transfer.request", { appointmentId: id, name: f.name.value, phone: f.phone.value }).then(function () { close(); toast(l.transferSent); load(); })
+          .catch(function (x) { er.textContent = (l.eTransfer[x.message]) || l.err; er.hidden = false; });
+      });
+    });
   }
 
   function viewLooks() {
@@ -594,6 +645,14 @@
       api(t.dataset.otw ? "arrival.on_the_way" : "arrival.arrived", { appointmentId: t.dataset.otw || t.dataset.here }).then(function () { toast(t.dataset.otw ? l.otwDone : l.hereDone); load(); })
         .catch(function (x) { t.disabled = false; toast(x.message === "too_early" ? l.tooEarly : l.err); });
     } else if (t.dataset.resched) { openResched(t.dataset.resched);
+    } else if (t.dataset.earlier) { openEarlier(t.dataset.earlier);
+    } else if (t.dataset.transfer) { openTransfer(t.dataset.transfer);
+    } else if (t.dataset.transferCancel) { api("transfer.cancel", { appointmentId: t.dataset.transferCancel }).then(function () { load(); }).catch(function () { toast(l.err); });
+    } else if (t.dataset.earlierGo) {
+      if (!confirm(l.nEarlierQ.replace("{d}", dLong(t.dataset.day)).replace("{t}", t.dataset.lb))) return;
+      t.disabled = true;
+      api("reschedule.move", { appointmentId: t.dataset.earlierGo, date: t.dataset.day, start: Number(t.dataset.start) }).then(function () { toast(l.reschedOk); load(); })
+        .catch(function (x) { t.disabled = false; toast(x.message === "slot_taken" ? l.reschedTaken : x.message === "too_late" ? l.reschedLate : l.err); load(); });
     } else if (t.dataset.cancel) {
       if (!confirm(l.cancelQ)) return;
       api("cancel", { appointmentId: t.dataset.cancel }).then(function () { load(); }).catch(function (x) { toast(x.message === "too_late" ? l.tooLate : l.err); });
@@ -639,6 +698,9 @@
     } else if (f.id === "cutForm") {
       var p = {}; ["style", "fade", "guards", "topLength", "beard", "styling", "notes", "photoId"].forEach(function (k) { p[k] = f[k].value; });
       api("haircut.save", { profile: p }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
+    } else if (f.id === "favForm") {
+      var fv = { serviceId: f.serviceId.value || null, staffId: f.staffId ? f.staffId.value || null : null, days: [].slice.call(f.querySelectorAll("[name=days]:checked")).map(function (x) { return +x.value; }), fromMin: f.fromMin.value === "" ? null : +f.fromMin.value, toMin: f.toMin.value === "" ? null : +f.toMin.value };
+      api("favorites.save", { favorites: fv }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
     } else if (f.id === "wlForm") {
       var dates = [].slice.call(f.querySelectorAll("[name=dates]:checked")).map(function (x) { return x.value; }).slice(0, 5);
       if (!dates.length) { err.textContent = l.wlNone; err.hidden = false; return; }

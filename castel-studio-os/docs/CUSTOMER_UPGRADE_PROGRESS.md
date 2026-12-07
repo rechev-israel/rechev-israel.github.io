@@ -62,6 +62,12 @@ Migration `20261211090000_arrival` (Appointment.onTheWayAt / arrivedAt, Experien
 - [x] 8.4 Smart arrival: owner-entered entrance / parking / notes (Experience → הגעה), shown next to address + Waze / Maps (homepage, booking page, MY). Empty = not shown.
 - [x] 7.4 One-click rebooking (existed: "again" in MY → service preselected), 7.13/7.14 inspiration photo + special requests (existed), 7.15 appointment card + countdown (existed, address added), 7.16 calendar (existed; model requests get no calendar entry until approved)
 - [x] 8.1 Live queue = owner's real updates (delay / ready) — existed
-- [ ] 7.5 Favourites, 7.6 earlier-appointment request, 7.7 smart-waitlist extensions (earliest/latest), 7.8 duo booking, 7.9 book for someone, 7.11 transfer (owner approval), 7.12 VIP early access — next
+- [x] 7.5 Favourites (service / barber / days / hours) in MY → used by the smart recommendation. Only real services and barbers are stored.
+- [x] 7.6 + 7.7 Earlier-appointment request: reuses the waitlist (WaitlistEntry.appointmentId). The current appointment stays booked; on a match the customer gets a MY notification and moves it in one tap (smart reschedule). Fulfilled entry → BOOKED.
+- [x] 7.8 il.cutzz DUO (/duo/): two services, back-to-back with the same barber, created all-or-nothing in one serializable transaction (Appointment.duoId). Each person gets their own manage link.
+- [x] 7.9 Book for someone else: the recipient becomes the customer (no marketing consent, no device token for the booker); booker recorded in bookedByName/Phone + notes.
+- [x] 7.11 Transfer: customer request → owner approves/rejects in /transfers (new sidebar item "העברות תורים"). Nothing changes until approval; approval invalidates the old manage link. Migration `20261212090000_booking_plus`.
+- [x] 7.12 VIP early access: owner sets "earlyAccessDays" in Experience → VIP; VIP devices see extra booking days. 0 = off.
+Tests: tests/booking-plus.test.ts.
 
 ### Phases 4–8 — not started

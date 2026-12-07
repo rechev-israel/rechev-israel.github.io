@@ -5,6 +5,7 @@ import { audit } from "@/server/audit";
 import { db } from "@/lib/db";
 import { parseLocalDateTime } from "@/lib/dates";
 import { saveExperience } from "@/server/services/experience";
+import { PlusError, decideTransfer } from "@/server/services/booking-plus";
 import { ModelError, approveModel, deleteModelPhotos, rejectModel, saveCasting, setCastingStatus } from "@/server/services/model-applications";
 import type { ActionState } from "@/lib/validation";
 import { runAction } from "./util";
@@ -77,4 +78,16 @@ export async function castingStatusAction(fd: FormData) {
   try { await setCastingStatus(user.businessId, id, status); } catch (e) { if (e instanceof ModelError) return; throw e; }
   await audit({ businessId: user.businessId, userId: user.id, action: status === "OPEN" ? "model.casting_reopened" : "model.casting_closed", entityType: "ModelCasting", entityId: id });
   done();
+}
+
+/** Appointment transfer requests (customer → someone else). Nothing changes until approved here. */
+export async function decideTransferAction(_: ActionState, fd: FormData): Promise<ActionState> {
+  return runAction(async () => {
+    const user = await requireUser("bookings.edit");
+    const approve = fd.get("approve") === "1";
+    try { await decideTransfer(user, String(fd.get("id") ?? ""), approve); }
+    catch (e) { if (e instanceof PlusError) return { error: ({ forbidden: "רק בעל העסק או מנהל יכולים להחליט.", not_pending: "הבקשה כבר טופלה.", not_active: "התור כבר לא פעיל.", blocked: "הלקוח החדש חסום." } as Record<string, string>)[e.message] ?? e.message }; throw e; }
+    revalidatePath("/transfers"); revalidatePath("/bookings");
+    return { ok: true, message: approve ? "התור הועבר ✓" : "הבקשה נדחתה. התור נשאר כמו שהיה." };
+  });
 }

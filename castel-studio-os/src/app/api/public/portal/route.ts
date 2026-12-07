@@ -9,6 +9,7 @@ import { revealSurprise } from "@/server/services/experience";
 import { RecurringError, createSeriesFromToken, endSeries } from "@/server/services/recurring";
 import { findByToken } from "@/server/services/online-booking";
 import { ArrivalError, arrivalTap, rescheduleByCustomer, rescheduleSlots } from "@/server/services/arrival";
+import { PlusError, cancelTransfer, requestEarlier, requestTransfer, saveFavorites } from "@/server/services/booking-plus";
 import { ReviewError } from "@/server/services/reviews";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
@@ -74,6 +75,13 @@ export async function POST(req: Request) {
         if (!rateLimit(`resched:${ip}`, 10, 10 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
         return json(req, await rescheduleByCustomer(body, body as never));
       }
+      case "favorites.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, favorites: await saveFavorites(c, body.favorites) }); }
+      case "earlier.request": { const c = await portalCustomer(body.device); await requestEarlier(c, body as never); return json(req, { ok: true }); }
+      case "transfer.request": {
+        if (!rateLimit(`transfer:${ip}`, 5, 30 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        return json(req, await requestTransfer(body, body as never));
+      }
+      case "transfer.cancel": return json(req, await cancelTransfer(body));
       case "surprise.reveal": { const c = await portalCustomer(body.device); return json(req, await revealSurprise(c.id, body.id)); }
       case "referral.phone": {
         if (!rateLimit(`portalrefph:${ip}`, 20, 60_000).ok) return json(req, { error: "rate_limited" }, 429);
@@ -89,6 +97,7 @@ export async function POST(req: Request) {
       default: return json(req, { error: "unknown_action" }, 400);
     }
   } catch (e) {
+    if (e instanceof PlusError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
     if (e instanceof ArrivalError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
     if (e instanceof RecurringError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PortalError || e instanceof ReviewError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : 404);

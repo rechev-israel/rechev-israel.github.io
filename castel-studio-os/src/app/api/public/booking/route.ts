@@ -18,6 +18,9 @@ const schema = z.object({
   terms: z.literal(true),
   website: z.string().max(0).optional(), // honeypot
   deviceToken: z.string().max(80).optional(),
+  // "Book for someone": the person getting the service
+  forName: z.string().trim().max(80).optional(),
+  forPhone: z.string().trim().max(20).optional(),
 });
 
 /** Public online booking. Rate limited, honeypot-protected; availability is re-validated server-side. */

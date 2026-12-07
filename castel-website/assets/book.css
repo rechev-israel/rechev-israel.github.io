@@ -275,3 +275,17 @@ html[dir="rtl"] .bp-rate { direction: rtl; }
 .my-arrinfo { margin-top: 10px; }
 .my-sug { margin-top: 14px; }
 .my-sug h3 { font-weight: 400; }
+/* ── book for someone / duo link ── */
+.bp-for { display: grid; gap: 12px; padding: 14px; border: 1px solid var(--hair); background: var(--card); }
+.bp-duo { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 14px; padding: 14px 16px; border: 1px dashed var(--hair); color: var(--text); text-decoration: none; transition: border-color .3s; }
+.bp-duo:hover { border-color: var(--gold); }
+.bp-duo > span { display: grid; gap: 3px; }
+.bp-duo b { font-weight: 500; color: var(--ivory); }
+.bp-duo > span > span { font-size: 13.5px; color: var(--muted); }
+.bp-duo svg { width: 20px; height: 20px; flex: none; color: var(--gold); }
+[dir="ltr"] .bp-duo svg { transform: scaleX(-1); }
+/* ── DUO ── */
+.duo-pick { margin-top: 18px; }
+.duo-pick .bp-chips, .duo-days { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 8px; }
+.duo-person { margin: 0; padding: 14px; border: 1px solid var(--line); display: grid; gap: 12px; }
+.duo-person legend { padding: 0 6px; color: var(--gold2); font-size: 14px; }

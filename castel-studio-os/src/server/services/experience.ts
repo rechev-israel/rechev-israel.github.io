@@ -228,7 +228,7 @@ export async function leaveWaitlist(customerId: string, id: unknown) {
 }
 
 /** First free slot that matches an entry, checked against the live booking engine (never reserves anything). */
-export async function findWaitlistMatch(businessId: string, e: { serviceId: string; dates: string[]; fromMin: number; toMin: number }, now = new Date()) {
+export async function findWaitlistMatch(businessId: string, e: { serviceId: string; dates: string[]; fromMin: number; toMin: number; before?: number | null }, now = new Date()) {
   const { getSlots } = await import("./online-booking");
   const today = dayKeyOf(now);
   for (const date of e.dates) {
@@ -237,6 +237,7 @@ export async function findWaitlistMatch(businessId: string, e: { serviceId: stri
       const { slots } = await getSlots(businessId, { serviceId: e.serviceId, staffId: "any", date }, now);
       // slot.start is a timestamp: compare its local time of day with the customer's range
       for (const x of slots) {
+        if (e.before && x.start >= e.before) continue; // "earlier appointment": only times before the current one
         const p = zonedParts(new Date(x.start)), min = p.hour * 60 + p.minute;
         if (fitsWindow(min, e.fromMin, e.toMin)) return { date, start: min, at: x.start, label: `${pad(p.hour)}:${pad(p.minute)}` };
       }
@@ -260,16 +261,24 @@ export async function waitlistTick(businessId: string, now = new Date()) {
   let notified = 0;
   for (const e of entries) {
     if (e.dates.every((d) => d < today) || e.customer.status === "BLOCKED") { await db.waitlistEntry.update({ where: { id: e.id }, data: { status: "EXPIRED" } }); continue; }
-    const booked = await db.appointment.findFirst({ where: { customerId: e.customerId, serviceId: e.serviceId, createdAt: { gt: e.createdAt }, status: { in: ["SCHEDULED", "CONFIRMED"] } } });
-    if (booked) { await db.waitlistEntry.update({ where: { id: e.id }, data: { status: "BOOKED" } }); continue; }
-    const match = await findWaitlistMatch(businessId, e, now);
+    let before: number | null = null;
+    if (e.appointmentId) {
+      // "Earlier appointment" request: only while the original appointment is still active and in the future
+      const orig = await db.appointment.findUnique({ where: { id: e.appointmentId }, select: { status: true, startsAt: true, customerId: true } });
+      if (!orig || orig.customerId !== e.customerId || !["SCHEDULED", "CONFIRMED"].includes(orig.status) || orig.startsAt <= now) { await db.waitlistEntry.update({ where: { id: e.id }, data: { status: "EXPIRED" } }); continue; }
+      before = orig.startsAt.getTime();
+    } else {
+      const booked = await db.appointment.findFirst({ where: { customerId: e.customerId, serviceId: e.serviceId, createdAt: { gt: e.createdAt }, status: { in: ["SCHEDULED", "CONFIRMED"] } } });
+      if (booked) { await db.waitlistEntry.update({ where: { id: e.id }, data: { status: "BOOKED" } }); continue; }
+    }
+    const match = await findWaitlistMatch(businessId, { ...e, before }, now);
     if (!match) { if (e.status === "NOTIFIED") await db.waitlistEntry.update({ where: { id: e.id }, data: { status: "ACTIVE", matchDate: null, matchStart: null } }); continue; }
     if (e.status === "NOTIFIED" && e.matchDate === match.date && e.matchStart === match.start) continue; // already told about this slot
     await db.waitlistEntry.update({ where: { id: e.id }, data: { status: "NOTIFIED", matchDate: match.date, matchStart: match.start, notifiedAt: now } });
     notified++;
     const [y, m, d] = match.date.split("-");
     const when = `${d}.${m} ${match.label}`;
-    const title = `התפנה תור לרשימת ההמתנה: ${e.customer.firstName}`;
+    const title = e.appointmentId ? `התפנה מועד מוקדם יותר עבור ${e.customer.firstName}` : `התפנה תור לרשימת ההמתנה: ${e.customer.firstName}`;
     await db.notification.create({ data: { businessId, kind: "waitlist", level: "info", title, body: `${when} · הלקוח יכול לקבוע ב־MY il.cutzz`, link: `/crm/${e.customerId}`, entityId: e.id, dedupeKey: `waitlist:${e.id}:${match.date}:${match.start}` } }).catch(() => null);
     const owners = await db.user.findMany({ where: { businessId, isActive: true, role: { in: ["OWNER", "MANAGER"] } }, select: { id: true } });
     await sendPush(businessId, owners.map((o) => o.id), { title, body: when, url: `/crm/${e.customerId}`, tag: `waitlist-${e.id}` }).catch(() => null);

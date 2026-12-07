@@ -8,6 +8,7 @@ import { notifyAppointmentEvent } from "@/server/notify/owner";
 import { getExperience } from "./experience";
 import { availableDays, bookableDates, bookableStaff, findByToken, getBookingSettings, getSlots, OCCUPYING, parseDay, staffDays } from "./online-booking";
 import { customerByDevice } from "./customer-portal";
+import { parseFavorites } from "./booking-plus";
 
 /**
  * Smart booking & arrival (customer side). Everything here is computed from real data:
@@ -121,7 +122,8 @@ export async function recommendation(businessId: string, customerId: string, now
   if (visits.length < 2) return null;
   const mode = <T,>(xs: T[]) => { const m = new Map<T, number>(); xs.forEach((x) => m.set(x, (m.get(x) ?? 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]; };
   const serviceIds = visits.map((v) => v.serviceId).filter((x): x is string => Boolean(x));
-  const fav = mode(serviceIds);
+  const favs = parseFavorites((await db.customer.findUnique({ where: { id: customerId }, select: { favorites: true } }))?.favorites);
+  const fav = favs.serviceId ?? mode(serviceIds);
   const service = fav ? await db.service.findFirst({ where: { id: fav, businessId, isActive: true, bookableOnline: true, premiumOnly: false } }) : null;
   if (!service) return null;
   const weekday = mode(visits.map((v) => { const p = zonedParts(v.startsAt); return new Date(Date.UTC(p.year, p.month - 1, p.day)).getUTCDay(); }))!;
@@ -136,8 +138,14 @@ export async function recommendation(businessId: string, customerId: string, now
   const candidates = days.filter((d) => d.date >= target && (d as { slots?: unknown[] }).slots?.length) as { date: string; slots: { start: number; label: string }[] }[];
   if (!candidates.length) return null;
   const wd = (date: string) => { const d = parseDay(date)!; return d.weekday; };
-  const day = candidates.slice(0, 10).find((d) => wd(d.date) === weekday) ?? candidates[0];
-  const best = day.slots.map((x) => { const p = zonedParts(new Date(x.start)); return { x, diff: Math.abs(p.hour * 60 + p.minute - prefMin) }; }).sort((a, b) => a.diff - b.diff)[0].x;
+  // saved favourite days / time range win over habits
+  const okDay = (date: string) => (favs.days.length ? favs.days.includes(wd(date)) : wd(date) === weekday);
+  const inRange = (t: number) => { if (favs.fromMin == null && favs.toMin == null) return true; const p = zonedParts(new Date(t)), m = p.hour * 60 + p.minute; return m >= (favs.fromMin ?? 0) && m < (favs.toMin ?? 1440); };
+  const ranged = candidates.map((d) => ({ ...d, slots: d.slots.filter((x) => inRange(x.start)) })).filter((d) => d.slots.length);
+  const pool = ranged.length ? ranged : candidates;
+  const day = pool.slice(0, 10).find((d) => okDay(d.date)) ?? pool[0];
+  const target2 = favs.fromMin != null || favs.toMin != null ? ((favs.fromMin ?? Math.max(0, (favs.toMin ?? 0) - 240)) + (favs.toMin ?? Math.min(1440, (favs.fromMin ?? 0) + 240))) / 2 : prefMin;
+  const best = day.slots.map((x) => { const p = zonedParts(new Date(x.start)); return { x, diff: Math.abs(p.hour * 60 + p.minute - target2) }; }).sort((a, b) => a.diff - b.diff)[0].x;
   return { serviceId: service.id, service: { he: service.nameHe, en: service.nameEn }, date: day.date, time: best.label, start: best.start, gapDays: gap, sameWeekday: wd(day.date) === weekday };
 }
 
@@ -223,6 +231,8 @@ export async function rescheduleByCustomer(auth: { device?: unknown; token?: unk
       throw e;
     }
   }
+  // an "earlier appointment" request for this appointment is now fulfilled
+  await db.waitlistEntry.updateMany({ where: { appointmentId: a.id, status: { in: ["ACTIVE", "NOTIFIED"] } }, data: { status: "BOOKED" } });
   await audit({ businessId: a.businessId, userId: null, action: "appointment.rescheduled_by_customer", entityType: "Appointment", entityId: a.id, metadata: { from: a.startsAt.toISOString(), to: startsAt.toISOString() } });
   await notifyAppointmentEvent("booking_rescheduled", a.id, { dedupeSuffix: String(start), previousStartsAt: a.startsAt });
   return { ok: true, date, time: hm(start) };

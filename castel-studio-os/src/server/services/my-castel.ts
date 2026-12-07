@@ -1,4 +1,6 @@
 import { arrivalState, recommendation } from "./arrival";
+import { parseFavorites, transferStatus } from "./booking-plus";
+import { bookableStaff } from "./online-booking";
 import { ADDRESS_HE, BRAND, GMAPS_URL, WAZE_URL } from "@/lib/brand";
 import { publicView } from "./model-applications";
 import { db } from "@/lib/db";
@@ -65,17 +67,22 @@ export async function portalOverview(device: unknown) {
   const available = rewards.filter((r) => r.status === "AVAILABLE");
   const notifications = [
     ...soon.map((a) => ({ kind: "reminder", id: a.id, date: a.date, time: a.time, service: a.service })),
-    ...waitlist.filter((w) => w.status === "NOTIFIED" && w.matchDate).map((w) => ({ kind: "waitlist", id: w.id, date: w.matchDate!, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}`, serviceId: w.serviceId })),
+    // "earlier appointment" match → the customer can move their appointment there in one tap (it stays booked until then)
+    ...waitlist.filter((w) => w.status === "NOTIFIED" && w.matchDate && w.appointmentId).map((w) => { const [y, m, dd] = w.matchDate!.split("-").map(Number); return { kind: "earlier", id: w.id, appointmentId: w.appointmentId, date: w.matchDate!, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}`, start: zonedDate(y, m, dd, Math.floor(w.matchStart! / 60), w.matchStart! % 60).getTime() }; }),
+    ...waitlist.filter((w) => w.status === "NOTIFIED" && w.matchDate && !w.appointmentId).map((w) => ({ kind: "waitlist", id: w.id, date: w.matchDate!, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}`, serviceId: w.serviceId })),
     ...available.filter((r) => r.kind !== "surprise" || r.revealedAt).map((r) => ({ kind: "reward", id: r.id, label: r.label })),
     ...available.filter((r) => r.kind === "surprise" && !r.revealedAt).map((r) => ({ kind: "surprise", id: r.id })),
     ...(vipActive && exp.vip.announcement ? [{ kind: "vip", id: "vip", text: exp.vip.announcement }] : []),
   ];
+  const transfers = new Map(await Promise.all(base.upcoming.map(async (a) => [a.id, await transferStatus(a.id)] as const)));
   return {
     ...base,
     upcoming: base.upcoming.map((a) => {
       const m = metaOf.get(a.id)!;
       return { ...withMeta(a), live: liveState(m), delayMin: m.liveStatus === "delay" ? m.liveDelayMin : null, ref: bookingRef(a.id), startsAtMs: m.startsAt.getTime(), endsAtMs: m.endsAt.getTime(), hasRequest: hasReq.has(a.id),
         arrival: arrivalState(m, exp.arrival.buttons, now),
+        transfer: transfers.get(a.id) ?? null,
+        earlier: waitlist.some((w) => w.appointmentId === a.id),
         google: googleCalendarUrl({ title: `${m.service?.nameHe ?? "תור"} — il.cutzz`, start: m.startsAt, end: m.endsAt, location: place }) };
     }),
     history: base.history.map(withMeta),
@@ -90,12 +97,14 @@ export async function portalOverview(device: unknown) {
     } : null,
     haircut: profile ? { style: profile.style, fade: profile.fade, guards: profile.guards, topLength: profile.topLength, beard: profile.beard, styling: profile.styling, notes: profile.notes, photoId: profile.photoId, updatedAt: profile.updatedAt.toISOString().slice(0, 10) } : null,
     photos: photos.map((p) => ({ id: p.id, note: p.note, favorite: p.favorite, shared: p.sharedWithBarber, date: p.createdAt.toISOString().slice(0, 10) })),
-    waitlist: waitlist.map((w) => ({ id: w.id, serviceId: w.serviceId, dates: w.dates, from: w.fromMin, to: w.toMin, notify: w.notify, status: w.status, match: w.status === "NOTIFIED" && w.matchDate ? { date: w.matchDate, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}` } : null })),
+    waitlist: waitlist.filter((w) => !w.appointmentId).map((w) => ({ id: w.id, serviceId: w.serviceId, dates: w.dates, from: w.fromMin, to: w.toMin, notify: w.notify, status: w.status, match: w.status === "NOTIFIED" && w.matchDate ? { date: w.matchDate, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}` } : null })),
     services: services.map((s) => ({ id: s.id, he: s.nameHe, en: s.nameEn, premiumOnly: s.premiumOnly })),
     giftsEnabled: exp.gifts.enabled,
     // Smart booking: a real free time based on this customer's own visits (null for new customers / already booked)
     suggestion: await recommendation(c.businessId, c.id).catch(() => null),
     arrivalInfo: arrivalInfo(exp.arrival),
+    favorites: parseFavorites((await db.customer.findUnique({ where: { id: c.id }, select: { favorites: true } }))?.favorites),
+    staff: (await bookableStaff(c.businessId)).map((s) => ({ id: s.id, name: s.name })),
     recurring: exp.recurring.enabled ? { intervals: exp.recurring.intervals, series: await (await import("./recurring")).seriesForCustomer(c.id) } : null,
     models: (await db.modelApplication.findMany({ where: { customerId: c.id }, orderBy: { createdAt: "desc" }, take: 5 })).map(publicView),
     notifications,

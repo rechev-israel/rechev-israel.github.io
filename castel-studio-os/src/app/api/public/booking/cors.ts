@@ -7,7 +7,7 @@ const PREVIEW = /^https:\/\/[a-f0-9]{24}--remarkable-sfogliatella-b3c7b4\.netlif
 export function cors(req: Request): Record<string, string> {
   const o = req.headers.get("origin");
   if (!o || !(ORIGINS.has(o) || PREVIEW.test(o))) return {};
-  return { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type", "Access-Control-Max-Age": "600", Vary: "Origin" };
+  return { "Access-Control-Allow-Origin": o, "Access-Control-Allow-Methods": "GET, POST, OPTIONS", "Access-Control-Allow-Headers": "Content-Type, X-Device", "Access-Control-Max-Age": "600", Vary: "Origin" };
 }
 
 export const preflight = (req: Request) => new Response(null, { status: 204, headers: cors(req) });

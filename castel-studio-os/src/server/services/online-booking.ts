@@ -121,7 +121,7 @@ export async function staffDays(businessId: string, date: string, staffIds: stri
 }
 
 /** Which bookable days have at least one free slot for this service/barber (for the date calendar). */
-export async function availableDays(businessId: string, q: { serviceId: string; staffId: string; withSlots?: boolean }, now = new Date(), opts: { includeHidden?: boolean } = {}) {
+export async function availableDays(businessId: string, q: { serviceId: string; staffId: string; withSlots?: boolean }, now = new Date(), opts: { includeHidden?: boolean; extraDays?: number } = {}) {
   const settings = await getBookingSettings(businessId);
   if (!settings.enabled) throw new BookingError("disabled");
   const service = await db.service.findFirst({ where: { id: q.serviceId, businessId, isActive: true, ...(opts.includeHidden ? {} : { bookableOnline: true }) } });
@@ -129,7 +129,7 @@ export async function availableDays(businessId: string, q: { serviceId: string; 
   const staff = await bookableStaff(businessId);
   const ids = q.staffId === "any" ? staff.map((s) => s.id) : staff.some((s) => s.id === q.staffId) ? [q.staffId] : [];
   if (!ids.length) throw new BookingError("staff");
-  const dates = bookableDates(settings.maxDaysAhead, now);
+  const dates = bookableDates(settings.maxDaysAhead + (opts.extraDays ?? 0), now);
   const days = dates.map(parseDay).filter((d): d is NonNullable<ReturnType<typeof parseDay>> => Boolean(d));
   const r = await loadRange(businessId, ids, days[0].start, days[days.length - 1].end);
   if (!r) return [];
@@ -141,13 +141,13 @@ export async function availableDays(businessId: string, q: { serviceId: string; 
   });
 }
 
-export async function getSlots(businessId: string, q: { serviceId: string; staffId: string; date: string }, now = new Date(), opts: { includeHidden?: boolean; excludeAppointmentId?: string } = {}) {
+export async function getSlots(businessId: string, q: { serviceId: string; staffId: string; date: string }, now = new Date(), opts: { includeHidden?: boolean; excludeAppointmentId?: string; extraDays?: number } = {}) {
   const settings = await getBookingSettings(businessId);
   if (!settings.enabled) throw new BookingError("disabled");
   // includeHidden: server-internal only (the hair-model service is never bookable through the regular booking flow)
   const service = await db.service.findFirst({ where: { id: q.serviceId, businessId, isActive: true, ...(opts.includeHidden ? {} : { bookableOnline: true }) } });
   if (!service) throw new BookingError("service");
-  if (!bookableDates(settings.maxDaysAhead, now).includes(q.date)) throw new BookingError("date");
+  if (!bookableDates(settings.maxDaysAhead + (opts.extraDays ?? 0), now).includes(q.date)) throw new BookingError("date");
   const staff = await bookableStaff(businessId);
   const ids = q.staffId === "any" ? staff.map((s) => s.id) : staff.some((s) => s.id === q.staffId) ? [q.staffId] : [];
   if (!ids.length) throw new BookingError("staff");
@@ -155,13 +155,25 @@ export async function getSlots(businessId: string, q: { serviceId: string; staff
   return { service, surcharge: 0, slots: computeSlots({ staff: days, durationMin: service.durationMin, stepMin: settings.slotStepMin, bufferMin: settings.bufferMin, now: now.getTime(), minNoticeMin: settings.minNoticeMin, premiumOnly: service.premiumOnly }) };
 }
 
-export type BookingInput = { serviceId: string; staffId: string; date: string; start: number; name: string; phone: string; notes?: string; marketingConsent?: boolean; locale?: string; deviceToken?: string };
+export type BookingInput = {
+  serviceId: string; staffId: string; date: string; start: number; name: string; phone: string; notes?: string; marketingConsent?: boolean; locale?: string; deviceToken?: string;
+  /** "Book for someone": the person getting the service (name + phone). The booker (name/phone above) is recorded, never linked to that person's account. */
+  forName?: string; forPhone?: string;
+};
 
 /** Create an online booking. Re-checks availability inside a SERIALIZABLE transaction, so two people can never take the same slot. */
 export async function createOnlineBooking(businessId: string, input: BookingInput, now = new Date()) {
-  const phone = normalizeIsraeliPhone(input.phone);
+  const bookerPhone = normalizeIsraeliPhone(input.phone);
+  if (!bookerPhone) throw new BookingError("phone");
+  const forOther = Boolean(input.forName?.trim() || input.forPhone?.trim());
+  const phone = forOther ? normalizeIsraeliPhone(input.forPhone ?? "") : bookerPhone;
   if (!phone) throw new BookingError("phone");
-  const { service, slots } = await getSlots(businessId, input, now);
+  if (forOther && (input.forName ?? "").trim().length < 2) throw new BookingError("phone");
+  const booker = forOther ? { name: input.name.trim().slice(0, 80), phone: bookerPhone } : null;
+  if (forOther) input = { ...input, name: input.forName!.trim(), marketingConsent: false }; // the booker's consent never applies to someone else
+  const { vipExtraDays } = await import("./booking-plus");
+  const extraDays = await vipExtraDays(businessId, input.deviceToken).catch(() => 0);
+  const { service, slots } = await getSlots(businessId, input, now, { extraDays });
   const slot = slots.find((s) => s.start === input.start);
   if (!slot) throw new BookingError("slot_taken");
   const settings = await getBookingSettings(businessId);
@@ -213,7 +225,8 @@ export async function createOnlineBooking(businessId: string, input: BookingInpu
           data: {
             businessId, branchId: branch?.id, customerId: customer.id, serviceId: service.id, staffId, startsAt, endsAt,
             status: settings.autoConfirm ? "CONFIRMED" : "SCHEDULED", price: service.price, source: "online",
-            notes: [premium || service.premiumOnly ? "⭐ תור פרימיום" : "", nameNote, input.notes?.trim().slice(0, 500)].filter(Boolean).join("\n") || null, manageTokenHash: hashManageToken(token),
+            ...(booker ? { bookedByName: booker.name, bookedByPhone: booker.phone } : {}),
+            notes: [premium || service.premiumOnly ? "⭐ תור פרימיום" : "", nameNote, booker ? `נקבע עבורו ע״י ${booker.name} · ${booker.phone}` : "", input.notes?.trim().slice(0, 500)].filter(Boolean).join("\n") || null, manageTokenHash: hashManageToken(token),
           },
           include: { staff: { select: { name: true } } },
         });
@@ -224,7 +237,8 @@ export async function createOnlineBooking(businessId: string, input: BookingInpu
       await emitAppointment(businessId, "appointment.created", appt.id).catch((e) => logger.warn("booking.emit_failed", { err: String(e) }));
       if (appt.customerId) await recomputeCustomerStats(businessId, appt.customerId).catch(() => {});
       const { ensureDevice } = await import("./customer-portal");
-      const deviceToken = appt.customerId ? await ensureDevice(appt.customerId, input.deviceToken).catch(() => null) : null;
+      // Booked for someone else → the booker's device must NOT open that person's account (they keep the private link to this appointment only).
+      const deviceToken = appt.customerId && !booker ? await ensureDevice(appt.customerId, input.deviceToken).catch(() => null) : null;
       return { token, appointment: appt, deviceToken };
     } catch (e) {
       if (e instanceof BookingError) throw e;

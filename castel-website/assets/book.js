@@ -25,7 +25,7 @@
       hi: "שלום {n} 👋", savedDetails: "הפרטים שמורים במכשיר הזה", editDetails: "עריכת פרטים", notMe: "לא אני",
       quickNote: "בלחיצה על אישור קביעת תור את/ה מאשר/ת שימוש בפרטים לניהול התור.",
       recT: "רוצה שזה יהיה התור הקבוע שלך?", recSub: "{d} ב־{t}. נקבע לך מראש את התורים הבאים באותו יום ובאותה שעה. אם שעה מסוימת תפוסה, נדלג על אותו שבוע ונודיע לך. אפשר לבטל בכל רגע באזור האישי.", recEvery: ["כל שבוע", "כל שבועיים", "כל 3 שבועות", "כל 4 שבועות"], recOk: "🔁 זה התור הקבוע שלך. התורים הבאים נקבעו באזור האישי.", recIn: "🔁 זה חלק מהתור הקבוע שלך", recErr: { limit: "כבר יש לך תור קבוע.", already: "התור כבר קבוע.", service: "את השירות הזה אי אפשר לקבוע כתור קבוע." },
-      ref: "מספר הזמנה", google: "Google Calendar", shareAppt: "שתף את התור", otw: "🚶 אני בדרך", otwDone: "עדכנו את הספר שאתה בדרך ✓", here: "📍 הגעתי למספרה", hereDone: "עשית צ׳ק־אין ✓", tooEarly: "אפשר ללחוץ רק סמוך לתור.", resched: "↺ שינוי מועד", arrEntrance: "כניסה", arrParking: "חניה", arrNotes: "חשוב לדעת", details: "צפה בפרטי התור", detailsSub: "בקשות מיוחדות, תזכורת והאזור האישי", styleAttached: "הסגנון שבחרת צורף לתור ✓",
+      ref: "מספר הזמנה", google: "Google Calendar", shareAppt: "שתף את התור", trPending: "בקשת העברה ל־{n} ממתינה לאישור המספרה.", trRejected: "בקשת ההעברה לא אושרה. התור נשאר שלך.", trFor: "התור נקבע עבורך על ידי מישהו אחר.", forOther: "התור בשביל מישהו אחר", forName: "השם המלא שלו/ה", forPhone: "הטלפון שלו/ה", forNote: "נקבע את התור על שמו/ה. רק לך יהיה הקישור הפרטי לתור הזה.", forWho: "עבור", duoT: "באים בזוג?", duoS: "קבעו שני תורים רצופים עם חבר", otw: "🚶 אני בדרך", otwDone: "עדכנו את הספר שאתה בדרך ✓", here: "📍 הגעתי למספרה", hereDone: "עשית צ׳ק־אין ✓", tooEarly: "אפשר ללחוץ רק סמוך לתור.", resched: "↺ שינוי מועד", arrEntrance: "כניסה", arrParking: "חניה", arrNotes: "חשוב לדעת", details: "צפה בפרטי התור", detailsSub: "בקשות מיוחדות, תזכורת והאזור האישי", styleAttached: "הסגנון שבחרת צורף לתור ✓",
       live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת" }, delayBy: "כ־{n} דק׳", shareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       booked: "התור נקבע", pending: "הבקשה התקבלה. נאשר בהקדם", cancelled: "התור בוטל", cal: "הוספה ליומן", cancel: "ביטול התור", cancelQ: "לבטל את התור?",
       save: "שמרו את הקישור הזה כדי לנהל את התור:", copy: "העתקה", copied: "הועתק", again: "קביעת תור נוסף", home: "חזרה לאתר",
@@ -50,7 +50,7 @@
       hi: "Hi {n} 👋", savedDetails: "Details saved on this device", editDetails: "Edit details", notMe: "Not me",
       quickNote: "By confirming you agree your details are used to manage this booking.",
       recT: "Make this your regular appointment?", recSub: "{d} at {t}. We'll book the next visits on the same day and time. If a week is taken we'll skip it and let you know. Cancel any time in your account.", recEvery: ["Every week", "Every 2 weeks", "Every 3 weeks", "Every 4 weeks"], recOk: "🔁 This is now your regular appointment. Upcoming visits are in your account.", recIn: "🔁 Part of your regular appointment", recErr: { limit: "You already have a regular appointment.", already: "Already recurring.", service: "This service can't be recurring." },
-      ref: "Booking ref", google: "Google Calendar", shareAppt: "Share", otw: "🚶 On my way", otwDone: "The barber knows you're on your way ✓", here: "📍 I'm here", hereDone: "Checked in ✓", tooEarly: "Available only close to the appointment.", resched: "↺ Change time", arrEntrance: "Entrance", arrParking: "Parking", arrNotes: "Good to know", details: "Booking details", detailsSub: "Special requests, reminders and your account", styleAttached: "Your chosen style was attached ✓",
+      ref: "Booking ref", google: "Google Calendar", shareAppt: "Share", trPending: "Transfer to {n} is waiting for the shop's approval.", trRejected: "The transfer wasn't approved. The appointment is still yours.", trFor: "Someone else booked this appointment for you.", forOther: "This appointment is for someone else", forName: "Their full name", forPhone: "Their mobile", forNote: "We'll book it in their name. Only you get the private link to this appointment.", forWho: "For", duoT: "Coming as two?", duoS: "Book two appointments back to back with a friend", otw: "🚶 On my way", otwDone: "The barber knows you're on your way ✓", here: "📍 I'm here", hereDone: "Checked in ✓", tooEarly: "Available only close to the appointment.", resched: "↺ Change time", arrEntrance: "Entrance", arrParking: "Parking", arrNotes: "Good to know", details: "Booking details", detailsSub: "Special requests, reminders and your account", styleAttached: "Your chosen style was attached ✓",
       live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "~{n} min", shareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       booked: "You're booked", pending: "Request received. We'll confirm soon", cancelled: "Booking cancelled", cal: "Add to calendar", cancel: "Cancel booking", cancelQ: "Cancel this booking?",
       save: "Keep this link to manage your booking:", copy: "Copy", copied: "Copied", again: "Book another", home: "Back to site",
@@ -72,7 +72,7 @@
   var lang = function () { return document.documentElement.lang === "en" ? "en" : "he"; };
   var t = function () { return T[lang()]; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
-  var get = function (p) { return fetch(API + p, { cache: "no-store" }).then(function (r) { return r.json().then(function (d) { d._status = r.status; return d; }); }); };
+  var get = function (p) { var dv = /^\/(days|slots)/.test(p) && readDev(); return fetch(API + p, dv ? { cache: "no-store", headers: { "X-Device": dv } } : { cache: "no-store" }).then(function (r) { return r.json().then(function (d) { d._status = r.status; return d; }); }); };
   var post = function (p, body) { return fetch(API + p, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }).then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { d._ok = r.ok; return d; }); }); };
   var fmt = function (d, o) { return new Intl.DateTimeFormat(lang() === "he" ? "he-IL" : "en-GB", Object.assign({ timeZone: "UTC" }, o)).format(new Date(d + "T12:00:00Z")); };
   var longDay = function (d) { return fmt(d, { weekday: "long", day: "numeric", month: "long" }); };
@@ -175,7 +175,8 @@
         '<span class="bp-svc-name">' + esc(svcName(s)) + "</span>" + (desc ? '<span class="bp-svc-desc">' + esc(desc) + "</span>" : "") +
         '<span class="bp-svc-meta"><span class="dur">' + s.durationMin + " " + L.min + '</span><span class="price"><span class="bp-cur">₪</span>' + s.price + "</span></span></span>" +
         '<span class="bp-svc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>';
-    }).join("") + (c.model ? modelCard() : "") + "</div>";
+    }).join("") + (c.model ? modelCard() : "") + "</div>" +
+      '<a class="bp-duo" href="/duo/"><span><b>👥 ' + L.duoT + "</b><span>" + L.duoS + '</span></span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></a>';
   }
   // il.cutzz MODEL: a separate application flow (owner approval), not a regular booking.
   function modelCard() {
@@ -230,6 +231,8 @@
     return head(L.h4, L.h4s) + picked() + '<form class="bp-form" id="bpForm" novalidate>' +
       '<label class="bp-field">' + L.name + '<input name="name" autocomplete="name" maxlength="80" required value="' + esc(f.name) + '"></label>' +
       '<label class="bp-field">' + L.phone + '<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" placeholder="050-0000000" maxlength="20" required value="' + esc(f.phone) + '"></label>' +
+      '<label class="bp-check"><input type="checkbox" name="forOther"' + (f.forOther ? " checked" : "") + "> <span>" + L.forOther + "</span></label>" +
+      (f.forOther ? '<div class="bp-for"><label class="bp-field">' + L.forName + '<input name="forName" maxlength="80" value="' + esc(f.forName || "") + '"></label><label class="bp-field">' + L.forPhone + '<input name="forPhone" type="tel" inputmode="tel" dir="ltr" placeholder="050-0000000" maxlength="20" value="' + esc(f.forPhone || "") + '"></label><p class="bp-muted bp-small" style="margin:0">' + L.forNote + "</p></div>" : "") +
       '<label class="bp-field">' + L.note + '<input name="notes" maxlength="500" value="' + esc(f.notes) + '"></label>' +
       '<input name="website" tabindex="-1" autocomplete="off" class="bp-hp" aria-hidden="true">' +
       '<label class="bp-check"><input type="checkbox" name="terms"' + (f.terms ? " checked" : "") + "> <span>" + L.terms + "</span></label>" +
@@ -246,7 +249,8 @@
   }
   function stepConfirm() {
     var L = t(), s = svcObj(), sl = slotObj() || { label: "" }, f = S.form;
-    var who = "<dt>" + L.customer + "</dt><dd>" + esc(f.name) + "</dd><dt>" + L.phoneL + '</dt><dd><bdi dir="ltr">' + esc(f.phone) + "</bdi></dd>" + (f.notes ? "<dt>" + L.noteL + "</dt><dd>" + esc(f.notes) + "</dd>" : "");
+    var who = "<dt>" + L.customer + "</dt><dd>" + esc(f.name) + "</dd><dt>" + L.phoneL + '</dt><dd><bdi dir="ltr">' + esc(f.phone) + "</bdi></dd>" + (f.notes ? "<dt>" + L.noteL + "</dt><dd>" + esc(f.notes) + "</dd>" : "") +
+      (f.forOther ? "<dt>" + L.forWho + "</dt><dd>" + esc(f.forName) + ' · <bdi dir="ltr">' + esc(f.forPhone) + "</bdi></dd>" : "");
     var h = head(S.me && !S.editing ? esc(L.hi.replace("{n}", f.name.split(" ")[0])) : L.h5, L.h5s) + summary(s, S.date, sl.label, sl.premium, who) +
       '<div class="bp-edit"><span>' + (S.me ? L.savedDetails : "") + '</span><span><button type="button" class="bp-link" data-edit>' + L.editDetails + "</button>" + (S.me ? ' · <button type="button" class="bp-link" data-forget>' + L.notMe + "</button>" : "") + "</span></div></div>" + locBlock();
     return h + '<div class="bp-confirm">' + (S.error ? '<p class="bp-err" role="alert">' + esc(S.error) + "</p>" : "") +
@@ -336,6 +340,9 @@
         else { if (ar.onTheWay) ab += '<span class="my-arr ok">' + L.otwDone + "</span>"; if (ar.canOnTheWay) ab += '<button type="button" class="bp-btn ghost sm" data-arrive="on_the_way">' + L.otw + "</button>"; if (ar.canCheckIn) ab += '<button type="button" class="bp-btn sm" data-arrive="arrived">' + L.here + "</button>"; }
         if (ab) h += '<div class="bp-row my-arrive">' + ab + "</div>";
       }
+      if (m.transfer && m.transfer.status === "PENDING") h += '<p class="bp-note" style="text-align:start">↪ ' + esc(L.trPending.replace("{n}", m.transfer.toName)) + "</p>";
+      else if (m.transfer && m.transfer.status === "REJECTED") h += '<p class="bp-note" style="text-align:start">' + L.trRejected + "</p>";
+      if (m.forSomeone) h += '<p class="bp-muted bp-small">' + L.trFor + "</p>";
       if (m.canReschedule) h += '<div class="bp-row"><a class="bp-btn ghost sm" href="/my/?booking=' + encodeURIComponent(S.token) + '&resched=1">' + L.resched + "</a></div>";
       h += locBlock();
       if (m.arrival && m.arrival.info) {
@@ -376,7 +383,8 @@
   }
   function readForm() {
     var f = document.getElementById("bpForm"); if (!f) return;
-    S.form = { name: f.name.value, phone: f.phone.value, notes: f.notes.value, terms: f.terms.checked, mkt: f.mkt.checked, remember: f.remember.checked, website: f.website.value };
+    S.form = { name: f.name.value, phone: f.phone.value, notes: f.notes.value, terms: f.terms.checked, mkt: f.mkt.checked, remember: f.remember.checked, website: f.website.value,
+      forOther: f.forOther.checked, forName: f.forName ? f.forName.value : (S.form.forName || ""), forPhone: f.forPhone ? f.forPhone.value : (S.form.forPhone || "") };
   }
 
   root.addEventListener("click", function (e) {
@@ -429,13 +437,15 @@
     if (e.target.getAttribute("aria-invalid")) e.target.removeAttribute("aria-invalid");
     var er = root.querySelector("#bpForm .bp-err"); if (er) { er.remove(); S.error = ""; }
   });
-  root.addEventListener("change", function (e) { if (e.target.name === "terms") { var er = root.querySelector("#bpForm .bp-err"); if (er) { er.remove(); S.error = ""; } } });
+  root.addEventListener("change", function (e) { if (e.target.name === "forOther") { readForm(); render(); var x = root.querySelector('[name="forName"]'); if (x) x.focus(); return; } if (e.target.name === "terms") { var er = root.querySelector("#bpForm .bp-err"); if (er) { er.remove(); S.error = ""; } } });
 
   root.addEventListener("submit", function (e) {
     e.preventDefault(); readForm();
     var L = t(), f = S.form, form = e.target, bad = null;
     if (f.name.trim().length < 2) bad = ["name", L.e.name];
     else if (f.phone.replace(/\D/g, "").length < 9) bad = ["phone", L.e.phoneShort];
+    else if (f.forOther && (f.forName || "").trim().length < 2) bad = ["forName", L.e.name];
+    else if (f.forOther && (f.forPhone || "").replace(/\D/g, "").length < 9) bad = ["forPhone", L.e.phoneShort];
     else if (!f.terms) bad = ["terms", L.e.terms];
     if (bad) {
       S.error = bad[1]; render();
@@ -450,7 +460,8 @@
     if (sending) return; // one tap = one booking request
     var L = t(), f = S.form;
     sending = true; S.busy = true; S.error = ""; render();
-    post("", { serviceId: S.service, staffId: S.staff, date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt, terms: true, website: f.website || "", deviceToken: readDev() || undefined })
+    post("", { serviceId: S.service, staffId: S.staff, date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
+      forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, website: f.website || "", deviceToken: readDev() || undefined })
       .then(function (d) {
         sending = false; S.busy = false;
         if (d._ok && d.token) {

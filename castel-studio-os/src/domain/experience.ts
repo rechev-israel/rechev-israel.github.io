@@ -23,6 +23,8 @@ export const VipSettings = z.object({
   benefits: z.array(z.string().trim().max(120)).max(8).catch([]),
   announcement: text(400),
   waitlistPriority: z.boolean().catch(true),
+  /** VIP early access: VIP members (recognised by their device) can book this many days beyond the public booking window. 0 = off. */
+  earlyAccessDays: z.coerce.number().int().min(0).max(30).catch(0),
 });
 export const ReferralSettings = z.object({
   enabled: z.boolean().catch(false),

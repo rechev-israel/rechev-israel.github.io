@@ -20,7 +20,10 @@ async function handle(req: Request) {
   const b = await publicBusiness();
   if (!b) return Response.json({ error: "disabled" }, { status: 503 });
   try {
-    return Response.json({ days: await availableDays(b.id, { serviceId, staffId, withSlots: u.searchParams.get("slots") === "1" }) }, { headers: { "Cache-Control": "no-store" } });
+    // VIP early access: the device key travels in a header (never in the URL)
+    const { vipExtraDays } = await import("@/server/services/booking-plus");
+    const extraDays = await vipExtraDays(b.id, req.headers.get("x-device")).catch(() => 0);
+    return Response.json({ days: await availableDays(b.id, { serviceId, staffId, withSlots: u.searchParams.get("slots") === "1" }, new Date(), { extraDays }), vipEarly: extraDays }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return bookingErrorResponse(e);
   }

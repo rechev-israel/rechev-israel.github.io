@@ -170,6 +170,8 @@ enum ConsentStatus {
 }
 
 model Customer {
+  /// Favourites the customer saved in MY il.cutzz (service, barber, days, time range) — used to prefill booking
+  favorites                Json             @default("{}")
   devices                  CustomerDevice[]
   haircutProfile           HaircutProfile?
   photos                   CustomerPhoto[]
@@ -295,6 +297,11 @@ model Appointment {
   manageTokenHash  String?           @unique
   /// Part of a recurring appointment ("תור קבוע")
   seriesId         String?
+  /// "Book for someone": who made the booking when it isn't the person getting the service (no account link)
+  bookedByName     String?
+  bookedByPhone    String?
+  /// Duo booking: both back-to-back appointments share this id
+  duoId            String?
   /// Customer pressed "אני בדרך" (once; no location tracking)
   onTheWayAt       DateTime?
   /// Customer pressed "הגעתי למספרה" (check-in, once)
@@ -1294,6 +1301,8 @@ model WaitlistEntry {
   status     String    @default("ACTIVE")
   matchDate  String?
   matchStart Int?
+  /// "Earlier appointment" request: the customer's existing appointment, kept until they confirm a replacement
+  appointmentId String?
   notifiedAt DateTime?
   createdAt  DateTime  @default(now())
   updatedAt  DateTime  @updatedAt
@@ -1426,6 +1435,25 @@ model ModelCasting {
 
 /// "תור קבוע": the same service, weekday and time every N weeks. Each visit is a normal appointment
 /// booked ahead through the regular engine; a week whose slot is taken is skipped (never double-booked).
+/// A customer's request to hand their appointment to someone else. Nothing changes until the owner approves.
+model AppointmentTransfer {
+  id            String    @id @default(cuid())
+  businessId    String
+  appointmentId String
+  fromCustomerId String
+  toName        String
+  toPhone       String
+  /// PENDING | APPROVED | REJECTED | CANCELLED
+  status        String    @default("PENDING")
+  decidedAt     DateTime?
+  decidedById   String?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([businessId, status])
+  @@index([appointmentId])
+}
+
 model RecurringSeries {
   id            String    @id @default(cuid())
   businessId    String
