@@ -207,4 +207,6 @@ export async function commsTick(businessId: string) {
   await exp.reminderTick(businessId).catch(() => 0);
   const { modelTick } = await import("@/server/services/model-applications");
   await modelTick(businessId).catch(() => 0);
+  const { recurringTick } = await import("@/server/services/recurring");
+  await recurringTick(businessId).catch(() => 0);
 }

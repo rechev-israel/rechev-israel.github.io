@@ -164,3 +164,19 @@ export const MODEL_SERVICE_REF = "auto:model";
 export const MODEL_DURATION_MIN = 120;
 /** Statuses that hold their day (one model per calendar day). */
 export const MODEL_ACTIVE = ["PENDING_APPROVAL", "APPROVED"] as const;
+
+// ───────── Recurring appointments ("תור קבוע") ─────────
+export const RecurringSettings = z.object({
+  enabled: z.boolean().catch(false),
+  horizonWeeks: z.coerce.number().int().min(1).max(12).catch(4), // how far ahead visits are booked
+  intervals: z.array(z.coerce.number().int().min(1).max(8)).min(1).max(4).catch([1, 2, 3, 4]),
+  maxPerCustomer: z.coerce.number().int().min(1).max(3).catch(1),
+});
+export type RecurringCfg = z.infer<typeof RecurringSettings>;
+export const parseRecurring = (v: unknown) => RecurringSettings.parse(v ?? {});
+/** YYYY-MM-DD + n days (calendar arithmetic, no timezone drift). */
+export function addDaysKey(day: string, n: number) {
+  const [y, m, d] = day.split("-").map(Number);
+  const t = new Date(Date.UTC(y, m - 1, d + n));
+  return `${t.getUTCFullYear()}-${String(t.getUTCMonth() + 1).padStart(2, "0")}-${String(t.getUTCDate()).padStart(2, "0")}`;
+}

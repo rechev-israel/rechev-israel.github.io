@@ -3,7 +3,8 @@ import { Crown, Gift, Images, Scissors } from "lucide-react";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { syncCustomerPrograms } from "@/server/services/experience";
-import { setRewardStatusAction, setVipAction } from "@/server/actions/experience";
+import { endSeriesAction, setRewardStatusAction, setVipAction } from "@/server/actions/experience";
+import { seriesLabel } from "@/server/services/recurring";
 import { InlineAction } from "@/components/forms";
 import { Badge, Card, CardTitle } from "@/components/ui";
 
@@ -20,6 +21,7 @@ export async function ExperienceCard({ businessId, customerId, locale, canEdit, 
     canEdit ? db.customerPhoto.findMany({ where: { customerId, sharedWithBarber: true }, orderBy: { createdAt: "desc" }, take: 12, select: { id: true, note: true } }) : [],
     db.waitlistEntry.findMany({ where: { customerId, status: { in: ["ACTIVE", "NOTIFIED"] } } }),
   ]);
+  const series = await db.recurringSeries.findMany({ where: { customerId, status: "ACTIVE" } });
   const vipOn = vip?.status === "ACTIVE";
   const rows: [string, string | null | undefined][] = profile ? [[L("סגנון", "Style"), profile.style], [L("פייד", "Fade"), profile.fade], [L("מספרים", "Guards"), profile.guards], [L("אורך למעלה", "Top"), profile.topLength], [L("זקן", "Beard"), profile.beard], [L("עיצוב", "Styling"), profile.styling]] : [];
   const refPhoto = profile?.photoId && !photos.some((p) => p.id === profile.photoId) ? profile.photoId : null;
@@ -42,6 +44,7 @@ export async function ExperienceCard({ businessId, customerId, locale, canEdit, 
             <Badge tone={vipOn ? "gold" : "neutral"}>{vipOn ? `VIP · ${L("מאז", "since")} ${formatDate(vip!.since, locale)}` : L("לא חבר VIP", "Not VIP")}</Badge>
             {isOwner && <InlineAction action={setVipAction} fields={{ customerId, on: vipOn ? "0" : "1" }} variant={vipOn ? "ghost" : "secondary"} confirm={vipOn ? L("להסיר מ־VIP?", "Remove VIP?") : undefined}>{vipOn ? L("הסרה מ־VIP", "Remove VIP") : L("צירוף ל־VIP", "Make VIP")}</InlineAction>}
           </div>
+          {series.map((s) => <p key={s.id} className="mt-3 flex flex-wrap items-center gap-2 text-xs text-gold">🔁 {L("תור קבוע:", "Recurring:")} {seriesLabel(s)}{canEdit && <InlineAction action={endSeriesAction} fields={{ id: s.id }} confirm={L("לסיים את התור הקבוע?", "End recurring?")}>{L("סיום", "End")}</InlineAction>}</p>)}
           {waits.length > 0 && <p className="mt-3 text-xs text-gold">⏳ {L(`ברשימת המתנה (${waits.length})`, `On the waitlist (${waits.length})`)} · <Link href="/experience?tab=waitlist" className="underline">{L("פרטים", "Details")}</Link></p>}
         </section>
         {canEdit && (

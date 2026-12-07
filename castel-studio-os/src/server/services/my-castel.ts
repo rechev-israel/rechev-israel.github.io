@@ -46,10 +46,11 @@ export async function portalOverview(device: unknown) {
   const requests = await db.appointmentRequest.findMany({ where: { appointmentId: { in: base.upcoming.map((a) => a.id) } }, select: { appointmentId: true } });
   const hasReq = new Set(requests.map((r) => r.appointmentId));
   const ratingOf = new Map(reviews.map((r) => [r.appointmentId, r.rating]));
+  const reviewedBefore = (await db.review.count({ where: { businessId: c.businessId, customerId: c.id } })) > 0; // one review per person
   const bookable = new Set(services.map((s) => s.id));
   const withMeta = <T extends { id: string; status: string }>(a: T) => {
     const serviceId = svcOf.get(a.id) ?? null;
-    return { ...a, serviceId: serviceId && bookable.has(serviceId) ? serviceId : null, rating: ratingOf.get(a.id) ?? null, canReview: a.status === "COMPLETED" && !ratingOf.has(a.id) };
+    return { ...a, serviceId: serviceId && bookable.has(serviceId) ? serviceId : null, rating: ratingOf.get(a.id) ?? null, canReview: a.status === "COMPLETED" && !ratingOf.has(a.id) && !reviewedBefore };
   };
   const place = branch?.address || "CASTEL STUDIO אשקלון";
   const vipActive = exp.vip.enabled && vip?.status === "ACTIVE";
@@ -86,6 +87,7 @@ export async function portalOverview(device: unknown) {
     waitlist: waitlist.map((w) => ({ id: w.id, serviceId: w.serviceId, dates: w.dates, from: w.fromMin, to: w.toMin, notify: w.notify, status: w.status, match: w.status === "NOTIFIED" && w.matchDate ? { date: w.matchDate, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}` } : null })),
     services: services.map((s) => ({ id: s.id, he: s.nameHe, en: s.nameEn, premiumOnly: s.premiumOnly })),
     giftsEnabled: exp.gifts.enabled,
+    recurring: exp.recurring.enabled ? { intervals: exp.recurring.intervals, series: await (await import("./recurring")).seriesForCustomer(c.id) } : null,
     models: (await db.modelApplication.findMany({ where: { customerId: c.id }, orderBy: { createdAt: "desc" }, take: 5 })).map(publicView),
     notifications,
   };

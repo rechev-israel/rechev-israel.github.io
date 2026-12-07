@@ -29,6 +29,8 @@ export async function GET(req: Request) {
     // MY CASTEL extras: real status (incl. the shop's live updates), reference, calendar link, special request
     live: liveState(a), delayMin: a.liveStatus === "delay" ? a.liveDelayMin : null, ref: bookingRef(a.id), endsAt: a.endsAt.getTime(),
     google: googleCalendarUrl({ title: `${a.service?.nameHe ?? "תור"} — CASTEL STUDIO`, start: a.startsAt, end: a.endsAt, location: a.business.city }),
+    // "תור קבוע" offer right after booking (owner setting; not for premium-only services)
+    recurring: await (async () => { const { getExperience } = await import("@/server/services/experience"); const r = (await getExperience(a.businessId)).recurring; return r.enabled && !a.service?.premiumOnly && a.service?.externalRef !== "auto:model" ? { intervals: r.intervals, inSeries: Boolean(a.seriesId) } : null; })(),
     hasRequest: Boolean(await db.appointmentRequest.findUnique({ where: { appointmentId: a.id }, select: { id: true } })),
   }, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } }));
 }

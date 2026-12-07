@@ -294,6 +294,8 @@ model Appointment {
   /// SHA-256 of the customer's private manage link token (online bookings only).
   manageTokenHash  String?           @unique
   /// Live status set by the shop (never invented): "delay" | "ready" | null
+  /// Part of a recurring appointment ("תור קבוע")
+  seriesId         String?
   liveStatus       String?
   liveDelayMin     Int?
   liveUpdatedAt    DateTime?
@@ -1171,6 +1173,7 @@ model ExperienceSettings {
   surprise   Json     @default("{}")
   gifts      Json     @default("{}")
   model      Json     @default("{}")
+  recurring  Json     @default("{}")
   updatedAt  DateTime @updatedAt
 }
 
@@ -1388,5 +1391,32 @@ model ModelApplication {
 
   @@unique([businessId, activeDay])
   @@index([businessId, status, startsAt])
+  @@index([customerId])
+}
+
+/// "תור קבוע": the same service, weekday and time every N weeks. Each visit is a normal appointment
+/// booked ahead through the regular engine; a week whose slot is taken is skipped (never double-booked).
+model RecurringSeries {
+  id            String    @id @default(cuid())
+  businessId    String
+  customerId    String
+  serviceId     String
+  staffId       String?
+  /// 0 = Sunday … 6 = Saturday (Asia/Jerusalem)
+  weekday       Int
+  /// Minutes after midnight, Asia/Jerusalem
+  startMin      Int
+  intervalWeeks Int       @default(1)
+  /// ACTIVE | ENDED
+  status        String    @default("ACTIVE")
+  /// Next date (YYYY-MM-DD) still to be booked
+  nextDate      String
+  /// Dates that couldn't be booked (slot taken / closed)
+  skipped       String[]  @default([])
+  endedAt       DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([businessId, status])
   @@index([customerId])
 }

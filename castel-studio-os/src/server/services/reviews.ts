@@ -45,7 +45,9 @@ export async function saveReview(a: { id: string; businessId: string; customerId
   const fallback = [a.customer?.firstName, a.customer?.lastName].filter(Boolean).join(" ");
   const name = clean(input.name, 60) || fallback || "לקוח";
   const text = clean(input.text, 600) || null;
-  const existing = await db.review.findUnique({ where: { appointmentId: a.id } });
+  // One review per person: a customer who already reviewed (any visit) edits that review instead of adding another.
+  const existing = (await db.review.findUnique({ where: { appointmentId: a.id } }))
+    ?? (a.customerId ? await db.review.findFirst({ where: { businessId: a.businessId, customerId: a.customerId }, orderBy: { createdAt: "desc" } }) : null);
   if (existing) {
     return db.review.update({ where: { id: existing.id }, data: { rating, text, name, ...extra, status: existing.status === "HIDDEN" ? "HIDDEN" : "PUBLISHED" } });
   }
@@ -68,18 +70,21 @@ async function notifyOwnerReview(r: { id: string; businessId: string; name: stri
 }
 
 export async function reviewForAppointment(appointmentId: string) {
-  const r = await db.review.findUnique({ where: { appointmentId }, select: { rating: true, text: true, status: true } });
+  const a = await db.appointment.findUnique({ where: { id: appointmentId }, select: { customerId: true, businessId: true } });
+  const r = (await db.review.findUnique({ where: { appointmentId }, select: { rating: true, text: true, status: true } }))
+    ?? (a?.customerId ? await db.review.findFirst({ where: { businessId: a.businessId, customerId: a.customerId }, orderBy: { createdAt: "desc" }, select: { rating: true, text: true, status: true } }) : null);
   return r ? { rating: r.rating, text: r.text ?? "", status: r.status } : null;
 }
 
 /** Published reviews for the website. */
 export async function publicReviews(businessId: string, limit = 20) {
-  const [agg, items] = await Promise.all([
-    db.review.aggregate({ where: { businessId, status: "PUBLISHED", publicConsent: true }, _avg: { rating: true }, _count: true }),
-    db.review.findMany({ where: { businessId, status: "PUBLISHED", publicConsent: true }, orderBy: { createdAt: "desc" }, take: limit, select: { name: true, rating: true, text: true, createdAt: true } }),
-  ]);
+  // One review per person on the website (older duplicates stay in the system, they're just not shown twice).
+  const all = await db.review.findMany({ where: { businessId, status: "PUBLISHED", publicConsent: true }, orderBy: { updatedAt: "desc" }, take: 500, select: { customerId: true, name: true, rating: true, text: true, createdAt: true } });
+  const seen = new Set<string>();
+  const unique = all.filter((r) => { const k = r.customerId ?? `anon:${r.name}`; if (seen.has(k)) return false; seen.add(k); return true; });
+  const avg = unique.length ? unique.reduce((s, r) => s + r.rating, 0) / unique.length : null;
   return {
-    count: agg._count, average: agg._avg.rating ? Math.round(agg._avg.rating * 10) / 10 : null,
-    items: items.map((r) => ({ name: publicName(r.name), rating: r.rating, text: r.text ?? "", date: r.createdAt.toISOString().slice(0, 10) })),
+    count: unique.length, average: avg ? Math.round(avg * 10) / 10 : null,
+    items: unique.slice(0, limit).map((r) => ({ name: publicName(r.name), rating: r.rating, text: r.text ?? "", date: r.createdAt.toISOString().slice(0, 10) })),
   };
 }

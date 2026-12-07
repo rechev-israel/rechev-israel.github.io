@@ -244,7 +244,7 @@ d("package 2 (PostgreSQL)", () => {
   it("weekly academy payment reminder drafts a service message to students with a balance (Sundays only, deduped)", async () => {
     const { COURSE_DEFINITIONS } = await import("@/domain/academy");
     const course = await db.course.create({ data: { businessId: bizId, ...COURSE_DEFINITIONS[0] } });
-    const cohort = await db.cohort.create({ data: { courseId: course.id, name: "C", startDate: new Date(), status: "IN_PROGRESS" } });
+    const cohort = await db.cohort.create({ data: { courseId: course.id, name: "C", startDate: new Date("2026-11-22T06:00:00Z"), status: "IN_PROGRESS" } });
     const paidUp = await db.student.create({ data: { businessId: bizId, firstName: "Paid", phone: "+972501000001" } });
     const owes = await db.student.create({ data: { businessId: bizId, firstName: "Owes", phone: "+972501000002" } });
     const e1 = await db.enrollment.create({ data: { cohortId: cohort.id, studentId: paidUp.id, agreedPrice: 5500, status: "CONFIRMED" } });
@@ -544,6 +544,13 @@ d("online booking (PostgreSQL)", () => {
     const c = await rv.submitReviewByPhone("054-123-1234", { rating: 3, text: "מהבאנר" });
     expect(c.id).toBe(a.id);
     await expect(rv.submitReviewByPhone("0500000001", { rating: 5 })).rejects.toThrow("not_found");
+    // one review per person: the same customer's next visit edits their review instead of adding another
+    await db.appointment.update({ where: { id: r.appointment.id }, data: { status: "COMPLETED" } }); // this suite allows one active booking per phone
+    const sl2 = (await ob.getSlots(biz, { serviceId, staffId: "any", date: "2027-03-16" }, now)).slots;
+    const r2 = await ob.createOnlineBooking(biz, { serviceId, staffId: "any", date: "2027-03-16", start: sl2[0].start, name: "דני כהן", phone: "0541231234" }, now);
+    const again = await rv.submitReview(r2.token, { rating: 2, text: "שוב" });
+    expect(again.id).toBe(a.id);
+    expect(await db.review.count({ where: { businessId: biz, customerId: r.appointment.customerId } })).toBe(1);
   });
 
   it("a blocked customer can't book online and 'My appointments' is closed", async () => {

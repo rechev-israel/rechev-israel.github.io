@@ -149,6 +149,13 @@
         return '<div class="my-appt"><b>' + (lang() === "he" ? "בקשת מודליסט" : "Hair-model request") + '</b><div class="my-appt-act"><span class="my-live ' + (m.status === "APPROVED" ? "ready" : m.status === "PENDING_APPROVAL" ? "delay" : "cancelled") + '">' + esc(MST[m.status] || m.status) + '</span></div><p class="my-muted">' + esc(dShort(m.date)) + ' · <span dir="ltr">' + m.time + "</span>" + (m.reason ? " · " + esc(m.reason) : "") + (m.alt ? ' · <a class="bp-link" href="/model/?date=' + esc(m.alt.date) + '">' + esc(dShort(m.alt.date)) + " " + esc(m.alt.time) + "</a>" : "") + "</p></div>";
       }).join("") + "</div></section>";
     }
+    if (d.recurring && d.recurring.series && d.recurring.series.some(function (s) { return s.status === "ACTIVE"; })) {
+      var he2 = lang() === "he";
+      h += '<section class="my-sec"><h2>' + (he2 ? "התור הקבוע שלי" : "My regular appointment") + '</h2><div class="my-card gold">' + d.recurring.series.filter(function (s) { return s.status === "ACTIVE"; }).map(function (s) {
+        return '<div class="my-appt"><b>🔁 ' + esc(svcName(s.service)) + " · " + esc(s.label) + '</b><div class="my-appt-act"><button type="button" class="my-chip danger" data-end-series="' + s.id + '">' + (he2 ? "ביטול התור הקבוע" : "End") + '</button></div><p class="my-muted">' +
+          (s.next.length ? (he2 ? "הבאים: " : "Next: ") + esc(s.next.map(dShort).join(", ")) : "") + (s.skipped.length ? '<br><span style="color:#f1d39b">' + (he2 ? "לא היה פנוי ב: " : "Not available on: ") + esc(s.skipped.map(dShort).join(", ")) + (he2 ? " (צרו קשר לתיאום)" : " (contact us)") + "</span>" : "") + "</p></div>";
+      }).join("") + "</div></section>";
+    }
     if (d.referral) h += '<section class="my-sec"><h2>' + l.friends + "</h2>" + referralCard(d.referral) + "</section>";
     if (d.club) h += '<section class="my-sec">' + clubCard() + "</section>";
     if (d.vip && d.vip.member) h += '<section class="my-sec">' + vipCard() + "</section>";
@@ -525,6 +532,10 @@
       api("cancel", { appointmentId: t.dataset.cancel }).then(function () { load(); }).catch(function (x) { toast(x.message === "too_late" ? l.tooLate : l.err); });
     } else if (t.dataset.rate) openRating(t.dataset.rate);
     else if (t.dataset.apcard) openApCard(t.dataset.apcard);
+    else if (t.dataset.endSeries) {
+      if (!confirm(lang() === "he" ? "לבטל את התור הקבוע? התורים הבאים שלו יבוטלו (תורים קרובים מדי לביטול אונליין יישארו)." : "End your regular appointment? Its upcoming visits will be cancelled.")) return;
+      api("recurring.end", { id: t.dataset.endSeries }).then(function (r) { toast(r.kept ? (lang() === "he" ? "התור הקבוע הסתיים. תור קרוב אחד נשאר, לביטולו צרו קשר." : "Ended. One near visit remains — contact us to cancel it.") : (lang() === "he" ? "התור הקבוע הסתיים ✓" : "Ended ✓")); load(); }).catch(function () { toast(l.err); });
+    }
     else if (t.dataset.request) openRequest(t.dataset.request);
     else if (t.dataset.scratch) openScratch(t.dataset.scratch);
     else if (t.dataset.leave) api("waitlist.leave", { id: t.dataset.leave }).then(load).catch(function () { toast(l.err); });

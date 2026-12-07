@@ -6,6 +6,7 @@ import { deletePhoto, joinWaitlist, leaveWaitlist, recordReferral, saveHaircutPr
 import { PortalError, portalCustomer, portalIcs, portalOverview, portalReview, referralByPhone } from "@/server/services/my-castel";
 import { getRequest, removeRequest, saveRequest } from "@/server/services/client-features";
 import { revealSurprise } from "@/server/services/experience";
+import { RecurringError, createSeriesFromToken, endSeries } from "@/server/services/recurring";
 import { findByToken } from "@/server/services/online-booking";
 import { ReviewError } from "@/server/services/reviews";
 import { clientIp } from "../booking/errors";
@@ -59,6 +60,11 @@ export async function POST(req: Request) {
         const o = await requestOwner(body); await saveRequest(o.customer, o.appointmentId, (body.request ?? {}) as Record<string, unknown>); return json(req, { ok: true });
       }
       case "request.remove": { const o = await requestOwner(body); await removeRequest(o.customer.id, o.appointmentId); return json(req, { ok: true }); }
+      case "recurring.create": {
+        if (!rateLimit(`portalrec:${ip}`, 10, 10 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        const s = await createSeriesFromToken(body.token, body.intervalWeeks); return json(req, { ok: true, id: s.id });
+      }
+      case "recurring.end": { const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await endSeries({ customerId: c.id }, body.id)) }); }
       case "surprise.reveal": { const c = await portalCustomer(body.device); return json(req, await revealSurprise(c.id, body.id)); }
       case "referral.phone": {
         if (!rateLimit(`portalrefph:${ip}`, 20, 60_000).ok) return json(req, { error: "rate_limited" }, 429);
@@ -74,6 +80,7 @@ export async function POST(req: Request) {
       default: return json(req, { error: "unknown_action" }, 400);
     }
   } catch (e) {
+    if (e instanceof RecurringError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PortalError || e instanceof ReviewError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : 404);
     if (e instanceof Error && ["invalid", "too_big", "limit", "not_found", "photo", "too_late", "empty"].includes(e.message)) return json(req, { error: e.message }, 400);
     logger.error("portal.failed", { action, err: String(e) });

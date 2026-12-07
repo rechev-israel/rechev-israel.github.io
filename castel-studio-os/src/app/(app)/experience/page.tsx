@@ -1,12 +1,13 @@
 import Link from "next/link";
-import { BellRing, Crown, Gift, Hourglass, MessageSquareQuote, Sparkles, Ticket, Users } from "lucide-react";
+import { BellRing, Crown, Gift, Hourglass, MessageSquareQuote, Repeat, Sparkles, Ticket, Users } from "lucide-react";
 import { pageGuard } from "@/server/auth/guard";
 import { can } from "@/server/auth/rbac";
 import { db } from "@/lib/db";
 import { formatDate } from "@/lib/utils";
 import { getExperience } from "@/server/services/experience";
 import { providerFor } from "@/server/comms/providers";
-import { closeWaitlistAction, rejectReferralAction, saveExperienceAction, setRewardStatusAction } from "@/server/actions/experience";
+import { closeWaitlistAction, endSeriesAction, rejectReferralAction, saveExperienceAction, setRewardStatusAction } from "@/server/actions/experience";
+import { seriesLabel } from "@/server/services/recurring";
 import { cancelGiftAction, markGiftPaidAction, redeemGiftAction } from "@/server/actions/client-features";
 import { ActionForm, InlineAction, SubmitButton } from "@/components/forms";
 import { Badge, Card, CardTitle, EmptyState, Input, Label, Notice, PageHeader, Select, Stat, Textarea } from "@/components/ui";
@@ -28,7 +29,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
   const staff = can(user.role, "crm.edit");
   const biz = user.businessId;
   const sp = await searchParams;
-  const tab = (["club", "vip", "friends", "surprise", "gifts", "waitlist", "reminders", "feedback"] as const).find((x) => x === sp.tab) ?? "club";
+  const tab = (["club", "vip", "friends", "surprise", "gifts", "recurring", "waitlist", "reminders", "feedback"] as const).find((x) => x === sp.tab) ?? "club";
   const exp = await getExperience(biz);
   const [rewardsAvail, vipCount, waitActive, refPending, fb] = await Promise.all([
     db.loyaltyReward.count({ where: { businessId: biz, status: "AVAILABLE" } }),
@@ -38,7 +39,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
     db.review.aggregate({ where: { businessId: biz }, _avg: { rating: true, serviceRating: true }, _count: true }),
   ]);
   const TABS = [
-    ["club", "CASTEL CLUB", Gift], ["vip", "CASTEL VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket],
+    ["club", "CASTEL CLUB", Gift], ["vip", "CASTEL VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat],
     ["waitlist", L("רשימת המתנה", "Waitlist"), Hourglass], ["reminders", L("תזכורות", "Reminders"), BellRing], ["feedback", L("משוב", "Feedback"), MessageSquareQuote],
   ] as const;
   const onOff = (v: boolean) => <Badge tone={v ? "success" : "neutral"}>{v ? L("פעיל", "On") : L("כבוי", "Off")}</Badge>;
@@ -237,6 +238,35 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
                   {owner && (g.status === "REQUESTED" || g.status === "ACTIVE") && <InlineAction action={cancelGiftAction} fields={{ id: g.id }} confirm={L("לבטל את הכרטיס?", "Cancel this card?")}>{L("ביטול", "Cancel")}</InlineAction>}
                 </span>
               </li>))}</ul>}
+          </Card>
+        </>);
+      })())}
+
+      {tab === "recurring" && (await (async () => {
+        const c = exp.recurring;
+        const list = await db.recurringSeries.findMany({ where: { businessId: biz, status: "ACTIVE" }, orderBy: [{ weekday: "asc" }, { startMin: "asc" }], take: 200 });
+        const ppl = await db.customer.findMany({ where: { id: { in: list.map((s) => s.customerId) } }, select: { id: true, firstName: true, lastName: true } });
+        const svc = await db.service.findMany({ where: { id: { in: list.map((s) => s.serviceId) } }, select: { id: true, nameHe: true } });
+        return (<>
+          <Card className="p-5">
+            <CardTitle action={onOff(c.enabled)}>{L("תור קבוע", "Recurring appointments")}</CardTitle>
+            <p className="mb-4 text-sm text-muted">{L("אחרי שלקוח קובע תור באתר, הוא יכול להפוך אותו לתור קבוע: אותו שירות, אותו יום ואותה שעה, כל שבוע או כל כמה שבועות. המערכת קובעת את התורים הבאים מראש לפי כללי הזמינות הרגילים. שבוע שבו השעה תפוסה או שהמספרה סגורה מדולג, ואתה מקבל התראה. אף פעם לא נוצר תור כפול.", "After booking online, a customer can make it recurring. Visits are booked ahead with the usual availability rules; a taken or closed week is skipped and you're notified. Never double-booked.")}</p>
+            <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
+              <input type="hidden" name="section" value="recurring" />
+              <div className="md:col-span-2">{check("enabled", L("לאפשר ללקוחות לקבוע תור קבוע באתר", "Let customers make a recurring appointment online"), c.enabled)}</div>
+              <div><Label>{L("כמה שבועות קדימה לקבוע מראש", "Weeks booked ahead")}</Label><Input type="number" name="horizonWeeks" min={1} max={12} defaultValue={c.horizonWeeks} disabled={!owner} /><p className="mt-1 text-[11px] text-muted">{L("לא יותר מחלון קביעת התורים באתר.", "Never beyond the online booking window.")}</p></div>
+              <div><Label>{L("כמה תורים קבועים ללקוח", "Recurring series per customer")}</Label><Input type="number" name="maxPerCustomer" min={1} max={3} defaultValue={c.maxPerCustomer} disabled={!owner} /></div>
+              <div className="md:col-span-2"><Label>{L("תדירויות שהלקוח יכול לבחור", "Frequencies customers can pick")}</Label><div className="mt-1 flex flex-wrap gap-4">{[1, 2, 3, 4].map((n) => <label key={n} className="flex items-center gap-2 text-sm"><input type="checkbox" name={`i${n}`} defaultChecked={c.intervals.includes(n)} disabled={!owner} className="h-4 w-4 accent-[var(--gold)]" />{n === 1 ? L("כל שבוע", "Weekly") : n === 2 ? L("כל שבועיים", "Every 2 weeks") : L(`כל ${n} שבועות`, `Every ${n} weeks`)}</label>)}</div></div>
+              <div className="md:col-span-2">{save}</div>
+            </ActionForm>
+          </Card>
+          <Card className="p-5">
+            <CardTitle>{L("תורים קבועים פעילים", "Active recurring appointments")}</CardTitle>
+            {!list.length ? <EmptyState title={L("עדיין אין תורים קבועים", "None yet")} /> : <ul className="divide-y divide-border">{list.map((s) => { const p = ppl.find((x) => x.id === s.customerId); return (
+              <li key={s.id} className="flex flex-wrap items-center justify-between gap-2 py-2.5 text-sm">
+                <span><Link href={`/crm/${s.customerId}`} className="font-medium hover:text-gold">{p ? [p.firstName, p.lastName].filter(Boolean).join(" ") : "—"}</Link> · {svc.find((x) => x.id === s.serviceId)?.nameHe ?? ""} · {seriesLabel(s)}{s.skipped.length ? <span className="block text-xs text-warning">{L("דולגו:", "Skipped:")} {s.skipped.slice(-3).map((d) => d.split("-").reverse().slice(0, 2).join(".")).join(", ")}</span> : null}</span>
+                {staff && <InlineAction action={endSeriesAction} fields={{ id: s.id }} confirm={L("לסיים את התור הקבוע? התורים הבאים שלו יבוטלו.", "End this recurring appointment? Its future visits will be cancelled.")}>{L("סיום", "End")}</InlineAction>}
+              </li>); })}</ul>}
           </Card>
         </>);
       })())}

@@ -24,6 +24,7 @@
       service: "שירות", date: "תאריך", timeL: "שעה", duration: "משך", price: "מחיר", customer: "שם", phoneL: "טלפון", noteL: "הערה", status: "סטטוס",
       hi: "שלום {n} 👋", savedDetails: "הפרטים שמורים במכשיר הזה", editDetails: "עריכת פרטים", notMe: "לא אני",
       quickNote: "בלחיצה על אישור קביעת תור את/ה מאשר/ת שימוש בפרטים לניהול התור.",
+      recT: "רוצה שזה יהיה התור הקבוע שלך?", recSub: "{d} ב־{t}. נקבע לך מראש את התורים הבאים באותו יום ובאותה שעה. אם שעה מסוימת תפוסה, נדלג על אותו שבוע ונודיע לך. אפשר לבטל בכל רגע באזור האישי.", recEvery: ["כל שבוע", "כל שבועיים", "כל 3 שבועות", "כל 4 שבועות"], recOk: "🔁 זה התור הקבוע שלך. התורים הבאים נקבעו באזור האישי.", recIn: "🔁 זה חלק מהתור הקבוע שלך", recErr: { limit: "כבר יש לך תור קבוע.", already: "התור כבר קבוע.", service: "את השירות הזה אי אפשר לקבוע כתור קבוע." },
       ref: "מספר הזמנה", google: "Google Calendar", shareAppt: "שתף את התור", details: "צפה בפרטי התור", detailsSub: "בקשות מיוחדות, תזכורת והאזור האישי", styleAttached: "הסגנון שבחרת צורף לתור ✓",
       live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת" }, delayBy: "כ־{n} דק׳", shareText: "נתראה ב־CASTEL STUDIO ✂️ {s} · {d} בשעה {t}",
       booked: "התור נקבע", pending: "הבקשה התקבלה. נאשר בהקדם", cancelled: "התור בוטל", cal: "הוספה ליומן", cancel: "ביטול התור", cancelQ: "לבטל את התור?",
@@ -48,6 +49,7 @@
       service: "Service", date: "Date", timeL: "Time", duration: "Duration", price: "Price", customer: "Name", phoneL: "Phone", noteL: "Note", status: "Status",
       hi: "Hi {n} 👋", savedDetails: "Details saved on this device", editDetails: "Edit details", notMe: "Not me",
       quickNote: "By confirming you agree your details are used to manage this booking.",
+      recT: "Make this your regular appointment?", recSub: "{d} at {t}. We'll book the next visits on the same day and time. If a week is taken we'll skip it and let you know. Cancel any time in your account.", recEvery: ["Every week", "Every 2 weeks", "Every 3 weeks", "Every 4 weeks"], recOk: "🔁 This is now your regular appointment. Upcoming visits are in your account.", recIn: "🔁 Part of your regular appointment", recErr: { limit: "You already have a regular appointment.", already: "Already recurring.", service: "This service can't be recurring." },
       ref: "Booking ref", google: "Google Calendar", shareAppt: "Share", details: "Booking details", detailsSub: "Special requests, reminders and your account", styleAttached: "Your chosen style was attached ✓",
       live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "~{n} min", shareText: "See you at CASTEL STUDIO ✂️ {s} · {d} at {t}",
       booked: "You're booked", pending: "Request received. We'll confirm soon", cancelled: "Booking cancelled", cal: "Add to calendar", cancel: "Cancel booking", cancelQ: "Cancel this booking?",
@@ -305,6 +307,12 @@
       "<dt>" + L.status + '</dt><dd><span class="bp-st s-' + esc(m.status) + (m.live ? " lv-" + esc(m.live) : "") + '">' + esc(m.live ? L.live[m.live] || m.live : L.st[m.status] || m.status) + (m.live === "delay" && m.delayMin ? " · " + esc(L.delayBy.replace("{n}", m.delayMin)) : "") + "</span></dd>";
     var h = '<div class="bp-done">' + (cancelled ? "" : '<div class="bp-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>') + "<h2>" + title + "</h2>" + summary(s, m.date, m.time, false, extra) + "</div>";
     if (!cancelled && !m.past) {
+      if (m.recurring && m.recurring.inSeries) h += '<p class="bp-note" style="text-align:start">' + L.recIn + "</p>";
+      else if (m.recurring && m.status !== "CANCELLED") {
+        var wd = fmt(m.date, { weekday: "long" });
+        h += '<div class="bp-note" style="text-align:start"><b style="color:var(--gold2);font-weight:500">' + L.recT + "</b><br>" + esc(L.recSub.replace("{d}", (lang() === "he" ? "כל " : "Every ") + wd).replace("{t}", m.time)) +
+          '<div class="bp-row" style="justify-content:flex-start;margin-top:10px">' + m.recurring.intervals.map(function (n) { return '<button type="button" class="bp-btn ghost sm" data-recurring="' + n + '">🔁 ' + (L.recEvery[n - 1] || n) + "</button>"; }).join("") + "</div></div>";
+      }
       if (S.styleAttached) h += '<p class="bp-muted bp-small" style="color:var(--gold2)">' + L.styleAttached + "</p>";
       h += '<div class="bp-row"><a class="bp-btn ghost sm" href="' + API + "/ics?t=" + encodeURIComponent(S.token) + '">' + L.cal + "</a>" + (m.google ? '<a class="bp-btn ghost sm" href="' + esc(m.google) + '" target="_blank" rel="noopener">' + L.google + "</a>" : "") +
         '<button type="button" class="bp-btn ghost sm" data-share-appt>' + L.shareAppt + "</button>" + (m.canCancel ? '<button type="button" class="bp-btn ghost sm bp-danger" data-cancel>' + L.cancel + "</button>" : "") + "</div>";
@@ -366,6 +374,12 @@
     } else if (b.hasAttribute("data-copy")) {
       var inp = root.querySelector(".bp-linkbox input"); inp.select();
       (navigator.clipboard ? navigator.clipboard.writeText(inp.value) : Promise.resolve(document.execCommand("copy"))).then(function () { b.textContent = L.copied; });
+    } else if (b.dataset.recurring && S.manage) {
+      b.disabled = true;
+      fetch(PORTAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "recurring.create", token: S.token, intervalWeeks: Number(b.dataset.recurring) }) })
+        .then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); })
+        .then(function () { return openManage(S.token); }).then(function () { var n = document.createElement("div"); n.className = "my-toast"; n.textContent = L.recOk; n.style.cssText = "position:fixed;inset-inline:16px;bottom:24px;z-index:70;padding:12px 16px;background:var(--ivory);color:var(--black);text-align:center"; document.body.appendChild(n); setTimeout(function () { n.remove(); }, 3200); })
+        .catch(function (x) { b.disabled = false; S.error = (L.recErr[x.message] || L.err); renderManage(); });
     } else if (b.hasAttribute("data-share-appt") && S.manage) {
       // Only what and when — never the private link or personal details.
       var m2 = S.manage, txt = L.shareText.replace("{s}", m2.service ? svcName(m2.service) : "").replace("{d}", fmt(m2.date, { weekday: "short", day: "numeric", month: "numeric" })).replace("{t}", m2.time);
