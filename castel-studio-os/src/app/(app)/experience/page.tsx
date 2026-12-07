@@ -19,7 +19,7 @@ export const dynamic = "force-dynamic";
 const pad = (n: number) => String(n).padStart(2, "0");
 const hm = (m: number) => `${pad(Math.floor(m / 60))}:${pad(m % 60)}`;
 
-/** Customer Experience — MY CASTEL programs. Everything here is off until the owner turns it on. */
+/** Customer Experience — MY il.cutzz programs. Everything here is off until the owner turns it on. */
 export default async function ExperiencePage({ searchParams }: { searchParams: Promise<{ tab?: string }> }) {
   const { user, t, locale, allowed } = await pageGuard("crm.view");
   if (!allowed) return <Forbidden message={t.errors.forbidden} />;
@@ -39,7 +39,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
     db.review.aggregate({ where: { businessId: biz }, _avg: { rating: true, serviceRating: true }, _count: true }),
   ]);
   const TABS = [
-    ["club", "CASTEL CLUB", Gift], ["vip", "CASTEL VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat],
+    ["club", "il.cutzz CLUB", Gift], ["vip", "il.cutzz VIP", Crown], ["friends", L("חבר מביא חבר", "Refer a friend"), Users], ["surprise", L("הפתעות", "Surprises"), Sparkles], ["gifts", L("כרטיסי מתנה", "Gift cards"), Ticket], ["recurring", L("תור קבוע", "Recurring"), Repeat],
     ["waitlist", L("רשימת המתנה", "Waitlist"), Hourglass], ["reminders", L("תזכורות", "Reminders"), BellRing], ["feedback", L("משוב", "Feedback"), MessageSquareQuote],
   ] as const;
   const onOff = (v: boolean) => <Badge tone={v ? "success" : "neutral"}>{v ? L("פעיל", "On") : L("כבוי", "Off")}</Badge>;
@@ -50,7 +50,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
 
   return (
     <div className="space-y-5">
-      <PageHeader title={L("חוויית לקוח", "Customer Experience")} subtitle={L("MY CASTEL: מועדון, VIP, חבר מביא חבר, רשימת המתנה, תזכורות ומשוב. כל תוכנית כבויה עד שתפעיל אותה, והלקוחות רואים רק מה שהפעלת.", "MY CASTEL programs. Each one is off until you turn it on; customers only see what you enable.")} />
+      <PageHeader title={L("חוויית לקוח", "Customer Experience")} subtitle={L("MY il.cutzz: מועדון, VIP, חבר מביא חבר, רשימת המתנה, תזכורות ומשוב. כל תוכנית כבויה עד שתפעיל אותה, והלקוחות רואים רק מה שהפעלת.", "MY il.cutzz programs. Each one is off until you turn it on; customers only see what you enable.")} />
       <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
         <Stat label={L("הטבות שממתינות למימוש", "Rewards to redeem")} value={rewardsAvail} />
         <Stat label={L("חברי VIP", "VIP members")} value={vipCount} />
@@ -69,11 +69,11 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
         const rewards = await db.loyaltyReward.findMany({ where: { businessId: biz }, orderBy: { earnedAt: "desc" }, take: 60, include: { customer: { select: { id: true, firstName: true, lastName: true } } } });
         return (<>
           <Card className="p-5">
-            <CardTitle action={onOff(c.enabled)}>CASTEL CLUB · {L("כרטיס מועדון דיגיטלי", "Digital loyalty card")}</CardTitle>
+            <CardTitle action={onOff(c.enabled)}>il.cutzz CLUB · {L("כרטיס מועדון דיגיטלי", "Digital loyalty card")}</CardTitle>
             <p className="mb-4 text-sm text-muted">{L("נספרים רק תורים שהושלמו (לא בוטלו ולא \"לא הגיע\"), עד ביקור אחד ביום. כל הטבה נוצרת פעם אחת ונשמרת עד שתסמן שמימשת אותה.", "Only completed visits count (never cancelled / no-show), at most one per day. Each reward is issued once.")}</p>
             <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
               <input type="hidden" name="section" value="club" />
-              <div className="md:col-span-2">{check("enabled", L("להפעיל את המועדון ולהציג ללקוחות ב־MY CASTEL", "Enable the club and show it in MY CASTEL"), c.enabled)}</div>
+              <div className="md:col-span-2">{check("enabled", L("להפעיל את המועדון ולהציג ללקוחות ב־MY il.cutzz", "Enable the club and show it in MY il.cutzz"), c.enabled)}</div>
               <div><Label>{L("ביקורים להטבה", "Visits per reward")}</Label><Input type="number" name="visitsRequired" min={2} max={100} defaultValue={c.visitsRequired} disabled={!owner} /></div>
               <div><Label>{L("סוג ההטבה", "Reward type")}</Label><Select name="rewardType" defaultValue={c.rewardType} disabled={!owner}><option value="free_service">{L("תספורת חינם", "Free haircut")}</option><option value="discount_percent">{L("הנחה באחוזים", "% discount")}</option><option value="discount_amount">{L("הנחה בשקלים", "₪ discount")}</option><option value="gift">{L("מתנה", "Gift")}</option></Select></div>
               <div><Label>{L("ערך (אחוז / ₪)", "Value (% / ₪)")}</Label><Input type="number" name="rewardValue" min={0} max={10000} defaultValue={c.rewardValue} disabled={!owner} /></div>
@@ -108,15 +108,15 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
         const members = await db.vipMembership.findMany({ where: { businessId: biz }, orderBy: { since: "desc" }, include: { customer: { select: { id: true, firstName: true, lastName: true, visitCount: true } } } });
         return (<>
           <Card className="p-5">
-            <CardTitle action={onOff(v.enabled)}>CASTEL VIP</CardTitle>
+            <CardTitle action={onOff(v.enabled)}>il.cutzz VIP</CardTitle>
             <p className="mb-4 text-sm text-muted">{L("חברות VIP נפרדת לגמרי מתור הפרימיום. אין כאן מחירים או הנחות אוטומטיות, רק הטבות שאתה כותב. מצרפים לקוח ידנית מהדף שלו, או אוטומטית אחרי מספר ביקורים.", "VIP is separate from the Premium appointment. No automatic prices or discounts — only benefits you write.")}</p>
             <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
               <input type="hidden" name="section" value="vip" />
-              <div className="md:col-span-2">{check("enabled", L("להפעיל את CASTEL VIP", "Enable CASTEL VIP"), v.enabled)}</div>
+              <div className="md:col-span-2">{check("enabled", L("להפעיל את il.cutzz VIP", "Enable il.cutzz VIP"), v.enabled)}</div>
               <div>{check("autoEnabled", L("צירוף אוטומטי אחרי מספר ביקורים", "Join automatically after visits"), v.autoEnabled, L("לקוח שהסרת לא יצורף שוב אוטומטית.", "Someone you removed is never re-added automatically."))}</div>
               <div><Label>{L("ביקורים שהושלמו לצירוף", "Completed visits to join")}</Label><Input type="number" name="autoMinVisits" min={1} max={500} defaultValue={v.autoMinVisits} disabled={!owner} /></div>
               <div className="md:col-span-2"><Label>{L("הטבות VIP (שורה לכל הטבה, עד 8)", "VIP benefits (one per line, up to 8)")}</Label><Textarea name="benefits" rows={4} defaultValue={v.benefits.join("\n")} placeholder={L("עדיפות ברשימת ההמתנה\nשתייה על חשבון הבית", "Waitlist priority\nComplimentary drink")} disabled={!owner} /></div>
-              <div className="md:col-span-2"><Label>{L("הודעה לחברי VIP (מוצגת ב־MY CASTEL)", "VIP announcement (shown in MY CASTEL)")}</Label><Textarea name="announcement" rows={2} maxLength={400} defaultValue={v.announcement} disabled={!owner} /></div>
+              <div className="md:col-span-2"><Label>{L("הודעה לחברי VIP (מוצגת ב־MY il.cutzz)", "VIP announcement (shown in MY il.cutzz)")}</Label><Textarea name="announcement" rows={2} maxLength={400} defaultValue={v.announcement} disabled={!owner} /></div>
               <div className="md:col-span-2">{check("waitlistPriority", L("עדיפות ברשימת ההמתנה: חברי VIP מקבלים הודעה ראשונים", "Waitlist priority: VIP members are told first"), v.waitlistPriority)}</div>
               <div className="md:col-span-2">{save}</div>
             </ActionForm>
@@ -141,7 +141,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
         const nm = (id: string) => { const p = people.find((x) => x.id === id); return p ? [p.firstName, p.lastName].filter(Boolean).join(" ") : "—"; };
         return (<>
           <Card className="p-5">
-            <CardTitle action={onOff(r.enabled)}>CASTEL FRIENDS · {L("חבר מביא חבר", "Refer a friend")}</CardTitle>
+            <CardTitle action={onOff(r.enabled)}>il.cutzz FRIENDS · {L("חבר מביא חבר", "Refer a friend")}</CardTitle>
             <p className="mb-4 text-sm text-muted">{L("כל לקוח מקבל קוד אישי. נספר רק לקוח חדש לגמרי (בלי תורים קודמים), לא הלקוח עצמו, ופעם אחת בלבד. ההטבה נוצרת רק אחרי שהחבר השלים ביקור.", "Each customer gets a personal code. Only brand-new customers count, never themselves, once. The reward is created after the friend's completed visit.")}</p>
             <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
               <input type="hidden" name="section" value="referral" />
@@ -175,8 +175,8 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
         const recent = await db.loyaltyReward.findMany({ where: { businessId: biz, kind: "surprise" }, orderBy: { earnedAt: "desc" }, take: 40, include: { customer: { select: { id: true, firstName: true, lastName: true } } } });
         return (<>
           <Card className="p-5">
-            <CardTitle action={onOff(c.enabled)}>{L("ההפתעה שלך מ־CASTEL", "Your CASTEL surprise")}</CardTitle>
-            <p className="mb-4 text-sm text-muted">{L("אחרי תור שהושלם, הלקוח מקבל ב־MY CASTEL כרטיס גירוד. ההטבה נבחרת מראש בשרת מתוך הרשימה שלך, והגירוד רק חושף אותה. פעם אחת לכל תור, בחינם, בלי הימורים ובלי פרסים כספיים.", "After a completed visit the customer gets a scratch card in MY CASTEL. The benefit is assigned on the server from your list; scratching only reveals it. Once per visit, free.")}</p>
+            <CardTitle action={onOff(c.enabled)}>{L("ההפתעה שלך מ־il.cutzz", "Your il.cutzz surprise")}</CardTitle>
+            <p className="mb-4 text-sm text-muted">{L("אחרי תור שהושלם, הלקוח מקבל ב־MY il.cutzz כרטיס גירוד. ההטבה נבחרת מראש בשרת מתוך הרשימה שלך, והגירוד רק חושף אותה. פעם אחת לכל תור, בחינם, בלי הימורים ובלי פרסים כספיים.", "After a completed visit the customer gets a scratch card in MY il.cutzz. The benefit is assigned on the server from your list; scratching only reveals it. Once per visit, free.")}</p>
             <ActionForm action={saveExperienceAction} className="grid gap-3 md:grid-cols-2">
               <input type="hidden" name="section" value="surprise" />
               <div className="md:col-span-2">{check("enabled", L("להפעיל הפתעות אחרי תור", "Enable post-visit surprises"), c.enabled)}</div>
@@ -278,13 +278,13 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
         return (
           <Card className="p-5">
             <CardTitle>{L("רשימת המתנה", "Waitlist")}</CardTitle>
-            <p className="mb-4 text-sm text-muted">{L("לקוחות נרשמים מ־MY CASTEL. כשמתפנה שעה מתאימה, המערכת מודיעה ללקוח ב־MY CASTEL ומודיעה לך בפעמון. התור לא נשמר אוטומטית: הלקוח קובע בעצמו, ומי שקובע ראשון מקבל את השעה. הודעת וואטסאפ נשלחת רק אם הלקוח ביקש וחיברת וואטסאפ.", "Customers join from MY CASTEL. When a matching time opens, they're told in MY CASTEL and you get a notification. Nothing is reserved automatically.")}</p>
+            <p className="mb-4 text-sm text-muted">{L("לקוחות נרשמים מ־MY il.cutzz. כשמתפנה שעה מתאימה, המערכת מודיעה ללקוח ב־MY il.cutzz ומודיעה לך בפעמון. התור לא נשמר אוטומטית: הלקוח קובע בעצמו, ומי שקובע ראשון מקבל את השעה. הודעת וואטסאפ נשלחת רק אם הלקוח ביקש וחיברת וואטסאפ.", "Customers join from MY il.cutzz. When a matching time opens, they're told in MY il.cutzz and you get a notification. Nothing is reserved automatically.")}</p>
             {!live.length ? <EmptyState title={L("אין כרגע ממתינים", "Nobody is waiting")} /> : (
               <ul className="divide-y divide-border">{live.map((w) => (
                 <li key={w.id} className="flex flex-wrap items-center justify-between gap-2 py-3 text-sm">
                   <span className="min-w-0">
                     <Link href={`/crm/${w.customer.id}`} className="font-medium hover:text-gold">{[w.customer.firstName, w.customer.lastName].filter(Boolean).join(" ")}</Link>
-                    <span className="block text-xs text-muted">{svcs.find((s) => s.id === w.serviceId)?.nameHe ?? ""} · {w.dates.map((d) => d.slice(8, 10) + "." + d.slice(5, 7)).join(", ")} · <span dir="ltr">{hm(w.fromMin)}–{hm(w.toMin)}</span> · {w.notify === "whatsapp" ? "WhatsApp" : "MY CASTEL"}</span>
+                    <span className="block text-xs text-muted">{svcs.find((s) => s.id === w.serviceId)?.nameHe ?? ""} · {w.dates.map((d) => d.slice(8, 10) + "." + d.slice(5, 7)).join(", ")} · <span dir="ltr">{hm(w.fromMin)}–{hm(w.toMin)}</span> · {w.notify === "whatsapp" ? "WhatsApp" : "MY il.cutzz"}</span>
                     {w.status === "NOTIFIED" && w.matchDate && <span className="block text-xs text-gold">{L("התפנה:", "Opened:")} {w.matchDate.slice(8, 10)}.{w.matchDate.slice(5, 7)} <span dir="ltr">{hm(w.matchStart ?? 0)}</span></span>}
                   </span>
                   {staff && <span className="flex gap-2"><InlineAction action={closeWaitlistAction} fields={{ id: w.id, status: "BOOKED" }} variant="secondary">{L("סודר", "Arranged")}</InlineAction><InlineAction action={closeWaitlistAction} fields={{ id: w.id, status: "LEFT" }} confirm={L("להסיר מרשימת ההמתנה?", "Remove from waitlist?")}>{L("הסרה", "Remove")}</InlineAction></span>}
@@ -302,7 +302,7 @@ export default async function ExperiencePage({ searchParams }: { searchParams: P
         return (
           <Card className="p-5">
             <CardTitle action={onOff(r.enabled)}>{L("תזכורות חכמות", "Smart reminders")}</CardTitle>
-            {!connected && <Notice tone="warning" className="mb-4">{L("וואטסאפ עדיין לא מחובר, לכן תזכורות לא יכולות להישלח בפועל. כל תזכורת תירשם כ״לא נשלחה״ ולא תישלח באיחור. אחרי חיבור וואטסאפ (חיבורים → WhatsApp) הן ייצאו אוטומטית. בינתיים הלקוחות רואים את התזכורות בתוך MY CASTEL ויכולים להוסיף את התור ליומן בטלפון.", "WhatsApp isn't connected yet, so reminders can't actually be sent; each one is recorded as not sent. Customers still see reminders inside MY CASTEL and can add the appointment to their phone calendar.")}</Notice>}
+            {!connected && <Notice tone="warning" className="mb-4">{L("וואטסאפ עדיין לא מחובר, לכן תזכורות לא יכולות להישלח בפועל. כל תזכורת תירשם כ״לא נשלחה״ ולא תישלח באיחור. אחרי חיבור וואטסאפ (חיבורים → WhatsApp) הן ייצאו אוטומטית. בינתיים הלקוחות רואים את התזכורות בתוך MY il.cutzz ויכולים להוסיף את התור ליומן בטלפון.", "WhatsApp isn't connected yet, so reminders can't actually be sent; each one is recorded as not sent. Customers still see reminders inside MY il.cutzz and can add the appointment to their phone calendar.")}</Notice>}
             <ActionForm action={saveExperienceAction} className="space-y-3">
               <input type="hidden" name="section" value="reminders" />
               {check("enabled", L("להפעיל תזכורות אוטומטיות ללקוחות", "Enable automatic customer reminders"), r.enabled, L("נשלחות בוואטסאפ דרך מערכת ההודעות הקיימת, עם בדיקות ההסכמה הקיימות. תזכורת אחת לכל תור, תור שבוטל לא מקבל תזכורת, ותור שהוזז מקבל תזכורת חדשה.", "Sent by WhatsApp through the existing messaging with its consent checks. One per appointment; cancelled ones get none; moved ones get a new one."))}

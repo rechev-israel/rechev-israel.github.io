@@ -1,7 +1,7 @@
 {
-  "name": "CASTEL STUDIO",
-  "short_name": "CASTEL",
-  "description": "CASTEL STUDIO · מספרת גברים ואקדמיה באשקלון. קביעת תור ותורים שלי.",
+  "name": "il.cutzz",
+  "short_name": "il.cutzz",
+  "description": "il.cutzz · מספרת גברים ואקדמיה באשקלון. קביעת תור ותורים שלי.",
   "start_url": "/?source=app",
   "scope": "/",
   "display": "standalone",

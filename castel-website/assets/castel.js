@@ -1,5 +1,5 @@
 /* =====================================================================
-   CASTEL STUDIO · CONFIG
+   il.cutzz · CONFIG
    כל פרטי העסק כאן. אחרי עריכה שומרים את הקובץ ומעלים מחדש.
    תמונות: שמים קבצים בתיקייה images/ בשמות שמופיעים ב-images/README.md
    והם יופיעו באתר אוטומטית במקום הרקעים הגרפיים.
@@ -14,7 +14,10 @@ const CONFIG = {
   instagramHandle: "@castel.cutzz",
 
   // לא להמציא. ריק = לא מוצג באתר
-  address: { he: "", en: "" },                 // למשל { he: "הרצל 10, אשקלון", en: "10 Herzl St, Ashkelon" }
+  address: { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" },
+  // ניווט לפי כתובת (לא קואורדינטות מומצאות). להחליף בקישור לעסק המאומת כשיהיה.
+  wazeUrl: "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel",
   hours: [],                                   // למשל [{ he: "ראשון – חמישי", en: "Sun – Thu", time: "10:00 – 20:00" }]
   instructor: { he: "", en: "" },              // שם המדריך, למשל { he: "שם פרטי", en: "First name" }
 
@@ -61,7 +64,7 @@ const CONFIG = {
       dhe: "תספורת עם פנסים: קווים ועיצובים בשיער.", den: "A haircut with lines and designs cut into the hair." }
   ],
 
-  // גלריה: עבודות אמיתיות של CASTEL STUDIO. להוספה: שמים קובץ ב-images/gallery ומוסיפים שורה
+  // גלריה: עבודות אמיתיות של il.cutzz. להוספה: שמים קובץ ב-images/gallery ומוסיפים שורה
   gallery: [
     { src: "images/gallery/05.webp", cat: "design",     title: "Hair Design",   alt: { he: "תספורת עם פייד ופנסים: עיצוב קווים בצד הראש", en: "Fade with a freehand hair design on the side" } },
     { src: "images/gallery/04.webp", cat: "highlights", title: "Highlights",    alt: { he: "תספורת עם פייד וגוונים בהירים בחלק העליון", en: "Fade with blonde highlights on top" } },
@@ -89,7 +92,7 @@ const I18N = {
     "aria.nav": "ניווט ראשי", "aria.lang": "שפה", "aria.menu": "פתיחת תפריט", "aria.menuClose": "סגירת תפריט", "aria.menuDlg": "תפריט",
     "aria.mnav": "תפריט נייד", "aria.gallery": "גלריה", "aria.close": "סגירה", "aria.prev": "הקודם", "aria.next": "הבא",
     "aria.filter": "סינון לפי סגנון", "aria.open": "פתיחת תמונה במסך מלא", live: "האתר מוצג עכשיו בעברית",
-    "alt.instructor": "הספר והמדריך של CASTEL STUDIO",
+    "alt.instructor": "הספר והמדריך של il.cutzz",
     "nav.home": "ראשי", "nav.academy": "האקדמיה", "nav.course": "על הקורס", "nav.shop": "המספרה", "nav.gallery": "גלריה",
     "nav.contact": "יצירת קשר", "nav.book": "קביעת תור", "nav.faq": "שאלות נפוצות",
     "cta.details": "לפרטים על הקורס", "cta.learn": "אני רוצה ללמוד ספרות", "cta.start": "מתחילים את הדרך",
@@ -100,17 +103,17 @@ const I18N = {
     "h.cta1": "לגלות את הקורס",
     "ac.course": "קורס ספרות גברים למתחילים",
     "ai.h": "לא רק ללמוד להסתפר. ללמוד את אמנות הספרות.", "ai.sub": "הצעד הראשון שלך למקצוע חדש.",
-    "ac.desc": "קורס ספרות גברים למתחילים מבית CASTEL STUDIO ACADEMY. שישה מפגשים מקצועיים, פעמיים בשבוע, שעתיים בכל מפגש — עם דגש על יסודות המקצוע, דיוק ופיתוח מיומנויות מעשיות.",
+    "ac.desc": "קורס ספרות גברים למתחילים מבית il.cutzz ACADEMY. שישה מפגשים מקצועיים, פעמיים בשבוע, שעתיים בכל מפגש — עם דגש על יסודות המקצוע, דיוק ופיתוח מיומנויות מעשיות.",
     "ac.intro2": "הקורס בנוי לאנשים שמתחילים מאפס. בשישה מפגשים של שעתיים לומדים את יסודות ספרות הגברים, עם דגש על דיוק ועל עבודה מעשית.",
     "ac.page": "לכל פרטי הקורס", "ac.seeDetails": "ללוח הזמנים והמחיר",
     "ac.h1a": "מאפס למקצוע.", "ac.h1b": "הדרך שלך מתחילה כאן.",
     "ac.fo1": "יסודות המקצוע", "ac.fo2": "דיוק", "ac.fo3": "מיומנויות מעשיות",
     "st.title": "הקורס במספרים", "st.sessions": "מפגשים", "st.hours": "שעות הכשרה", "st.weeks": "שבועות", "st.price": "מחיר הקורס",
-    "why.title": "למה ללמוד ב־CASTEL STUDIO", "why.intro": "ללמוד מקצוע מאדם שעושה אותו, בסטנדרט שרואים בכל תספורת.",
-    "why.1t": "לומדים מספר פעיל", "why.1p": "הקורס מועבר על ידי הספר של CASTEL STUDIO, עם כארבע שנות ניסיון מקצועי.",
+    "why.title": "למה ללמוד ב־il.cutzz", "why.intro": "ללמוד מקצוע מאדם שעושה אותו, בסטנדרט שרואים בכל תספורת.",
+    "why.1t": "לומדים מספר פעיל", "why.1p": "הקורס מועבר על ידי הספר של il.cutzz, עם כארבע שנות ניסיון מקצועי.",
     "why.2t": "מבנה ברור", "why.2p": "6 מפגשים של שעתיים, פעמיים בשבוע. כשלושה שבועות מההתחלה ועד הסוף.",
     "why.3t": "דגש על עשייה", "why.3p": "יסודות המקצוע, דיוק ופיתוח מיומנויות מעשיות לאורך כל הקורס.",
-    "why.4t": "הסטנדרט של הסטודיו", "why.4p": "אותה רמת דיוק שרואים בעבודות של CASTEL STUDIO בגלריה ובאינסטגרם.",
+    "why.4t": "הסטנדרט של הסטודיו", "why.4p": "אותה רמת דיוק שרואים בעבודות של il.cutzz בגלריה ובאינסטגרם.",
     "who.title": "למי הקורס מתאים?", "who.msg": "לא צריך ניסיון קודם. <em>צריך רצון להתחיל.</em>",
     "who.1": "למי שמעולם לא עבד כספר", "who.2": "למי שרוצה ללמוד ספרות גברים מאפס",
     "who.3": "למי שמחפש לפתח מיומנות מקצועית חדשה", "who.4": "למי שרוצה לבדוק קריירה עתידית בעולם הספרות",
@@ -119,12 +122,12 @@ const I18N = {
     "jr.topicSoon": "נושא המפגש יתעדכן בקרוב", "jr.tagSoon": "בהכנה", "jr.more": "לוח הזמנים והמחיר המלא",
     "reg.p": "הצעד הראשון שלך למקצוע חדש מתחיל בהודעה אחת.",
     "about.years": "שנות ניסיון מקצועי",
-    "about.lead": "ב־CASTEL STUDIO אנחנו מאמינים שתספורת טובה היא הרבה מעבר למראה. היא שילוב של <em>דיוק</em>, מקצועיות, יחס אישי וסטייל שמותאם לכל לקוח.",
+    "about.lead": "ב־il.cutzz אנחנו מאמינים שתספורת טובה היא הרבה מעבר למראה. היא שילוב של <em>דיוק</em>, מקצועיות, יחס אישי וסטייל שמותאם לכל לקוח.",
     "about.p1": "כארבע שנים של עבודה מאחורי הכיסא לימדו אותנו שההבדל בין תספורת טובה לתספורת מצוינת נמצא במילימטרים. את אותו סטנדרט מלמדים באקדמיה.",
     "about.p2": "הסטודיו מתמחה בסגנונות גברים מודרניים: פיידים, טקסטורה ותספורות מספריים, עם תשומת לב לכל פרט.",
     "about.pil1": "מעברים חלקים וקווים חדים", "about.pil2": "תנועה טבעית בשיער", "about.pil3": "גימור שרואים מקרוב",
     "inst.lead": "מלמדים את מה שעושים <em>כל יום</em> מאחורי הכיסא.",
-    "inst.p1": "הקורס מועבר על ידי הספר של CASTEL STUDIO, עם כארבע שנות ניסיון מקצועי בספרות גברים.",
+    "inst.p1": "הקורס מועבר על ידי הספר של il.cutzz, עם כארבע שנות ניסיון מקצועי בספרות גברים.",
     "inst.p2": "ההתמחות שלו היא סגנונות גברים מודרניים: פיידים, טקסטורה ותספורות מספריים, עם דגש על דיוק ועל פרטים קטנים.",
     "inst.work": "לעבודות של המדריך",
     "port.title": "העבודות של המדריך", "port.intro": "העבודות האמיתיות מהכיסא מראות את הסטנדרט שלומדים בקורס.", "port.all": "לגלריה המלאה",
@@ -153,16 +156,16 @@ const I18N = {
     "ct.title": "יצירת קשר", "ct.intro": "בחרו את הערוץ המתאים: שאלות על הקורס, תור לתספורת או כל דבר אחר.",
     "ch.aT": "פניות לאקדמיה", "ch.aP": "שאלות על הקורס והרשמה, ישירות בוואטסאפ.",
     "ch.bT": "תורים למספרה", "ch.bP": "קביעת תור לתספורת ישירות כאן באתר.", "bk.title": "קביעת תור", "bk.intro": "בוחרים שירות, יום ושעה. התור נקבע תוך דקה.",
-    "ch.gT": "פניות כלליות", "ct.call": "חיוג", "ct.city": "אשקלון, ישראל", "ct.hours": "שעות פעילות", "ct.addr": "כתובת", "ct.nav": "ניווט",
+    "ch.gT": "פניות כלליות", "ct.call": "חיוג", "ct.city": "יריחו 11, אשקלון", "ct.hours": "שעות פעילות", "ct.addr": "כתובת", "ct.nav": "ניווט",
     "foot.rights": "כל הזכויות שמורות", "foot.tag": "אקדמיה לספרות גברים ומספרה פרימיום באשקלון",
-    title: { home: "CASTEL STUDIO ACADEMY · קורס ספרות גברים למתחילים באשקלון", academy: "קורס ספרות גברים למתחילים · CASTEL STUDIO ACADEMY · אשקלון" }
+    title: { home: "il.cutzz ACADEMY · קורס ספרות גברים למתחילים באשקלון", academy: "קורס ספרות גברים למתחילים · il.cutzz ACADEMY · אשקלון" }
   },
   en: {
     skip: "Skip to content",
     "aria.nav": "Main navigation", "aria.lang": "Language", "aria.menu": "Open menu", "aria.menuClose": "Close menu", "aria.menuDlg": "Menu",
     "aria.mnav": "Mobile navigation", "aria.gallery": "Gallery", "aria.close": "Close", "aria.prev": "Previous", "aria.next": "Next",
     "aria.filter": "Filter by style", "aria.open": "Open image fullscreen", live: "The site is now in English",
-    "alt.instructor": "The CASTEL STUDIO barber and instructor",
+    "alt.instructor": "The il.cutzz barber and instructor",
     "nav.home": "Home", "nav.academy": "Academy", "nav.course": "The Course", "nav.shop": "Barbershop", "nav.gallery": "Gallery",
     "nav.contact": "Contact", "nav.book": "Book", "nav.faq": "FAQ",
     "cta.details": "Course details", "cta.learn": "I want to learn barbering", "cta.start": "Start my journey",
@@ -173,17 +176,17 @@ const I18N = {
     "h.cta1": "Discover the course",
     "ac.course": "Men's Barbering Course for Beginners",
     "ai.h": "Not just learning to cut hair. Learning the art of barbering.", "ai.sub": "Your first step toward a new profession.",
-    "ac.desc": "A men's barbering course for beginners by CASTEL STUDIO ACADEMY. Six professional sessions, twice a week, two hours each, focused on the foundations of the craft, precision and hands-on skills.",
+    "ac.desc": "A men's barbering course for beginners by il.cutzz ACADEMY. Six professional sessions, twice a week, two hours each, focused on the foundations of the craft, precision and hands-on skills.",
     "ac.intro2": "The course is built for people starting from zero. Over six two-hour sessions you learn the foundations of men's barbering, with a focus on precision and practical work.",
     "ac.page": "Full course details", "ac.seeDetails": "Schedule & price",
     "ac.h1a": "From zero to the craft.", "ac.h1b": "Your path starts here.",
     "ac.fo1": "Foundations of the craft", "ac.fo2": "Precision", "ac.fo3": "Hands-on skills",
     "st.title": "The course in numbers", "st.sessions": "Sessions", "st.hours": "Training hours", "st.weeks": "Weeks", "st.price": "Course price",
-    "why.title": "Why learn at CASTEL STUDIO", "why.intro": "Learn the craft from someone who practises it, at the standard you see in every cut.",
-    "why.1t": "Learn from a working barber", "why.1p": "The course is taught by the CASTEL STUDIO barber, with around four years of professional experience.",
+    "why.title": "Why learn at il.cutzz", "why.intro": "Learn the craft from someone who practises it, at the standard you see in every cut.",
+    "why.1t": "Learn from a working barber", "why.1p": "The course is taught by the il.cutzz barber, with around four years of professional experience.",
     "why.2t": "A clear structure", "why.2p": "6 two-hour sessions, twice a week. About three weeks from start to finish.",
     "why.3t": "Hands-on focus", "why.3p": "Foundations of the craft, precision and practical skills throughout the course.",
-    "why.4t": "The studio standard", "why.4p": "The same precision you see in CASTEL STUDIO's work in the gallery and on Instagram.",
+    "why.4t": "The studio standard", "why.4p": "The same precision you see in il.cutzz's work in the gallery and on Instagram.",
     "who.title": "Who is the course for?", "who.msg": "No experience needed. <em>Just the will to start.</em>",
     "who.1": "People who have never worked as barbers", "who.2": "Anyone who wants to learn men's barbering from zero",
     "who.3": "Those looking to develop a new professional skill", "who.4": "Anyone exploring a future career in barbering",
@@ -192,12 +195,12 @@ const I18N = {
     "jr.topicSoon": "Session topic coming soon", "jr.tagSoon": "In preparation", "jr.more": "Full schedule and price",
     "reg.p": "Your first step toward a new profession starts with one message.",
     "about.years": "years of professional experience",
-    "about.lead": "At CASTEL STUDIO we believe a great haircut goes far beyond looks. It is a blend of <em>precision</em>, craft, personal attention and style tailored to every client.",
+    "about.lead": "At il.cutzz we believe a great haircut goes far beyond looks. It is a blend of <em>precision</em>, craft, personal attention and style tailored to every client.",
     "about.p1": "Around four years behind the chair taught us that the difference between a good cut and a great one is measured in millimetres. The academy teaches that same standard.",
     "about.p2": "The studio specialises in modern men's styles: fades, texture and scissor cuts, with attention to every detail.",
     "about.pil1": "Seamless transitions, sharp lines", "about.pil2": "Natural movement", "about.pil3": "A finish that holds up close",
     "inst.lead": "Teaching what we do <em>every day</em> behind the chair.",
-    "inst.p1": "The course is taught by the CASTEL STUDIO barber, with around four years of professional experience in men's barbering.",
+    "inst.p1": "The course is taught by the il.cutzz barber, with around four years of professional experience in men's barbering.",
     "inst.p2": "His focus is modern men's styles: fades, texture and scissor cuts, with an eye for precision and small details.",
     "inst.work": "See the instructor's work",
     "port.title": "The instructor's work", "port.intro": "Real work from the chair shows the standard you learn in the course.", "port.all": "Full gallery",
@@ -226,28 +229,28 @@ const I18N = {
     "ct.title": "Contact", "ct.intro": "Pick the right channel: course questions, a haircut appointment or anything else.",
     "ch.aT": "Academy inquiries", "ch.aP": "Course questions and registration, directly on WhatsApp.",
     "ch.bT": "Barbershop appointments", "ch.bP": "Book a haircut right here on the site.", "bk.title": "Book an appointment", "bk.intro": "Pick a service, day and time. Booked in a minute.",
-    "ch.gT": "General contact", "ct.call": "Call", "ct.city": "Ashkelon, Israel", "ct.hours": "Opening hours", "ct.addr": "Address", "ct.nav": "Directions",
+    "ch.gT": "General contact", "ct.call": "Call", "ct.city": "Jericho Street 11, Ashkelon", "ct.hours": "Opening hours", "ct.addr": "Address", "ct.nav": "Directions",
     "foot.rights": "All rights reserved", "foot.tag": "Men's barbering academy and premium barbershop in Ashkelon",
-    title: { home: "CASTEL STUDIO ACADEMY · Men's Barbering Course for Beginners · Ashkelon", academy: "Men's Barbering Course for Beginners · CASTEL STUDIO ACADEMY · Ashkelon" }
+    title: { home: "il.cutzz ACADEMY · Men's Barbering Course for Beginners · Ashkelon", academy: "Men's Barbering Course for Beginners · il.cutzz ACADEMY · Ashkelon" }
   }
 };
 
 
-/* ---------- academy programs + curriculum copy (confirmed by CASTEL STUDIO) ---------- */
+/* ---------- academy programs + curriculum copy (confirmed by il.cutzz) ---------- */
 Object.assign(I18N.he, {
   "h.s2": "13 שעות", "h.s3": "3 שבועות", "h.s4": "2 מסלולים",
-  "h.support": "קורס ספרות גברים למתחילים מבית CASTEL STUDIO ACADEMY. שני מסלולי לימוד, שישה מפגשים, 13 שעות הכשרה וללא צורך בניסיון קודם.",
+  "h.support": "קורס ספרות גברים למתחילים מבית il.cutzz ACADEMY. שני מסלולי לימוד, שישה מפגשים, 13 שעות הכשרה וללא צורך בניסיון קודם.",
   "ai.h": "מאפס למקצוע. בדרך שמתאימה לך.", "ai.sub": "שני מסלולים. מטרה אחת. הדרך שלך למקצוע.",
   "ai.h2": "לא רק ללמוד להסתפר. ללמוד את אמנות הספרות.",
   "ac.h1a": "מאפס למקצוע.", "ac.h1b": "בדרך שמתאימה לך.",
-  "ac.desc": "קורס ספרות גברים למתחילים מבית CASTEL STUDIO ACADEMY: שישה מפגשים, פעמיים בשבוע, 13 שעות הכשרה ותעודת סיום. לומדים בקבוצה קטנה של עד חמישה תלמידים, או באופן אישי אחד על אחד.",
+  "ac.desc": "קורס ספרות גברים למתחילים מבית il.cutzz ACADEMY: שישה מפגשים, פעמיים בשבוע, 13 שעות הכשרה ותעודת סיום. לומדים בקבוצה קטנה של עד חמישה תלמידים, או באופן אישי אחד על אחד.",
   "ac.intro2": "הקורס בנוי לאנשים שמתחילים מאפס: הדגמות של המדריך, הסברים, תרגול מעשי ושיעורי בית, עד מפגש סיום של שלוש שעות עבודה מעשית וקבלת תעודה.",
   "ac.page": "לעמוד האקדמיה",
   "st.hours": "שעות הכשרה", "st.perweek": "מפגשים בשבוע",
-  "why.1t": "לומדים מספר פעיל", "why.1p": "הקורס מועבר על ידי הספר של CASTEL STUDIO, עם כארבע שנות ניסיון מקצועי.",
+  "why.1t": "לומדים מספר פעיל", "why.1p": "הקורס מועבר על ידי הספר של il.cutzz, עם כארבע שנות ניסיון מקצועי.",
   "why.2t": "קבוצה קטנה או אחד על אחד", "why.2p": "עד חמישה תלמידים בקבוצה, או מסלול אישי שבו כל תשומת הלב ממוקדת בך.",
   "why.3t": "הדגמות ותרגול מעשי", "why.3p": "הדגמות של המדריך, רישום במחברת, שיעורי בית ועבודה מעשית בהדרכה צמודה.",
-  "why.4t": "תעודת סיום", "why.4p": "במפגש השישי, אחרי שלוש שעות של עבודה מעשית, מקבלים תעודת סיום מטעם CASTEL STUDIO ACADEMY.",
+  "why.4t": "תעודת סיום", "why.4p": "במפגש השישי, אחרי שלוש שעות של עבודה מעשית, מקבלים תעודת סיום מטעם il.cutzz ACADEMY.",
   "who.msg": "כל מקצוען התחיל פעם <em>מאפס.</em>", "who.sub": "לא צריך ניסיון קודם. צריך רצון להתחיל.",
   "who.1": "למי שאין לו ניסיון קודם בספרות", "who.5": "למי שמעדיף ללמוד בקבוצה קטנה או באופן אישי",
   "stm.q": "לא משנה מאיפה אתה מתחיל. <em>משנה לאן אתה רוצה להגיע.</em>",
@@ -277,7 +280,7 @@ Object.assign(I18N.he, {
   "cu.title": "תוכנית הלימודים", "cu.intro": "שישה מפגשים, פעמיים בשבוע. תוכנית זהה בשני המסלולים.",
   "cu.h2": "שעתיים", "cu.h3": "שלוש שעות", "cu.session": "מפגש",
   "vid.line": "היום אתה לומד. מחר אתה יוצר.",
-  "shop.intro": "לצד האקדמיה, CASTEL STUDIO היא מספרת גברים פעילה. העבודות האלה הן הסטנדרט שלומדים בקורס.",
+  "shop.intro": "לצד האקדמיה, il.cutzz היא מספרת גברים פעילה. העבודות האלה הן הסטנדרט שלומדים בקורס.",
   "port.intro": "העבודות האמיתיות מהכיסא מראות את הסטנדרט שלומדים בקורס.",
   "faq.intro": "לא מצאתם תשובה? כתבו לנו בוואטסאפ ונענה על כל שאלה.",
   "faq": [
@@ -295,22 +298,22 @@ Object.assign(I18N.he, {
     ["האם מקבלים תעודה?", "כן, <b>תעודת סיום</b> במסגרת המפגש השישי."],
     ["יש לי שאלה אחרת", "נשמח לענות. <a href=\"{WA}\">כתבו לנו בוואטסאפ</a>."]
   ],
-  title: { home: "CASTEL STUDIO ACADEMY · קורס ספרות גברים למתחילים באשקלון", academy: "קורס ספרות גברים למתחילים · מסלול קבוצתי ואישי VIP · CASTEL STUDIO ACADEMY" }
+  title: { home: "il.cutzz ACADEMY · קורס ספרות גברים למתחילים באשקלון", academy: "קורס ספרות גברים למתחילים · מסלול קבוצתי ואישי VIP · il.cutzz ACADEMY" }
 });
 Object.assign(I18N.en, {
   "h.s1": "6 sessions", "h.s2": "13 hours", "h.s3": "3 weeks", "h.s4": "2 programs",
-  "h.support": "A men's barbering course for beginners by CASTEL STUDIO ACADEMY. Two learning programs, six sessions, 13 training hours, no previous experience needed.",
+  "h.support": "A men's barbering course for beginners by il.cutzz ACADEMY. Two learning programs, six sessions, 13 training hours, no previous experience needed.",
   "ai.h": "From zero to the craft. Your way.", "ai.sub": "Two programs. One goal. Your path into the profession.",
   "ai.h2": "Not just learning to cut hair. Learning the art of barbering.",
   "ac.h1a": "From zero to the craft.", "ac.h1b": "Your way.",
-  "ac.desc": "A men's barbering course for beginners by CASTEL STUDIO ACADEMY: six sessions, twice a week, 13 training hours and a certificate of completion. Learn in a small group of up to five students, or privately one-on-one.",
+  "ac.desc": "A men's barbering course for beginners by il.cutzz ACADEMY: six sessions, twice a week, 13 training hours and a certificate of completion. Learn in a small group of up to five students, or privately one-on-one.",
   "ac.intro2": "The course is built for people starting from zero: instructor demonstrations, explanations, hands-on practice and homework, up to a three-hour practical final session where you receive your certificate.",
   "ac.page": "Explore the academy",
   "st.hours": "Training hours", "st.perweek": "Sessions per week",
-  "why.1t": "Learn from a working barber", "why.1p": "The course is taught by the CASTEL STUDIO barber, with around four years of professional experience.",
+  "why.1t": "Learn from a working barber", "why.1p": "The course is taught by the il.cutzz barber, with around four years of professional experience.",
   "why.2t": "Small group or one-on-one", "why.2p": "Up to five students per group, or a private program where all the attention is on you.",
   "why.3t": "Demonstrations & practice", "why.3p": "Instructor demonstrations, written notes, homework and hands-on work with close guidance.",
-  "why.4t": "Certificate of completion", "why.4p": "In the sixth session, after three hours of practical work, you receive a certificate of completion from CASTEL STUDIO ACADEMY.",
+  "why.4t": "Certificate of completion", "why.4p": "In the sixth session, after three hours of practical work, you receive a certificate of completion from il.cutzz ACADEMY.",
   "who.msg": "Every professional once started <em>from zero.</em>", "who.sub": "No experience needed. Just the will to start.",
   "who.1": "People with no previous barbering experience", "who.5": "Those who prefer a small group or private instruction",
   "stm.q": "It doesn't matter where you start. <em>It matters where you want to go.</em>",
@@ -340,7 +343,7 @@ Object.assign(I18N.en, {
   "cu.title": "The curriculum", "cu.intro": "Six sessions, twice a week. The same in both programs.",
   "cu.h2": "2 hours", "cu.h3": "3 hours", "cu.session": "Session",
   "vid.line": "Today you learn. Tomorrow you create.",
-  "shop.intro": "Alongside the academy, CASTEL STUDIO is a working men's barbershop. This work is the standard taught in the course.",
+  "shop.intro": "Alongside the academy, il.cutzz is a working men's barbershop. This work is the standard taught in the course.",
   "port.intro": "Real work from the chair shows the standard you learn in the course.",
   "faq.intro": "Didn't find your answer? Message us on WhatsApp and we'll answer any question.",
   "faq": [
@@ -358,23 +361,23 @@ Object.assign(I18N.en, {
     ["Do I get a certificate?", "Yes, a <b>certificate of completion</b> in the sixth session."],
     ["I have another question", "We're happy to help. <a href=\"{WA}\">Message us on WhatsApp</a>."]
   ],
-  title: { home: "CASTEL STUDIO ACADEMY · Men's Barbering Course for Beginners · Ashkelon", academy: "Men's Barbering Course · Group & Private VIP · CASTEL STUDIO ACADEMY" }
+  title: { home: "il.cutzz ACADEMY · Men's Barbering Course for Beginners · Ashkelon", academy: "Men's Barbering Course · Group & Private VIP · il.cutzz ACADEMY" }
 });
 
 /* ---------- WhatsApp: ready-made message per button ---------- */
 Object.assign(I18N.he, {
-  "wa.group": "היי, מה נשמע? 👋\nאני רוצה להירשם לקורס הספרות של CASTEL STUDIO ACADEMY – *מסלול קבוצתי* (₪5,500).\nאשמח לפרטים על המחזור הקרוב ואיפה הקורס מתקיים 🙏",
-  "wa.vip": "היי, מה נשמע? 👋\nאני רוצה להירשם לקורס הספרות של CASTEL STUDIO ACADEMY – *מסלול אישי VIP* (₪6,500).\nאשמח לדעת מתי אפשר להתחיל ואיפה הקורס מתקיים 🙏",
-  "wa.register": "היי, מה נשמע? 👋\nאני רוצה להירשם לקורס הספרות של CASTEL STUDIO ACADEMY.\nאשמח לשמוע על המסלולים, המועדים ואיפה זה נמצא 🙏",
-  "wa.ask": "היי, מה נשמע? 🙂\nיש לי שאלה לגבי קורס הספרות של CASTEL STUDIO ACADEMY:",
-  "wa.general": "היי CASTEL STUDIO, מה נשמע? 🙂"
+  "wa.group": "היי, מה נשמע? 👋\nאני רוצה להירשם לקורס הספרות של il.cutzz ACADEMY – *מסלול קבוצתי* (₪5,500).\nאשמח לפרטים על המחזור הקרוב ואיפה הקורס מתקיים 🙏",
+  "wa.vip": "היי, מה נשמע? 👋\nאני רוצה להירשם לקורס הספרות של il.cutzz ACADEMY – *מסלול אישי VIP* (₪6,500).\nאשמח לדעת מתי אפשר להתחיל ואיפה הקורס מתקיים 🙏",
+  "wa.register": "היי, מה נשמע? 👋\nאני רוצה להירשם לקורס הספרות של il.cutzz ACADEMY.\nאשמח לשמוע על המסלולים, המועדים ואיפה זה נמצא 🙏",
+  "wa.ask": "היי, מה נשמע? 🙂\nיש לי שאלה לגבי קורס הספרות של il.cutzz ACADEMY:",
+  "wa.general": "היי il.cutzz, מה נשמע? 🙂"
 });
 Object.assign(I18N.en, {
-  "wa.group": "Hi! 👋\nI'd like to register for the CASTEL STUDIO ACADEMY barbering course – *Group program* (₪5,500).\nCould you tell me about the next intake and where the course takes place? 🙏",
-  "wa.vip": "Hi! 👋\nI'd like to register for the CASTEL STUDIO ACADEMY barbering course – *Private VIP program* (₪6,500).\nWhen can I start, and where does the course take place? 🙏",
-  "wa.register": "Hi! 👋\nI'd like to register for the CASTEL STUDIO ACADEMY barbering course.\nCould you tell me about the programs, dates and location? 🙏",
-  "wa.ask": "Hi! 🙂\nI have a question about the CASTEL STUDIO ACADEMY barbering course:",
-  "wa.general": "Hi CASTEL STUDIO! 🙂"
+  "wa.group": "Hi! 👋\nI'd like to register for the il.cutzz ACADEMY barbering course – *Group program* (₪5,500).\nCould you tell me about the next intake and where the course takes place? 🙏",
+  "wa.vip": "Hi! 👋\nI'd like to register for the il.cutzz ACADEMY barbering course – *Private VIP program* (₪6,500).\nWhen can I start, and where does the course take place? 🙏",
+  "wa.register": "Hi! 👋\nI'd like to register for the il.cutzz ACADEMY barbering course.\nCould you tell me about the programs, dates and location? 🙏",
+  "wa.ask": "Hi! 🙂\nI have a question about the il.cutzz ACADEMY barbering course:",
+  "wa.general": "Hi il.cutzz! 🙂"
 });
 function waLink(kind) { return `https://wa.me/${CONFIG.whatsappNumber}?text=${encodeURIComponent(t("wa." + (kind || "general")))}`; }
 
@@ -469,7 +472,7 @@ function setText() {
 
 function renderMarquee() {
   const el = $("#mq"); if (!el) return;
-  const words = ["Castel Studio <i>Academy</i>", "Master <i>the craft</i>", "06 Sessions · 13 Hours · <i>02 Programs</i>", "Group · <i>Private VIP</i>", "Ashkelon · <i>Academy &amp; Barbershop</i>"];
+  const words = ['<span class="ilc">il.cutzz</span> <i>Academy</i>', "Master <i>the craft</i>", "06 Sessions · 13 Hours · <i>02 Programs</i>", "Group · <i>Private VIP</i>", "Ashkelon · <i>Academy &amp; Barbershop</i>"];
   const one = words.map(w => `<span>${w}</span>`).join("");
   el.innerHTML = one + one;
 }
@@ -613,12 +616,20 @@ function renderContactExtra() {
   const addr = CONFIG.address[LANG] || CONFIG.address.he;
   let html = "";
   if (addr) {
-    const q = encodeURIComponent((CONFIG.address.he || addr) + " אשקלון");
-    html += `<div class="ch"><span class="label en">Address</span><h3>${esc(addr)}</h3><div class="row"><a class="btn sm ghost" href="https://www.google.com/maps/search/?api=1&query=${q}">${t("ct.nav")}</a></div></div>`;
+    const he = LANG !== "en";
+    html += `<div class="ch loc-card"><span class="label en">Find us</span><h3>${esc(addr)}</h3><p class="loc-sub">${he ? "il.cutzz · מספרת גברים" : "il.cutzz · Barbershop"}</p>` +
+      `<div class="row loc-row"><a class="btn sm" href="${CONFIG.wazeUrl}" target="_blank" rel="noopener">${he ? "ניווט ב־Waze" : "Navigate with Waze"}</a><a class="btn sm ghost" href="${CONFIG.mapsUrl}" target="_blank" rel="noopener">${he ? "ניווט ב־Google Maps" : "Google Maps"}</a>` +
+      `<button type="button" class="btn sm ghost" data-copy-addr="${esc(addr)}">${he ? "העתקת כתובת" : "Copy address"}</button></div></div>`;
   }
   if (CONFIG.hours.length) html += `<div class="ch"><span class="label en">Opening Hours</span><h3>${t("ct.hours")}</h3><ul class="hours-list">${CONFIG.hours.map(h => `<li><span>${esc(h[LANG] || h.he)}</span><span>${esc(h.time)}</span></li>`).join("")}</ul></div>`;
   box.innerHTML = html;
 }
+
+document.addEventListener("click", (e) => {
+  const b = e.target.closest && e.target.closest("[data-copy-addr]"); if (!b) return;
+  const v = b.dataset.copyAddr, done = () => { const o = b.textContent; b.textContent = LANG === "en" ? "Copied ✓" : "הועתק ✓"; setTimeout(() => { b.textContent = o; }, 1800); };
+  if (navigator.clipboard) navigator.clipboard.writeText(v).then(done).catch(() => prompt("", v)); else prompt("", v);
+});
 
 function renderAll() {
   setText(); renderMarquee(); renderServices(); renderFilters(); renderGalleries(); renderAcademy(); renderCurriculum(); priceCount();

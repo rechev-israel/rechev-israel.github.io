@@ -1,6 +1,6 @@
 /* =====================================================================
-   MY CASTEL · האזור האישי של לקוחות CASTEL STUDIO
-   כל הנתונים מגיעים ממערכת הניהול (CASTEL STUDIO OS) דרך מפתח המכשיר הפרטי
+   MY il.cutzz · האזור האישי של לקוחות il.cutzz
+   כל הנתונים מגיעים ממערכת הניהול (il.cutzz OS) דרך מפתח המכשיר הפרטי
    שנוצר כשהלקוח קבע תור מהמכשיר הזה או פתח את קישור התור שלו.
    השרת מחליט של מי הנתונים, לא הדפדפן.
    ===================================================================== */
@@ -10,6 +10,20 @@
   var PORTAL = BASE + "/portal";
   var root = document.querySelector("[data-my-castel]"), tabsEl = document.getElementById("myTabs");
   if (!root) return;
+
+  // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
+  var ADDR = { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" };
+  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
+  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel";
+  function locBlock() {
+    var he = document.documentElement.lang !== "en";
+    return '<div class="loc-box"><p class="loc-t">📍 ' + (he ? ADDR.he : ADDR.en) + '</p><div class="loc-btns"><a class="loc-b" href="' + WAZE + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Waze" : "Waze") + '</a><a class="loc-b" href="' + GMAPS + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Google Maps" : "Google Maps") + '</a><button type="button" class="loc-b" data-copy-addr="' + (he ? ADDR.he : ADDR.en) + '">' + (he ? "העתקת כתובת" : "Copy address") + "</button></div></div>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy-addr]"); if (!b) return;
+    var v = b.getAttribute("data-copy-addr"), o = b.textContent, ok = function () { b.textContent = document.documentElement.lang === "en" ? "Copied ✓" : "הועתק ✓"; setTimeout(function () { b.textContent = o; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok).catch(function () { prompt("", v); }); else prompt("", v);
+  });
   var DEV = "castel.booking.device", ME = "castel.booking.me";
   function read(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
   function store(k, v) { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) { /* private mode */ } }
@@ -20,56 +34,56 @@
 
   var T = {
     he: {
-      title: "MY CASTEL · האזור האישי", backSite: "חזרה לאתר", loading: "טוען…", err: "משהו השתבש. נסו שוב.", saved: "נשמר ✓", close: "סגירה", cancel: "ביטול",
+      title: "MY il.cutzz · האזור האישי", backSite: "חזרה לאתר", loading: "טוען…", err: "משהו השתבש. נסו שוב.", saved: "נשמר ✓", close: "סגירה", cancel: "ביטול",
       tabs: ["בית", "תורים", "המועדון", "התספורת", "הגלריה"],
-      hello: "שלום, <em>{n}</em>", member: "חבר/ה ב־CASTEL STUDIO מאז {d}", visits: "{n} ביקורים",
+      hello: "שלום, <em>{n}</em>", member: "חבר/ה ב־il.cutzz מאז {d}", visits: "{n} ביקורים",
       next: "התור הבא שלך", noNext: "אין תור קרוב", noNextSub: "מתי נתראה שוב?", book: "קביעת תור", again: "קביעת תור חוזר", againSub: "אותו שירות, בלי לבחור שוב",
       cal: "ליומן", waze: "Waze", maps: "מפות", cancelAppt: "ביטול התור", cancelQ: "לבטל את התור?", tooLate: "כבר מאוחר מדי לבטל אונליין. התקשרו למספרה.", call: "התקשרות",
       notes: "עדכונים", nReminder: "תזכורת: התור שלך ב־{d} בשעה {t}", nWaitlist: "התפנה תור שמתאים לרשימת ההמתנה שלך: {d} בשעה {t}", nWaitlistGo: "לקביעה", nReward: "מחכה לך הטבה: {l}", nVip: "הודעה לחברי VIP",
       quick: "פעולות מהירות", qBook: "תור חדש", qBookSub: "יום ושעה פנויים", qWait: "רשימת המתנה", qWaitSub: "נודיע כשמתפנה", qCut: "התספורת שלי", qCutSub: "שהספר יידע בדיוק", qLooks: "הגלריה שלי", qLooksSub: "תמונות פרטיות",
       upcoming: "תורים קרובים", history: "היסטוריה", noHistory: "עוד אין היסטוריית תורים.", rate: "דירוג", rated: "דירגת", st: { CONFIRMED: "מאושר", SCHEDULED: "ממתין לאישור", CANCELLED: "בוטל", COMPLETED: "הושלם", NO_SHOW: "לא הגיע" },
-      wl: "רשימת המתנה", wlSub: "לא מצאת שעה שמתאימה? נודיע לך כשמתפנה. התור לא נשמר אוטומטית: מי שקובע ראשון מקבל את השעה.", wlSvc: "שירות", wlDates: "ימים מתאימים (עד 5)", wlFrom: "משעה", wlTo: "עד שעה", wlHow: "איך להודיע", wlPortal: "ב־MY CASTEL", wlWa: "גם בוואטסאפ (כשהמספרה מחוברת)", wlJoin: "הצטרפות לרשימה", wlLeave: "יציאה מהרשימה", wlMatch: "התפנה: {d} בשעה {t}", wlActive: "ממתין", wlNone: "בחרו לפחות יום אחד.",
-      club: "CASTEL CLUB", clubOff: "מועדון הלקוחות עוד לא פעיל. כשיופעל, הביקורים שלך כבר ייספרו.", toReward: "עוד {n} ביקורים ל{r}", rewardReady: "הגעת להטבה! הציגו אותה במספרה.", rewards: "ההטבות שלי", noRewards: "עדיין אין הטבות.", rs: { AVAILABLE: "זמינה", REDEEMED: "מומשה", EXPIRED: "פגה", VOID: "בוטלה" }, validDays: "תוקף ההטבה: {n} ימים",
-      vip: "CASTEL VIP", vipSince: "חבר/ה מאז {d}", vipBenefits: "ההטבות שלך", vipNot: "חברות VIP ניתנת ללקוחות קבועים.", vipAuto: "אחרי {n} ביקורים שהושלמו מצטרפים אוטומטית ({v}/{n}).",
-      friends: "חבר מביא חבר", friendsSub: "שתפו את הקוד. חבר חדש שקובע תור דרך הקישור שלכם ומשלים ביקור, מזכה אתכם ב{r}.", friendGets: "והחבר מקבל {r}.", share: "שיתוף", copy: "העתקה", copied: "הועתק", invited: "הוזמנו", qualified: "הצליחו", pendingR: "בהמתנה", shareText: "קובעים תור ב־CASTEL STUDIO עם הקישור שלי:",
+      wl: "רשימת המתנה", wlSub: "לא מצאת שעה שמתאימה? נודיע לך כשמתפנה. התור לא נשמר אוטומטית: מי שקובע ראשון מקבל את השעה.", wlSvc: "שירות", wlDates: "ימים מתאימים (עד 5)", wlFrom: "משעה", wlTo: "עד שעה", wlHow: "איך להודיע", wlPortal: "ב־MY il.cutzz", wlWa: "גם בוואטסאפ (כשהמספרה מחוברת)", wlJoin: "הצטרפות לרשימה", wlLeave: "יציאה מהרשימה", wlMatch: "התפנה: {d} בשעה {t}", wlActive: "ממתין", wlNone: "בחרו לפחות יום אחד.",
+      club: "<span class=\"ilc\">il.cutzz</span> CLUB", clubOff: "מועדון הלקוחות עוד לא פעיל. כשיופעל, הביקורים שלך כבר ייספרו.", toReward: "עוד {n} ביקורים ל{r}", rewardReady: "הגעת להטבה! הציגו אותה במספרה.", rewards: "ההטבות שלי", noRewards: "עדיין אין הטבות.", rs: { AVAILABLE: "זמינה", REDEEMED: "מומשה", EXPIRED: "פגה", VOID: "בוטלה" }, validDays: "תוקף ההטבה: {n} ימים",
+      vip: "<span class=\"ilc\">il.cutzz</span> VIP", vipSince: "חבר/ה מאז {d}", vipBenefits: "ההטבות שלך", vipNot: "חברות VIP ניתנת ללקוחות קבועים.", vipAuto: "אחרי {n} ביקורים שהושלמו מצטרפים אוטומטית ({v}/{n}).",
+      friends: "חבר מביא חבר", friendsSub: "שתפו את הקוד. חבר חדש שקובע תור דרך הקישור שלכם ומשלים ביקור, מזכה אתכם ב{r}.", friendGets: "והחבר מקבל {r}.", share: "שיתוף", copy: "העתקה", copied: "הועתק", invited: "הוזמנו", qualified: "הצליחו", pendingR: "בהמתנה", shareText: "קובעים תור ב־il.cutzz עם הקישור שלי:",
       cut: "MY HAIRCUT · התספורת שלי", cutSub: "שמרו מה אתם אוהבים, והספר יראה את זה לפני התור. הפרטים והתמונה שתבחרו כאן גלויים לצוות המספרה.", style: "סגנון תספורת", fade: "סוג פייד", guards: "מספרי מכונה", top: "אורך למעלה", beard: "זקן", styling: "עיצוב / מוצר", cutNotes: "הערות אישיות", refPhoto: "תמונת רפרנס (מהגלריה שלך)", noRef: "בלי תמונה", saveCut: "שמירה", updated: "עודכן {d}",
       ph: { style: "למשל: קרופ טקסטורה", fade: "למשל: סקין פייד גבוה", guards: "למשל: 0 בצדדים, 3 למעלה", top: "למשל: 4 ס״מ", beard: "למשל: קו חד, קצר", styling: "למשל: מט, וקס", notes: "כל מה שחשוב לך" },
       looks: "MY LOOKS · הגלריה שלי", looksSub: "פרטית לגמרי. הצוות רואה רק תמונה שבחרתם לשתף או לסמן לתור הבא.", upload: "העלאת תמונה", uploading: "מעלה…", favorite: "מועדפת", shared: "משותפת עם הספר", forNext: "לתור הבא", note: "הערה", del: "מחיקת התמונה", delQ: "למחוק את התמונה לצמיתות?", useNext: "לבחור לתור הבא", tooBig: "התמונה גדולה מדי.", limit: "הגעת למספר התמונות המקסימלי.", badImg: "הקובץ אינו תמונה תקינה.",
       fb: "איך היה הביקור?", fbService: "דירוג השירות", fbText: "כמה מילים (לא חובה)", fbSuggest: "הצעה לשיפור (פרטי, רק למספרה)", fbPublic: "אפשר לפרסם את הביקורת באתר", fbSend: "שליחה", fbThanks: "תודה על המשוב! 🙏",
-      loginT: "MY CASTEL", loginH: "האזור האישי שלך", loginSub: "התורים, המועדון, התספורת שלך והגלריה הפרטית, במקום אחד.", loginHow: "האזור האישי נפתח אוטומטית במכשיר שממנו קבעת תור, או אחרי שפותחים את הקישור של התור שלך.", loginBook: "קביעת תור", loginPhone: "צפייה בתורים לפי מספר טלפון", phone: "מספר טלפון", show: "הצגה", notFound: "לא מצאנו תורים על המספר הזה.",
+      loginT: "MY <span class=\"ilc\">il.cutzz</span>", loginH: "האזור האישי שלך", loginSub: "התורים, המועדון, התספורת שלך והגלריה הפרטית, במקום אחד.", loginHow: "האזור האישי נפתח אוטומטית במכשיר שממנו קבעת תור, או אחרי שפותחים את הקישור של התור שלך.", loginBook: "קביעת תור", loginPhone: "צפייה בתורים לפי מספר טלפון", phone: "מספר טלפון", show: "הצגה", notFound: "לא מצאנו תורים על המספר הזה.",
       live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת לתור" }, delayBy: "עיכוב של כ־{n} דקות",
       cdLeft: "נותרו עוד {s} לתספורת שלך", cdDays: "ימים", cdHours: "שעות", cdMins: "דקות", cdNow: "התור שלך מתחיל עכשיו ✂️", and: " ו־",
-      apCard: "כרטיס התור", apRef: "מספר הזמנה", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "שתף את התור", apDownload: "הורדת הכרטיס", apShareText: "נתראה ב־CASTEL STUDIO ✂️ {s} · {d} בשעה {t}",
+      apCard: "כרטיס התור", apRef: "מספר הזמנה", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "שתף את התור", apDownload: "הורדת הכרטיס", apShareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       rq: "בקשות מיוחדות", rqSub: "ספרו לספר מה אתם רוצים לפני התור. הבקשה לא משנה את משך התור או את המחיר.", rqStyle: "סגנון", rqFade: "סוג פייד", rqBeard: "העדפות לזקן", rqChanges: "מה לשנות מהפעם הקודמת", rqNote: "הערה", rqPhoto: "תמונת השראה (תוצג לספר)", rqReview: "סיכום הבקשה", rqConfirm: "שליחה לספר", rqEdit: "עריכה", rqSent: "הבקשה נשלחה לספר ✓", rqRemove: "מחיקת הבקשה", rqHas: "יש בקשה", rqEmpty: "מלאו לפחות פרט אחד.", rqPh: { changes: "למשל: פייד נמוך ולהשאיר יותר אורך למעלה" },
-      surprise: "ההפתעה שלך מ־CASTEL", surpriseSub: "גרדו את הכרטיס כדי לחשוף את ההטבה שלכם.", surpriseOpen: "לחשיפת ההפתעה", surpriseGot: "ההטבה נשמרה בהטבות שלך ✓", surpriseHint: "גרדו כאן ✨", nSurprise: "מחכה לך הפתעה מ־CASTEL 🎁",
+      surprise: "ההפתעה שלך מ־il.cutzz", surpriseSub: "גרדו את הכרטיס כדי לחשוף את ההטבה שלכם.", surpriseOpen: "לחשיפת ההפתעה", surpriseGot: "ההטבה נשמרה בהטבות שלך ✓", surpriseHint: "גרדו כאן ✨", nSurprise: "מחכה לך הפתעה מ־il.cutzz 🎁",
       qStyle: "הסטייל שלך", qStyleSub: "מצא תספורת, מדריכים", qGift: "מתנה בסטייל", qGiftSub: "כרטיס מתנה",
-      lockT: "האזור הפרטי נעול במכשיר הזה", lockS: "פתחו את MY CASTEL מהמכשיר שממנו קבעתם תור, או קבעו תור מכאן, והכול ייפתח.", logout: "התנתקות מהמכשיר"
+      lockT: "האזור הפרטי נעול במכשיר הזה", lockS: "פתחו את MY il.cutzz מהמכשיר שממנו קבעתם תור, או קבעו תור מכאן, והכול ייפתח.", logout: "התנתקות מהמכשיר"
     },
     en: {
-      title: "MY CASTEL · My account", backSite: "Back to site", loading: "Loading…", err: "Something went wrong. Please try again.", saved: "Saved ✓", close: "Close", cancel: "Cancel",
+      title: "MY il.cutzz · My account", backSite: "Back to site", loading: "Loading…", err: "Something went wrong. Please try again.", saved: "Saved ✓", close: "Close", cancel: "Cancel",
       tabs: ["Home", "Bookings", "Club", "My cut", "Gallery"],
-      hello: "Hello, <em>{n}</em>", member: "Member of CASTEL STUDIO since {d}", visits: "{n} visits",
+      hello: "Hello, <em>{n}</em>", member: "Member of il.cutzz since {d}", visits: "{n} visits",
       next: "Your next appointment", noNext: "No upcoming appointment", noNextSub: "When shall we see you again?", book: "Book now", again: "Book again", againSub: "Same service, no need to choose again",
       cal: "Calendar", waze: "Waze", maps: "Maps", cancelAppt: "Cancel booking", cancelQ: "Cancel this booking?", tooLate: "Too late to cancel online. Please call the shop.", call: "Call",
       notes: "Updates", nReminder: "Reminder: your appointment on {d} at {t}", nWaitlist: "A time matching your waitlist opened: {d} at {t}", nWaitlistGo: "Book it", nReward: "A reward is waiting: {l}", nVip: "VIP announcement",
       quick: "Quick actions", qBook: "New booking", qBookSub: "Free days & times", qWait: "Waitlist", qWaitSub: "We'll tell you", qCut: "My haircut", qCutSub: "So your barber knows", qLooks: "My gallery", qLooksSub: "Private photos",
       upcoming: "Upcoming", history: "History", noHistory: "No appointment history yet.", rate: "Rate", rated: "Rated", st: { CONFIRMED: "Confirmed", SCHEDULED: "Awaiting confirmation", CANCELLED: "Cancelled", COMPLETED: "Completed", NO_SHOW: "No-show" },
-      wl: "Waitlist", wlSub: "No time that suits you? We'll tell you when one opens. Nothing is reserved automatically: whoever books first gets it.", wlSvc: "Service", wlDates: "Suitable days (up to 5)", wlFrom: "From", wlTo: "Until", wlHow: "How to notify", wlPortal: "In MY CASTEL", wlWa: "Also by WhatsApp (when the shop is connected)", wlJoin: "Join the waitlist", wlLeave: "Leave", wlMatch: "Opened: {d} at {t}", wlActive: "Waiting", wlNone: "Choose at least one day.",
-      club: "CASTEL CLUB", clubOff: "The loyalty club isn't active yet. Your visits will already count when it starts.", toReward: "{n} more visits to {r}", rewardReady: "You've earned a reward! Show it at the shop.", rewards: "My rewards", noRewards: "No rewards yet.", rs: { AVAILABLE: "Available", REDEEMED: "Redeemed", EXPIRED: "Expired", VOID: "Void" }, validDays: "Valid for {n} days",
-      vip: "CASTEL VIP", vipSince: "Member since {d}", vipBenefits: "Your benefits", vipNot: "VIP membership is for regular clients.", vipAuto: "Join automatically after {n} completed visits ({v}/{n}).",
-      friends: "Refer a friend", friendsSub: "Share your code. A new friend who books with your link and completes a visit earns you {r}.", friendGets: "Your friend gets {r}.", share: "Share", copy: "Copy", copied: "Copied", invited: "Invited", qualified: "Succeeded", pendingR: "Pending", shareText: "Book at CASTEL STUDIO with my link:",
+      wl: "Waitlist", wlSub: "No time that suits you? We'll tell you when one opens. Nothing is reserved automatically: whoever books first gets it.", wlSvc: "Service", wlDates: "Suitable days (up to 5)", wlFrom: "From", wlTo: "Until", wlHow: "How to notify", wlPortal: "In MY il.cutzz", wlWa: "Also by WhatsApp (when the shop is connected)", wlJoin: "Join the waitlist", wlLeave: "Leave", wlMatch: "Opened: {d} at {t}", wlActive: "Waiting", wlNone: "Choose at least one day.",
+      club: "<span class=\"ilc\">il.cutzz</span> CLUB", clubOff: "The loyalty club isn't active yet. Your visits will already count when it starts.", toReward: "{n} more visits to {r}", rewardReady: "You've earned a reward! Show it at the shop.", rewards: "My rewards", noRewards: "No rewards yet.", rs: { AVAILABLE: "Available", REDEEMED: "Redeemed", EXPIRED: "Expired", VOID: "Void" }, validDays: "Valid for {n} days",
+      vip: "<span class=\"ilc\">il.cutzz</span> VIP", vipSince: "Member since {d}", vipBenefits: "Your benefits", vipNot: "VIP membership is for regular clients.", vipAuto: "Join automatically after {n} completed visits ({v}/{n}).",
+      friends: "Refer a friend", friendsSub: "Share your code. A new friend who books with your link and completes a visit earns you {r}.", friendGets: "Your friend gets {r}.", share: "Share", copy: "Copy", copied: "Copied", invited: "Invited", qualified: "Succeeded", pendingR: "Pending", shareText: "Book at il.cutzz with my link:",
       cut: "MY HAIRCUT", cutSub: "Save what you like and your barber sees it before your appointment. These details and the photo you pick are visible to the shop's staff.", style: "Haircut style", fade: "Fade type", guards: "Clipper guards", top: "Length on top", beard: "Beard", styling: "Styling / product", cutNotes: "Personal notes", refPhoto: "Reference photo (from your gallery)", noRef: "No photo", saveCut: "Save", updated: "Updated {d}",
       ph: { style: "e.g. Textured crop", fade: "e.g. High skin fade", guards: "e.g. 0 sides, 3 top", top: "e.g. 4 cm", beard: "e.g. Sharp line, short", styling: "e.g. Matte, wax", notes: "Anything important to you" },
       looks: "MY LOOKS", looksSub: "Completely private. Staff only see a photo you share or mark for your next visit.", upload: "Upload a photo", uploading: "Uploading…", favorite: "Favorite", shared: "Shared with my barber", forNext: "For next visit", note: "Note", del: "Delete photo", delQ: "Delete this photo permanently?", useNext: "Use for my next visit", tooBig: "The photo is too large.", limit: "You've reached the photo limit.", badImg: "That file isn't a valid image.",
       fb: "How was your visit?", fbService: "Service rating", fbText: "A few words (optional)", fbSuggest: "Suggestion (private, shop only)", fbPublic: "You may publish my review on the website", fbSend: "Send", fbThanks: "Thanks for your feedback! 🙏",
-      loginT: "MY CASTEL", loginH: "Your private area", loginSub: "Your bookings, club, haircut and private gallery in one place.", loginHow: "MY CASTEL opens automatically on the device you booked from, or after opening your booking link.", loginBook: "Book an appointment", loginPhone: "View bookings by phone number", phone: "Phone number", show: "Show", notFound: "No bookings found for this number.",
+      loginT: "MY <span class=\"ilc\">il.cutzz</span>", loginH: "Your private area", loginSub: "Your bookings, club, haircut and private gallery in one place.", loginHow: "MY il.cutzz opens automatically on the device you booked from, or after opening your booking link.", loginBook: "Book an appointment", loginPhone: "View bookings by phone number", phone: "Phone number", show: "Show", notFound: "No bookings found for this number.",
       live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "About {n} minutes late",
       cdLeft: "{s} until your haircut", cdDays: "days", cdHours: "hours", cdMins: "minutes", cdNow: "Your appointment is starting ✂️", and: " and ",
-      apCard: "Appointment card", apRef: "Booking ref", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "Share", apDownload: "Download card", apShareText: "See you at CASTEL STUDIO ✂️ {s} · {d} at {t}",
+      apCard: "Appointment card", apRef: "Booking ref", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "Share", apDownload: "Download card", apShareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       rq: "Special requests", rqSub: "Tell your barber what you'd like before the appointment. It doesn't change duration or price.", rqStyle: "Style", rqFade: "Fade type", rqBeard: "Beard", rqChanges: "What to change from last time", rqNote: "Note", rqPhoto: "Inspiration photo (shown to your barber)", rqReview: "Summary", rqConfirm: "Send to barber", rqEdit: "Edit", rqSent: "Sent to your barber ✓", rqRemove: "Delete request", rqHas: "Request sent", rqEmpty: "Fill in at least one detail.", rqPh: { changes: "e.g. low fade, keep more length on top" },
-      surprise: "Your CASTEL surprise", surpriseSub: "Scratch the card to reveal your benefit.", surpriseOpen: "Reveal", surpriseGot: "Saved to your rewards ✓", surpriseHint: "Scratch here ✨", nSurprise: "A surprise from CASTEL is waiting 🎁",
+      surprise: "Your il.cutzz surprise", surpriseSub: "Scratch the card to reveal your benefit.", surpriseOpen: "Reveal", surpriseGot: "Saved to your rewards ✓", surpriseHint: "Scratch here ✨", nSurprise: "A surprise from CASTEL is waiting 🎁",
       qStyle: "Your style", qStyleSub: "Haircut finder, guides", qGift: "Gift cards", qGiftSub: "Give a haircut",
-      lockT: "Private area locked on this device", lockS: "Open MY CASTEL on the device you booked from, or book from here, and everything opens.", logout: "Sign out of this device"
+      lockT: "Private area locked on this device", lockS: "Open MY il.cutzz on the device you booked from, or book from here, and everything opens.", logout: "Sign out of this device"
     }
   };
   var L = function () { return T[lang()]; };
@@ -114,12 +128,12 @@
 
   function viewHome() {
     var l = L(), d = S.data, n = d.upcoming[0], h = "";
-    h += '<p class="my-eyebrow">MY CASTEL</p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + esc(l.member.replace("{d}", fmtD(d.memberSince, { month: "long", year: "numeric" }))) + " · " + l.visits.replace("{n}", d.visits) + "</p>";
+    h += '<p class="my-eyebrow">MY il.cutzz</p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + esc(l.member.replace("{d}", fmtD(d.memberSince, { month: "long", year: "numeric" }))) + " · " + l.visits.replace("{n}", d.visits) + "</p>";
     h += '<section class="my-sec"><h2>' + l.next + "</h2>";
     if (n) {
       h += '<div class="my-card gold my-next"><div class="my-date"><b>' + Number(n.date.slice(8, 10)) + "</b><span>" + esc(fmtD(n.date, { month: "short" })) + '</span></div><div><h3>' + esc(svcName(n.service)) + '</h3><p class="my-muted">' + esc(dLong(n.date)) + ' · <span class="my-time" dir="ltr">' + n.time + "</span></p>" +
         '<p class="my-muted">' + n.durationMin + (lang() === "he" ? " דק׳" : " min") + (n.staff ? " · " + esc(n.staff) : "") + '</p><p style="margin:8px 0 0">' + liveBadge(n) + "</p></div>" +
-        countdown(n) +
+        countdown(n) + '<div style="grid-column:1/-1">' + locBlock() + "</div>" +
         '<div class="my-row" style="grid-column:1/-1"><button type="button" class="my-chip" data-apcard="' + n.id + '">✦ ' + l.apCard + '</button><button type="button" class="my-chip" data-request="' + n.id + '">✂ ' + (n.hasRequest ? l.rqHas : l.rq) + '</button><button type="button" class="my-chip" data-ics="' + n.id + '">' + ICON.cal + l.cal + '</button><a class="my-chip" href="' + esc(d.shop.waze) + '" target="_blank" rel="noopener">' + ICON.pin + l.waze + '</a><a class="my-chip" href="' + esc(d.shop.maps) + '" target="_blank" rel="noopener">' + ICON.pin + l.maps + "</a>" +
         (d.shop.phone ? '<a class="my-chip" href="tel:' + esc(d.shop.phone) + '">' + ICON.phone + l.call + "</a>" : "") + (n.canCancel ? '<button type="button" class="my-chip danger" data-cancel="' + n.id + '">' + l.cancelAppt + "</button>" : "") + "</div></div>";
     } else {
@@ -145,7 +159,7 @@
       (d.giftsEnabled ? '<a class="my-q" href="/gift/">' + ICON.crown + "<b>" + l.qGift + "</b><small>" + l.qGiftSub + "</small></a>" : "") + "</div></section>";
     if (d.models && d.models.length) {
       var MST = lang() === "he" ? { PENDING_APPROVAL: "ממתין לאישור", APPROVED: "הבקשה אושרה", REJECTED: "הבקשה נדחתה", ALT_PROPOSED: "הוצע מועד חלופי", CANCELLED: "הבקשה בוטלה", EXPIRED: "תוקף הבקשה פג" } : { PENDING_APPROVAL: "Awaiting approval", APPROVED: "Approved", REJECTED: "Declined", ALT_PROPOSED: "Alternative proposed", CANCELLED: "Cancelled", EXPIRED: "Expired" };
-      h += '<section class="my-sec"><h2>CASTEL MODEL</h2><div class="my-card gold">' + d.models.map(function (m) {
+      h += '<section class="my-sec"><h2>il.cutzz MODEL</h2><div class="my-card gold">' + d.models.map(function (m) {
         return '<div class="my-appt"><b>' + (lang() === "he" ? "בקשת מודליסט" : "Hair-model request") + '</b><div class="my-appt-act"><span class="my-live ' + (m.status === "APPROVED" ? "ready" : m.status === "PENDING_APPROVAL" ? "delay" : "cancelled") + '">' + esc(MST[m.status] || m.status) + '</span></div><p class="my-muted">' + esc(dShort(m.date)) + ' · <span dir="ltr">' + m.time + "</span>" + (m.reason ? " · " + esc(m.reason) : "") + (m.alt ? ' · <a class="bp-link" href="/model/?date=' + esc(m.alt.date) + '">' + esc(dShort(m.alt.date)) + " " + esc(m.alt.time) + "</a>" : "") + "</p></div>";
       }).join("") + "</div></section>";
     }
@@ -198,17 +212,17 @@
   function openApCard(id) {
     var l = L(), a = apptById(id); if (!a) return;
     var name = S.data.name || "";
-    sheet('<div class="apc"><div class="apc-top"><img src="/images/logo.png" alt="CASTEL STUDIO"><span class="apc-ref">' + l.apRef + " · " + esc(a.ref) + '</span></div><h3>' + esc(svcName(a.service)) + '</h3><div class="apc-when"><b dir="ltr">' + a.time + '</b><span class="my-muted">' + esc(dLong(a.date)) + "</span></div>" +
-      '<p style="margin:12px 0 0">' + liveBadge(a) + '</p><div class="apc-name"><span>' + esc(name) + "</span><span>" + a.durationMin + (lang() === "he" ? " דק׳" : " min") + "</span></div></div>" +
+    sheet('<div class="apc"><div class="apc-top"><img src="/images/logo.png" alt="il.cutzz"><span class="apc-ref">' + l.apRef + " · " + esc(a.ref) + '</span></div><h3>' + esc(svcName(a.service)) + '</h3><div class="apc-when"><b dir="ltr">' + a.time + '</b><span class="my-muted">' + esc(dLong(a.date)) + "</span></div>" +
+      '<p style="margin:12px 0 0">' + liveBadge(a) + '</p><p class="my-muted" style="margin:10px 0 0">📍 ' + (lang() === "he" ? ADDR.he : ADDR.en) + '</p><div class="apc-name"><span>' + esc(name) + "</span><span>" + a.durationMin + (lang() === "he" ? " דק׳" : " min") + "</span></div></div>" +
       '<div class="my-row"><button type="button" class="my-chip" data-ics-sheet>' + ICON.cal + l.apApple + '</button><a class="my-chip" href="' + esc(a.google) + '" target="_blank" rel="noopener">' + ICON.cal + l.apGoogle + "</a>" +
-      '<button type="button" class="my-chip" data-share-appt>' + l.apShare + '</button><button type="button" class="my-chip" data-download>' + l.apDownload + "</button></div>", function (box) {
+      '<button type="button" class="my-chip" data-share-appt>' + l.apShare + '</button><button type="button" class="my-chip" data-download>' + l.apDownload + "</button></div>" + locBlock(), function (box) {
       box.addEventListener("click", function (e) {
         var t = e.target.closest("button"); if (!t) return;
         if (t.hasAttribute("data-ics-sheet")) downloadIcs(a.id);
         else if (t.hasAttribute("data-share-appt")) {
           // Shares only what and when — never the private booking link or personal details.
           var text = l.apShareText.replace("{s}", svcName(a.service)).replace("{d}", dShort(a.date)).replace("{t}", a.time);
-          if (navigator.share) navigator.share({ title: "CASTEL STUDIO", text: text }).catch(function () { /* cancelled */ });
+          if (navigator.share) navigator.share({ title: "il.cutzz", text: text }).catch(function () { /* cancelled */ });
           else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { toast(l.copied); });
         } else if (t.hasAttribute("data-download")) drawCard(a, name);
       });
@@ -219,7 +233,7 @@
     var g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, "#1a160f"); grd.addColorStop(1, "#090807");
     g.fillStyle = grd; g.fillRect(0, 0, W, H); g.strokeStyle = "rgba(198,164,119,.6)"; g.lineWidth = 3; g.strokeRect(18, 18, W - 36, H - 36);
     var rtl = lang() === "he", x = rtl ? W - 70 : 70; g.textAlign = rtl ? "right" : "left"; try { g.direction = rtl ? "rtl" : "ltr"; } catch (e) { /* old browsers */ }
-    g.fillStyle = "#C6A477"; g.font = "600 26px Manrope, sans-serif"; g.fillText("CASTEL STUDIO", x, 90);
+    g.fillStyle = "#C6A477"; g.font = "600 26px Manrope, sans-serif"; g.fillText("il.cutzz", x, 90);
     g.fillStyle = "#F5F3EF"; g.font = "300 64px Heebo, sans-serif"; g.fillText(svcName(a.service), x, 230);
     g.fillStyle = "#E2C99F"; g.font = "400 96px 'Cormorant Garamond', serif"; g.fillText(a.time, x, 360);
     g.fillStyle = "#A6A29B"; g.font = "300 36px Heebo, sans-serif"; g.fillText(dLong(a.date), x, 420);
@@ -271,7 +285,7 @@
   // ── surprise: a visual reveal of a benefit already assigned on the server ──
   function openScratch(id) {
     var l = L();
-    sheet('<h2 style="margin:0 0 4px;font-weight:300;font-size:24px">' + l.surprise + '</h2><p class="my-muted">' + l.surpriseSub + '</p><div class="scratch"><div><p class="my-eyebrow">CASTEL STUDIO</p><p class="prize" data-prize>…</p></div><canvas aria-label="' + l.surpriseHint + '"></canvas></div><p class="my-muted" data-after style="text-align:center;margin-top:12px"></p><div class="my-row" style="justify-content:center"><button type="button" class="bp-btn ghost sm" data-reveal-all>' + l.surpriseOpen + "</button></div>", function (box) {
+    sheet('<h2 style="margin:0 0 4px;font-weight:300;font-size:24px">' + l.surprise + '</h2><p class="my-muted">' + l.surpriseSub + '</p><div class="scratch"><div><p class="my-eyebrow"><span class="ilc">il.cutzz</span></p><p class="prize" data-prize>…</p></div><canvas aria-label="' + l.surpriseHint + '"></canvas></div><p class="my-muted" data-after style="text-align:center;margin-top:12px"></p><div class="my-row" style="justify-content:center"><button type="button" class="bp-btn ghost sm" data-reveal-all>' + l.surpriseOpen + "</button></div>", function (box) {
       var cv = box.querySelector("canvas"), ctx = cv.getContext("2d"), revealed = false, prize = null;
       api("surprise.reveal", { id: id }).then(function (r) { prize = r; box.querySelector("[data-prize]").textContent = r.label; }).catch(function () { box.querySelector("[data-prize]").textContent = l.err; });
       function size() {
@@ -334,7 +348,7 @@
     var reward = lang() === "en" ? c.rewardEn : c.reward, stamps = "";
     for (var i = 0; i < c.required; i++) stamps += '<span class="my-stamp' + (i < c.inCard ? " on" : "") + (i === c.required - 1 && i >= c.inCard ? " gift" : "") + '" aria-hidden="true"></span>';
     var avail = (S.data.rewards || []).filter(function (r) { return r.status === "AVAILABLE"; }).length;
-    return '<div class="my-club" role="group" aria-label="' + l.club + " " + c.inCard + "/" + c.required + '"><div class="my-club-top"><div><p class="my-club-name">CASTEL CLUB</p><p class="my-muted" style="margin-top:6px">' + esc(S.data.name) + '</p></div><div class="my-club-big">' + c.inCard + '<small style="font-size:.45em;color:var(--muted)">/' + c.required + "</small></div></div>" +
+    return '<div class="my-club" role="group" aria-label="' + l.club.replace(/<[^>]+>/g, "") + " " + c.inCard + "/" + c.required + '"><div class="my-club-top"><div><p class="my-club-name"><span class="ilc">il.cutzz</span> CLUB</p><p class="my-muted" style="margin-top:6px">' + esc(S.data.name) + '</p></div><div class="my-club-big">' + c.inCard + '<small style="font-size:.45em;color:var(--muted)">/' + c.required + "</small></div></div>" +
       '<div class="my-stamps" style="grid-template-columns:repeat(' + Math.min(c.required, 5) + ',1fr)">' + stamps + "</div>" +
       '<div class="my-club-foot"><span>' + (avail ? l.rewardReady : esc(l.toReward.replace("{n}", c.remaining).replace("{r}", reward))) + "</span><span>" + l.visits.replace("{n}", c.visits) + "</span></div>" +
       (c.conditions ? '<p class="my-muted" style="margin-top:10px;font-size:12px">' + esc(c.conditions) + "</p>" : "") + "</div>";
@@ -343,11 +357,11 @@
     var l = L(), v = S.data.vip;
     if (!v) return "";
     if (!v.member) return '<div class="my-card"><p class="my-eyebrow">' + l.vip + '</p><p class="my-muted">' + l.vipNot + (v.autoMinVisits ? " " + esc(l.vipAuto.replace(/\{n\}/g, v.autoMinVisits).replace("{v}", Math.min(v.visits, v.autoMinVisits))) : "") + "</p></div>";
-    return '<div class="my-vip" role="img" aria-label="CASTEL VIP ' + esc(S.data.name) + '"><div class="my-vip-top"><span class="my-vip-word">VIP</span><span class="my-vip-chip" aria-hidden="true"></span></div><div><p class="my-vip-name">' + esc(S.data.name) + '</p><p class="my-vip-since">CASTEL STUDIO · ' + esc(l.vipSince.replace("{d}", fmtD(v.since, { month: "long", year: "numeric" }))) + "</p></div></div>" +
+    return '<div class="my-vip" role="img" aria-label="il.cutzz VIP ' + esc(S.data.name) + '"><div class="my-vip-top"><span class="my-vip-word">VIP</span><span class="my-vip-chip" aria-hidden="true"></span></div><div><p class="my-vip-name">' + esc(S.data.name) + '</p><p class="my-vip-since">il.cutzz · ' + esc(l.vipSince.replace("{d}", fmtD(v.since, { month: "long", year: "numeric" }))) + "</p></div></div>" +
       (v.benefits && v.benefits.length ? '<div class="my-card" style="margin-top:14px"><h3>' + l.vipBenefits + '</h3><ul class="my-benefits">' + v.benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul></div>" : "");
   }
 
-  // CASTEL FRIENDS card — used in the club tab, on the home screen and in the phone-number view.
+  // il.cutzz FRIENDS card — used in the club tab, on the home screen and in the phone-number view.
   function referralCard(r) {
     var l = L();
     S.ref = r;
@@ -421,7 +435,7 @@
     var l = L(), d = S.phoneView;
     tabsEl.hidden = true;
     var row = function (a) { return '<div class="my-appt"><b>' + esc(svcName(a.service)) + '</b><div class="my-appt-act"></div><p class="my-muted">' + esc(dShort(a.date)) + ' · <span dir="ltr">' + a.time + "</span> · " + (l.st[a.status] || a.status) + "</p></div>"; };
-    root.innerHTML = '<p class="my-eyebrow">MY CASTEL</p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + l.visits.replace("{n}", d.visits) + "</p>" +
+    root.innerHTML = '<p class="my-eyebrow">MY il.cutzz</p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + l.visits.replace("{n}", d.visits) + "</p>" +
       '<section class="my-sec"><h2>' + l.upcoming + '</h2><div class="my-card">' + (d.upcoming.length ? d.upcoming.map(row).join("") : '<p class="my-muted">' + l.noNext + "</p>") + "</div></section>" +
       (S.phoneRef ? '<section class="my-sec"><h2>' + l.friends + "</h2>" + referralCard(S.phoneRef) + "</section>" : "") +
       '<section class="my-sec"><div class="my-lock">' + ICON.lock + "<span><b>" + l.lockT + "</b>" + l.lockS + '</span></div><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + '</a><button type="button" class="bp-btn ghost sm" data-back-login>' + l.close + "</button></div></section>" +
@@ -541,7 +555,7 @@
     else if (t.dataset.leave) api("waitlist.leave", { id: t.dataset.leave }).then(load).catch(function () { toast(l.err); });
     else if (t.dataset.photoOpen) openPhoto(t.dataset.photoOpen);
     else if (t.hasAttribute("data-copy")) { (navigator.clipboard ? navigator.clipboard.writeText(S.ref.link) : Promise.reject()).then(function () { toast(l.copied); }).catch(function () { prompt("", S.ref.link); }); }
-    else if (t.hasAttribute("data-share")) navigator.share({ title: "CASTEL STUDIO", text: l.shareText, url: S.ref.link }).catch(function () { /* cancelled */ });
+    else if (t.hasAttribute("data-share")) navigator.share({ title: "il.cutzz", text: l.shareText, url: S.ref.link }).catch(function () { /* cancelled */ });
     else if (t.hasAttribute("data-reload")) load();
     else if (t.hasAttribute("data-back-login")) { S.phoneView = null; S.phoneRef = null; render(); }
     else if (t.hasAttribute("data-logout")) { if (confirm(l.logout + "?")) { fetch(BASE + "/me/forget", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ d: device() }) }).catch(function () { /* ignore */ }); store(DEV, null); S.data = null; render(); } }
@@ -590,7 +604,7 @@
   }
   document.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { applyLang(b.dataset.lang); }); });
 
-  // A booking link opened here proves who the customer is → this device can open MY CASTEL.
+  // A booking link opened here proves who the customer is → this device can open MY il.cutzz.
   var q = new URLSearchParams(location.search), bk = q.get("booking");
   var start = function () { var h = (location.hash || "").slice(1); if (["appts", "club", "cut", "looks"].indexOf(h) >= 0) S.tab = h; applyLang(lang()); if (device()) load(); };
   if (bk && /^[A-Za-z0-9_-]{20,64}$/.test(bk)) {

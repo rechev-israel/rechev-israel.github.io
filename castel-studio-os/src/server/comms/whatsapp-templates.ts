@@ -10,28 +10,28 @@ export const WA_LANG = "he";
 export const WA_TEMPLATES: Record<string, WaTemplate> = {
   booking_confirmation: {
     name: "castel_booking_confirmation", category: "UTILITY",
-    text: "היי {{1}}, התור שלך ב-CASTEL STUDIO נקבע ✂️\nשירות: {{2}}\nמתי: {{3}} בשעה {{4}}\nלשינוי או ביטול אפשר להשיב להודעה הזו.",
+    text: "היי {{1}}, התור שלך ב-il.cutzz נקבע ✂️\nשירות: {{2}}\nמתי: {{3}} בשעה {{4}}\nלשינוי או ביטול אפשר להשיב להודעה הזו.",
     params: ["name", "service", "date", "time"], example: ["איליי", "תספורת גבר", "19/11/2026", "16:20"],
   },
   appointment_reminder: {
     name: "castel_appointment_reminder", category: "UTILITY",
-    text: "היי {{1}}, תזכורת לתור שלך מחר {{2}} בשעה {{3}} ב-CASTEL STUDIO ({{4}}). אם צריך לשנות, השב להודעה הזו.",
+    text: "היי {{1}}, תזכורת לתור שלך מחר {{2}} בשעה {{3}} ב-il.cutzz ({{4}}). אם צריך לשנות, השב להודעה הזו.",
     params: ["name", "date", "time", "service"], example: ["איליי", "19/11/2026", "16:20", "תספורת גבר"],
   },
   post_visit: {
     name: "castel_post_visit", category: "UTILITY",
-    text: "תודה {{1}} שביקרת היום ב-CASTEL STUDIO! נשמח לשמוע איך יצא 🙏",
+    text: "תודה {{1}} שביקרת היום ב-il.cutzz! נשמח לשמוע איך יצא 🙏",
     params: ["name"], example: ["איליי"],
   },
   welcome: {
     name: "castel_welcome", category: "UTILITY",
-    text: "היי {{1}}, תודה שבחרת ב-CASTEL STUDIO ✂️ לכל שאלה או לקביעת תור, אנחנו כאן.",
+    text: "היי {{1}}, תודה שבחרת ב-il.cutzz ✂️ לכל שאלה או לקביעת תור, אנחנו כאן.",
     params: ["name"], example: ["איליי"],
   },
   academy_lead: {
     name: "castel_academy_lead", category: "UTILITY",
     text: "היי {{1}}, קיבלנו את הפנייה שלך לגבי {{2}} 🎓 נחזור אליך בהקדם עם כל הפרטים.",
-    params: ["name", "course"], example: ["איליי", "CASTEL STUDIO ACADEMY"],
+    params: ["name", "course"], example: ["איליי", "il.cutzz ACADEMY"],
   },
   academy_payment: {
     name: "castel_academy_payment", category: "UTILITY",
@@ -40,7 +40,7 @@ export const WA_TEMPLATES: Record<string, WaTemplate> = {
   },
   birthday: {
     name: "castel_birthday", category: "MARKETING",
-    text: "מזל טוב {{1}}! 🎉 לכבוד יום ההולדת מחכה לך הטבה מיוחדת בתור הבא ב-CASTEL STUDIO. להסרה השב \"הסר\".",
+    text: "מזל טוב {{1}}! 🎉 לכבוד יום ההולדת מחכה לך הטבה מיוחדת בתור הבא ב-il.cutzz. להסרה השב \"הסר\".",
     params: ["name"], example: ["איליי"],
   },
 };

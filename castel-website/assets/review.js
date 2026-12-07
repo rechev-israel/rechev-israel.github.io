@@ -1,5 +1,5 @@
 /* =====================================================================
-   CASTEL STUDIO · ביקורות לקוחות
+   il.cutzz · ביקורות לקוחות
    - באנר עדין כשלקוח מוכר (שקבע תור מהמכשיר הזה) נכנס לאתר, כ־2 שניות אחרי הכניסה.
    - חלון הביקורת (כוכבים + טקסט) — משמש גם אחרי קביעת תור בעמוד /book/.
    ביקורת נשלחת למערכת הניהול ומתפרסמת באתר מיד.
@@ -17,13 +17,13 @@
   var T = {
     he: {
       bnTitle: "איך היה אצלנו{n}? ✂️", bnSub: "הביקורת שלך עוזרת ללקוחות חדשים לבחור, ולוקחת 10 שניות.", bnBtn: "השארת ביקורת", later: "אחר כך", close: "סגירה",
-      ask: "נשמח לשמוע ממך ✨", askSub: "כמה כוכבים ומילים על החוויה ב־CASTEL STUDIO.", text: "מה תרצה לספר? (לא חובה)", name: "השם שיופיע", send: "פרסום הביקורת", sending: "שולח…",
+      ask: "נשמח לשמוע ממך ✨", askSub: "כמה כוכבים ומילים על החוויה ב־il.cutzz.", text: "מה תרצה לספר? (לא חובה)", name: "השם שיופיע", send: "פרסום הביקורת", sending: "שולח…",
       thanks: "תודה רבה! 🙏", thanksSub: "הביקורת שלך פורסמה באתר.", pick: "בחרו דירוג בכוכבים", stars: ["גרוע", "לא משהו", "בסדר", "טוב מאוד", "מושלם"],
       err: "משהו השתבש. נסו שוב.", notFound: "לא מצאנו תור על המספר השמור במכשיר. אפשר להשאיר ביקורת אחרי שקובעים תור.", rate: "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות."
     },
     en: {
       bnTitle: "How was your visit{n}? ✂️", bnSub: "Your review helps new clients choose, and takes 10 seconds.", bnBtn: "Leave a review", later: "Later", close: "Close",
-      ask: "We'd love your feedback ✨", askSub: "A few stars and words about your CASTEL STUDIO experience.", text: "Anything to share? (optional)", name: "Name to show", send: "Post review", sending: "Sending…",
+      ask: "We'd love your feedback ✨", askSub: "A few stars and words about your il.cutzz experience.", text: "Anything to share? (optional)", name: "Name to show", send: "Post review", sending: "Sending…",
       thanks: "Thank you! 🙏", thanksSub: "Your review is now live on the website.", pick: "Choose a star rating", stars: ["Poor", "Meh", "OK", "Very good", "Perfect"],
       err: "Something went wrong. Please try again.", notFound: "We couldn't find a booking for the phone saved on this device. You can review after booking.", rate: "Too many attempts. Try again in a few minutes."
     }
@@ -64,7 +64,7 @@
     var box = document.createElement("div");
     box.className = "crv-wrap"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "crvT");
     box.innerHTML = '<div class="crv-card"><button type="button" class="crv-x" data-x aria-label="' + l.close + '">✕</button>' +
-      '<p class="crv-eye">CASTEL STUDIO</p><h2 id="crvT">' + l.ask + '</h2><p class="crv-sub">' + l.askSub + "</p>" +
+      '<p class="crv-eye">il.cutzz</p><h2 id="crvT">' + l.ask + '</h2><p class="crv-sub">' + l.askSub + "</p>" +
       '<form novalidate><div class="crv-rate" role="radiogroup" aria-label="' + l.pick + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="false" data-r="' + n + '" aria-label="' + n + " · " + l.stars[n - 1] + '">★</button>'; }).join("") + "</div>" +
       '<p class="crv-lbl" aria-live="polite">&nbsp;</p>' +
       '<label class="crv-f">' + l.text + '<textarea name="text" maxlength="600" rows="3">' + esc(cur.text) + "</textarea></label>" +
@@ -134,7 +134,7 @@
     });
   }
 
-  // CASTEL FRIENDS: remember a friend's code from ?ref= for 30 days (sent with this device's next booking).
+  // il.cutzz FRIENDS: remember a friend's code from ?ref= for 30 days (sent with this device's next booking).
   try { var rq = new URLSearchParams(location.search).get("ref"); if (rq && /^CS-[A-HJ-NP-Z2-9]{6}$/.test(rq)) store("castel.ref", JSON.stringify({ code: rq, until: Date.now() + 30 * 864e5 })); } catch (e) { /* ignore */ }
 
   window.CastelReview = { open: open };

@@ -17,7 +17,7 @@ export const dynamic = "force-dynamic";
 const pad = (n: number) => String(n).padStart(2, "0");
 const when = (d: Date) => { const p = zonedParts(d); return { date: `${pad(p.day)}.${pad(p.month)}.${p.year}`, time: `${pad(p.hour)}:${pad(p.minute)}` }; };
 
-/** CASTEL MODEL EXPERIENCE — review hair-model applications. Nothing is confirmed until the owner approves. */
+/** il.cutzz MODEL — review hair-model applications. Nothing is confirmed until the owner approves. */
 export default async function ModelsPage({ searchParams }: { searchParams: Promise<{ tab?: string; app?: string }> }) {
   const { user, t, locale, allowed } = await pageGuard("bookings.view");
   if (!allowed) return <Forbidden message={t.errors.forbidden} />;
@@ -51,7 +51,7 @@ export default async function ModelsPage({ searchParams }: { searchParams: Promi
 
   return (
     <div className="space-y-5">
-      <PageHeader title={L("מודליסטים · CASTEL MODEL", "Hair models · CASTEL MODEL")} subtitle={L("בקשות של מודליסטים. שום בקשה לא הופכת לתור עד שאתה מאשר. מודליסט אחד בלבד בכל יום, שעתיים, ללא עלות.", "Hair-model applications. Nothing becomes an appointment until you approve. One model per day, two hours, free.")} />
+      <PageHeader title={L("מודליסטים · il.cutzz MODEL", "Hair models · il.cutzz MODEL")} subtitle={L("בקשות של מודליסטים. שום בקשה לא הופכת לתור עד שאתה מאשר. מודליסט אחד בלבד בכל יום, שעתיים, ללא עלות.", "Hair-model applications. Nothing becomes an appointment until you approve. One model per day, two hours, free.")} />
       <nav className="flex flex-wrap gap-2">
         {([["pending", L("ממתינות לאישור", "Pending"), cnt("PENDING_APPROVAL")], ["approved", L("מאושרות", "Approved"), cnt("APPROVED")], ["closed", L("סגורות", "Closed"), cnt("REJECTED", "ALT_PROPOSED", "CANCELLED", "EXPIRED")]] as const).map(([k, label, n]) => (
           <Link key={k} href={`/models?tab=${k}`} className={`rounded-full border px-3.5 py-1.5 text-sm ${tab === k ? "border-gold bg-gold/10 text-gold" : "border-border text-muted"}`}>{label} · {n}</Link>

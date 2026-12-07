@@ -1,3 +1,4 @@
+import { ADDRESS_HE, BRAND, GMAPS_URL, WAZE_URL } from "@/lib/brand";
 import { publicView } from "./model-applications";
 import { db } from "@/lib/db";
 import { zonedDate, zonedParts } from "@/lib/dates";
@@ -8,7 +9,7 @@ import { ensureReferralCode, getExperience, syncCustomerPrograms } from "./exper
 import { ReviewError, saveReview, type ReviewInput } from "./reviews";
 
 /**
- * MY CASTEL — the customer's private area. Every call is resolved from the device key that was issued
+ * MY il.cutzz — the customer's private area. Every call is resolved from the device key that was issued
  * when the customer booked on this device (or opened their booking link), so a customer only ever
  * reaches their own records.
  */
@@ -52,7 +53,7 @@ export async function portalOverview(device: unknown) {
     const serviceId = svcOf.get(a.id) ?? null;
     return { ...a, serviceId: serviceId && bookable.has(serviceId) ? serviceId : null, rating: ratingOf.get(a.id) ?? null, canReview: a.status === "COMPLETED" && !ratingOf.has(a.id) && !reviewedBefore };
   };
-  const place = branch?.address || "CASTEL STUDIO אשקלון";
+  const place = ADDRESS_HE;
   const vipActive = exp.vip.enabled && vip?.status === "ACTIVE";
   const now = Date.now();
   const at = (d: string, t: string) => { const [y, m, dd] = d.split("-").map(Number), [hh, mm] = t.split(":").map(Number); return zonedDate(y, m, dd, hh, mm).getTime(); };
@@ -70,10 +71,10 @@ export async function portalOverview(device: unknown) {
     upcoming: base.upcoming.map((a) => {
       const m = metaOf.get(a.id)!;
       return { ...withMeta(a), live: liveState(m), delayMin: m.liveStatus === "delay" ? m.liveDelayMin : null, ref: bookingRef(a.id), startsAtMs: m.startsAt.getTime(), endsAtMs: m.endsAt.getTime(), hasRequest: hasReq.has(a.id),
-        google: googleCalendarUrl({ title: `${m.service?.nameHe ?? "תור"} — CASTEL STUDIO`, start: m.startsAt, end: m.endsAt, location: place }) };
+        google: googleCalendarUrl({ title: `${m.service?.nameHe ?? "תור"} — il.cutzz`, start: m.startsAt, end: m.endsAt, location: place }) };
     }),
     history: base.history.map(withMeta),
-    shop: { phone: branch?.phone ?? null, address: place, waze: `https://waze.com/ul?q=${encodeURIComponent(place)}&navigate=yes`, maps: `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(place)}` },
+    shop: { phone: branch?.phone ?? null, address: place, waze: WAZE_URL, maps: GMAPS_URL },
     club: exp.club.enabled ? { visits: club.visits, inCard: club.inCard, required: club.required, remaining: club.remaining, reward: rewardText(exp.club, true), rewardEn: rewardText(exp.club, false), conditions: exp.club.conditions, expiryDays: exp.club.expiryDays } : null,
     // An unrevealed surprise never sends its benefit to the browser before the customer reveals it.
     rewards: rewards.map((r) => ({ id: r.id, kind: r.kind, label: r.kind === "surprise" && !r.revealedAt ? null : r.label, hidden: r.kind === "surprise" && !r.revealedAt, status: r.status, earnedAt: r.earnedAt.toISOString().slice(0, 10), expiresAt: r.expiresAt?.toISOString().slice(0, 10) ?? null, redeemedAt: r.redeemedAt?.toISOString().slice(0, 10) ?? null })),
@@ -94,7 +95,7 @@ export async function portalOverview(device: unknown) {
 }
 
 /**
- * CASTEL FRIENDS by phone number (the owner's choice, like "My appointments"): only the code, the link and
+ * il.cutzz FRIENDS by phone number (the owner's choice, like "My appointments"): only the code, the link and
  * counts — nothing private. Sharing a code can only bring the code's owner a benefit.
  */
 export async function referralByPhone(phone: unknown) {
@@ -117,10 +118,10 @@ export async function portalIcs(device: unknown, appointmentId: unknown) {
   if (typeof appointmentId !== "string") throw new PortalError("not_found");
   const a = await db.appointment.findFirst({ where: { id: appointmentId, customerId: c.id, status: { in: ["SCHEDULED", "CONFIRMED"] } }, include: { service: true, staff: { select: { name: true } }, business: { select: { name: true, city: true } } } });
   if (!a) throw new PortalError("not_found");
-  return icsEvent({ uid: a.id, start: a.startsAt, end: a.endsAt, title: `${a.service?.nameHe ?? "תור"} — ${a.business.name}`, location: a.business.city, description: a.staff ? `ספר: ${a.staff.name}` : undefined });
+  return icsEvent({ uid: a.id, start: a.startsAt, end: a.endsAt, title: `${a.service?.nameHe ?? "תור"} — ${BRAND}`, location: ADDRESS_HE, description: [a.staff ? `ספר: ${a.staff.name}` : "", `ניווט: ${WAZE_URL}`].filter(Boolean).join("\n") });
 }
 
-/** Feedback from MY CASTEL: only for the customer's own appointments, one per appointment (verified when completed). */
+/** Feedback from MY il.cutzz: only for the customer's own appointments, one per appointment (verified when completed). */
 export async function portalReview(device: unknown, appointmentId: unknown, input: ReviewInput) {
   const c = await portalCustomer(device);
   if (typeof appointmentId !== "string") throw new ReviewError("not_found");

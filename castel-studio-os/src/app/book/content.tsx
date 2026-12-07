@@ -36,7 +36,7 @@ export async function BookingPageContent({ embed = false }: { embed?: boolean })
         <PreferenceToggles locale={locale} t={t} />
       </header>}
       {!embed && <section className="relative mx-auto max-w-3xl px-4 pt-4 text-center">
-        <p className="mb-2 text-xs tracking-[0.35em] text-gold">CASTEL STUDIO</p>
+        <p className="mb-2 text-xs tracking-[0.35em] text-gold">il.cutzz</p>
         <h1 className="font-display text-3xl font-black md:text-5xl">{L("קביעת תור", "Book an appointment")}</h1>
         <div className="gold-rule mx-auto mt-5 w-32" />
         {note && <p className="mx-auto mt-4 max-w-xl whitespace-pre-line text-sm text-muted">{note}</p>}

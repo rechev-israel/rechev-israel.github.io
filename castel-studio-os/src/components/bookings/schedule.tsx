@@ -205,7 +205,7 @@ export function ScheduleCalendar(props: {
                         className={`absolute z-[2] flex flex-col overflow-hidden rounded-lg border border-s-[3px] px-2 py-1.5 text-start text-[12px] leading-snug shadow-[0_4px_14px_-8px_rgba(0,0,0,0.7)] transition-transform hover:z-[3] hover:-translate-y-px ${STATUS_STYLE[a.status]} ${a.model ? "!border-gold" : ""} ${selectedId === a.id ? "ring-2 ring-gold ring-offset-1 ring-offset-[var(--surface)]" : ""}`}
                         style={{ top: (a.startMin - range[0]) * PX + 1, height: h, insetInlineStart: `calc(${(lane / lanesInGroup) * 100}% + 2px)`, width: `calc(${100 / lanesInGroup}% - 4px)` }}>
                         {a.recurring && <span className="mb-0.5 self-start rounded-sm border border-gold/50 px-1 py-px text-[9px] font-semibold text-gold">🔁 קבוע</span>}
-                        {a.model && <span className="mb-0.5 self-start rounded-sm bg-gradient-to-l from-[#b38d5c] via-[#e2c99f] to-[#b38d5c] px-1.5 py-px text-[9px] font-bold tracking-[0.18em] text-black">CASTEL MODEL</span>}
+                        {a.model && <span className="mb-0.5 self-start rounded-sm bg-gradient-to-l from-[#b38d5c] via-[#e2c99f] to-[#b38d5c] px-1.5 py-px text-[9px] font-bold tracking-[0.18em] text-black">il.cutzz MODEL</span>}
                         {/* Name first and biggest; then time, phone, service — as much as the height allows. */}
                         {narrow ? (<>
                           {/* Narrow column: the name gets its own full line, the time goes under it. */}
@@ -321,7 +321,7 @@ function AppointmentPanel({ a, he, edit, services, staff, onClose }: { a: CalApp
             <InlineAction action={setLiveStatusAction} fields={{ id: a.id, status: "ready" }} variant="primary">{L("אפשר להיכנס", "Come in now")}</InlineAction>
             {(a.live === "delay" || a.live === "ready") && <InlineAction action={setLiveStatusAction} fields={{ id: a.id, status: "clear" }}>{L("ניקוי", "Clear")}</InlineAction>}
           </div>
-          <p className="mt-1.5 text-[11px] text-muted">{L("הלקוח רואה את זה ב־MY CASTEL ובמסך התור שלו. שום דבר לא נשלח לבד.", "Shown in the customer's MY CASTEL and booking page. Nothing is sent automatically.")}</p>
+          <p className="mt-1.5 text-[11px] text-muted">{L("הלקוח רואה את זה ב־MY il.cutzz ובמסך התור שלו. שום דבר לא נשלח לבד.", "Shown in the customer's MY il.cutzz and booking page. Nothing is sent automatically.")}</p>
         </div>
       )}
       {edit && (

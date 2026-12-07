@@ -1,3 +1,4 @@
+import { ADDRESS_HE } from "@/lib/brand";
 import { rateLimit } from "@/lib/rate-limit";
 import { toNumber } from "@/lib/utils";
 import { zonedParts } from "@/lib/dates";
@@ -26,9 +27,9 @@ export async function GET(req: Request) {
     startsAt: a.startsAt.getTime(), date: `${p.year}-${String(p.month).padStart(2, "0")}-${String(p.day).padStart(2, "0")}`, time: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`,
     staff: a.staff?.name ?? null, past: a.startsAt.getTime() < Date.now(),
     canCancel: active && canCustomerCancel(a.startsAt.getTime(), Date.now(), s.cancelNoticeMin), cancelNoticeMin: s.cancelNoticeMin, review,
-    // MY CASTEL extras: real status (incl. the shop's live updates), reference, calendar link, special request
+    // MY il.cutzz extras: real status (incl. the shop's live updates), reference, calendar link, special request
     live: liveState(a), delayMin: a.liveStatus === "delay" ? a.liveDelayMin : null, ref: bookingRef(a.id), endsAt: a.endsAt.getTime(),
-    google: googleCalendarUrl({ title: `${a.service?.nameHe ?? "תור"} — CASTEL STUDIO`, start: a.startsAt, end: a.endsAt, location: a.business.city }),
+    google: googleCalendarUrl({ title: `${a.service?.nameHe ?? "תור"} — il.cutzz`, start: a.startsAt, end: a.endsAt, location: ADDRESS_HE }),
     // "תור קבוע" offer right after booking (owner setting; not for premium-only services)
     recurring: await (async () => { const { getExperience } = await import("@/server/services/experience"); const r = (await getExperience(a.businessId)).recurring; return r.enabled && !a.service?.premiumOnly && a.service?.externalRef !== "auto:model" ? { intervals: r.intervals, inSeries: Boolean(a.seriesId) } : null; })(),
     hasRequest: Boolean(await db.appointmentRequest.findUnique({ where: { appointmentId: a.id }, select: { id: true } })),

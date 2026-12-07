@@ -1,8 +1,8 @@
 /* =====================================================================
-   CASTEL STUDIO · הסטייל שלך
+   il.cutzz · הסטייל שלך
    מצא את התספורת שמתאימה לך · המדריך לשיער מושלם · המוצרים שמתאימים לשיער שלך
    התוכן עצמו נמצא ב־style-data.js. בחירת סגנון נשמרת ב"התספורת שלי" או מצורפת לתור,
-   דרך אותו API מאובטח של MY CASTEL (מפתח המכשיר של הלקוח).
+   דרך אותו API מאובטח של MY il.cutzz (מפתח המכשיר של הלקוח).
    ===================================================================== */
 (function () {
   "use strict";
@@ -78,7 +78,7 @@
   }
   function top() { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
 
-  // "בחר את הסגנון הזה": save to MY HAIRCUT and/or attach to the next appointment; without MY CASTEL → remember it for the next booking.
+  // "בחר את הסגנון הזה": save to MY HAIRCUT and/or attach to the next appointment; without MY il.cutzz → remember it for the next booking.
   function pick(id) {
     var s = styleById(id); if (!s) return;
     var label = s.he + " (" + s.name + ")";

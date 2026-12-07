@@ -1,7 +1,7 @@
 /* =====================================================================
-   CASTEL STUDIO · עמוד קביעת תור ייעודי (/book/)
+   il.cutzz · עמוד קביעת תור ייעודי (/book/)
    עיצוב ושלבים בלבד. כל הנתונים, הזמינות והתורים מגיעים מאותה מערכת ניהול
-   (CASTEL STUDIO OS) ומאותו API של קביעת התורים באתר. אין כאן מסד נתונים נפרד.
+   (il.cutzz OS) ומאותו API של קביעת התורים באתר. אין כאן מסד נתונים נפרד.
    ===================================================================== */
 (function () {
   "use strict";
@@ -26,10 +26,10 @@
       quickNote: "בלחיצה על אישור קביעת תור את/ה מאשר/ת שימוש בפרטים לניהול התור.",
       recT: "רוצה שזה יהיה התור הקבוע שלך?", recSub: "{d} ב־{t}. נקבע לך מראש את התורים הבאים באותו יום ובאותה שעה. אם שעה מסוימת תפוסה, נדלג על אותו שבוע ונודיע לך. אפשר לבטל בכל רגע באזור האישי.", recEvery: ["כל שבוע", "כל שבועיים", "כל 3 שבועות", "כל 4 שבועות"], recOk: "🔁 זה התור הקבוע שלך. התורים הבאים נקבעו באזור האישי.", recIn: "🔁 זה חלק מהתור הקבוע שלך", recErr: { limit: "כבר יש לך תור קבוע.", already: "התור כבר קבוע.", service: "את השירות הזה אי אפשר לקבוע כתור קבוע." },
       ref: "מספר הזמנה", google: "Google Calendar", shareAppt: "שתף את התור", details: "צפה בפרטי התור", detailsSub: "בקשות מיוחדות, תזכורת והאזור האישי", styleAttached: "הסגנון שבחרת צורף לתור ✓",
-      live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת" }, delayBy: "כ־{n} דק׳", shareText: "נתראה ב־CASTEL STUDIO ✂️ {s} · {d} בשעה {t}",
+      live: { pending: "ממתין לאישור", confirmed: "התור אושר", soon: "התור מתקרב", delay: "יש עיכוב", ready: "אפשר להיכנס", completed: "התור הושלם", cancelled: "התור בוטל", no_show: "לא הגעת" }, delayBy: "כ־{n} דק׳", shareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       booked: "התור נקבע", pending: "הבקשה התקבלה. נאשר בהקדם", cancelled: "התור בוטל", cal: "הוספה ליומן", cancel: "ביטול התור", cancelQ: "לבטל את התור?",
       save: "שמרו את הקישור הזה כדי לנהל את התור:", copy: "העתקה", copied: "הועתק", again: "קביעת תור נוסף", home: "חזרה לאתר",
-      rvAsk: "נשמח לשמוע ממך ✨", rvAskSub: "איך החוויה ב־CASTEL STUDIO? כמה מילים וכוכבים עוזרים לנו מאוד.", rvText: "מה תרצה לספר? (לא חובה)", rvName: "השם שיופיע", rvSend: "שליחת ביקורת", rvLater: "אחר כך", rvThanks: "תודה רבה! 🙏", rvThanksSub: "הביקורת שלך פורסמה באתר.", rvPick: "בחרו דירוג בכוכבים", rvLeave: "השארת ביקורת", rvYours: "הביקורת שלך", rvEdit: "עריכה", rvTitle: "מה הלקוחות אומרים", rvCount: "{n} ביקורות", rvStars: ["גרוע", "לא משהו", "בסדר", "טוב מאוד", "מושלם"], close: "סגירה",
+      rvAsk: "נשמח לשמוע ממך ✨", rvAskSub: "איך החוויה ב־il.cutzz? כמה מילים וכוכבים עוזרים לנו מאוד.", rvText: "מה תרצה לספר? (לא חובה)", rvName: "השם שיופיע", rvSend: "שליחת ביקורת", rvLater: "אחר כך", rvThanks: "תודה רבה! 🙏", rvThanksSub: "הביקורת שלך פורסמה באתר.", rvPick: "בחרו דירוג בכוכבים", rvLeave: "השארת ביקורת", rvYours: "הביקורת שלך", rvEdit: "עריכה", rvTitle: "מה הלקוחות אומרים", rvCount: "{n} ביקורות", rvStars: ["גרוע", "לא משהו", "בסדר", "טוב מאוד", "מושלם"], close: "סגירה",
       tooLate: "כבר מאוחר מדי לבטל אונליין. התקשרו למספרה.", cancelUntil: "ביטול אונליין אפשרי עד {h} שעות לפני התור.",
       closed: "קביעת תורים אונליין תיפתח בקרוב.", contact: "בינתיים אפשר לפנות אלינו:", err: "משהו השתבש. נסו שוב.", notFound: "התור לא נמצא.",
       st: { CONFIRMED: "מאושר", SCHEDULED: "ממתין לאישור", CANCELLED: "בוטל", COMPLETED: "הושלם", NO_SHOW: "לא הגיע" }, premium: "Premium",
@@ -51,10 +51,10 @@
       quickNote: "By confirming you agree your details are used to manage this booking.",
       recT: "Make this your regular appointment?", recSub: "{d} at {t}. We'll book the next visits on the same day and time. If a week is taken we'll skip it and let you know. Cancel any time in your account.", recEvery: ["Every week", "Every 2 weeks", "Every 3 weeks", "Every 4 weeks"], recOk: "🔁 This is now your regular appointment. Upcoming visits are in your account.", recIn: "🔁 Part of your regular appointment", recErr: { limit: "You already have a regular appointment.", already: "Already recurring.", service: "This service can't be recurring." },
       ref: "Booking ref", google: "Google Calendar", shareAppt: "Share", details: "Booking details", detailsSub: "Special requests, reminders and your account", styleAttached: "Your chosen style was attached ✓",
-      live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "~{n} min", shareText: "See you at CASTEL STUDIO ✂️ {s} · {d} at {t}",
+      live: { pending: "Awaiting confirmation", confirmed: "Confirmed", soon: "Coming up", delay: "Running late", ready: "Come in now", completed: "Completed", cancelled: "Cancelled", no_show: "Missed" }, delayBy: "~{n} min", shareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       booked: "You're booked", pending: "Request received. We'll confirm soon", cancelled: "Booking cancelled", cal: "Add to calendar", cancel: "Cancel booking", cancelQ: "Cancel this booking?",
       save: "Keep this link to manage your booking:", copy: "Copy", copied: "Copied", again: "Book another", home: "Back to site",
-      rvAsk: "We'd love your feedback ✨", rvAskSub: "How was your CASTEL STUDIO experience? A few words and stars help us a lot.", rvText: "Anything to share? (optional)", rvName: "Name to show", rvSend: "Send review", rvLater: "Later", rvThanks: "Thank you! 🙏", rvThanksSub: "Your review is now live on the website.", rvPick: "Choose a star rating", rvLeave: "Leave a review", rvYours: "Your review", rvEdit: "Edit", rvTitle: "What clients say", rvCount: "{n} reviews", rvStars: ["Poor", "Meh", "OK", "Very good", "Perfect"], close: "Close",
+      rvAsk: "We'd love your feedback ✨", rvAskSub: "How was your il.cutzz experience? A few words and stars help us a lot.", rvText: "Anything to share? (optional)", rvName: "Name to show", rvSend: "Send review", rvLater: "Later", rvThanks: "Thank you! 🙏", rvThanksSub: "Your review is now live on the website.", rvPick: "Choose a star rating", rvLeave: "Leave a review", rvYours: "Your review", rvEdit: "Edit", rvTitle: "What clients say", rvCount: "{n} reviews", rvStars: ["Poor", "Meh", "OK", "Very good", "Perfect"], close: "Close",
       tooLate: "Too late to cancel online. Please call the shop.", cancelUntil: "Online cancellation up to {h}h before.",
       closed: "Online booking opens soon.", contact: "Meanwhile, reach us:", err: "Something went wrong. Please try again.", notFound: "Booking not found.",
       st: { CONFIRMED: "Confirmed", SCHEDULED: "Awaiting confirmation", CANCELLED: "Cancelled", COMPLETED: "Completed", NO_SHOW: "No-show" }, premium: "Premium",
@@ -79,14 +79,28 @@
   var svcName = function (s) { return lang() === "en" && s.en && s.en !== s.he ? s.en : s.he; };
 
   // Same on-device memory as the homepage booking form (shared keys, so returning customers are recognised everywhere).
+
+  // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
+  var ADDR = { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" };
+  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
+  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel";
+  function locBlock() {
+    var he = document.documentElement.lang !== "en";
+    return '<div class="loc-box"><p class="loc-t">📍 ' + (he ? ADDR.he : ADDR.en) + '</p><div class="loc-btns"><a class="loc-b" href="' + WAZE + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Waze" : "Waze") + '</a><a class="loc-b" href="' + GMAPS + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Google Maps" : "Google Maps") + '</a><button type="button" class="loc-b" data-copy-addr="' + (he ? ADDR.he : ADDR.en) + '">' + (he ? "העתקת כתובת" : "Copy address") + "</button></div></div>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy-addr]"); if (!b) return;
+    var v = b.getAttribute("data-copy-addr"), o = b.textContent, ok = function () { b.textContent = document.documentElement.lang === "en" ? "Copied ✓" : "הועתק ✓"; setTimeout(function () { b.textContent = o; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok).catch(function () { prompt("", v); }); else prompt("", v);
+  });
   var MEM = "castel.booking.me";
-  // MY CASTEL: this device's private key (issued by the system after a booking on this device or opening a booking link).
+  // MY il.cutzz: this device's private key (issued by the system after a booking on this device or opening a booking link).
   var DEV = "castel.booking.device", REF = "castel.ref";
   function readDev() { try { var d = localStorage.getItem(DEV); return d && /^[A-Za-z0-9_-]{30,64}$/.test(d) ? d : ""; } catch (e) { return ""; } }
   function saveDev(d) { try { if (d && /^[A-Za-z0-9_-]{30,64}$/.test(d)) localStorage.setItem(DEV, d); } catch (e) { /* private mode */ } }
   function readRef() { try { var v = JSON.parse(localStorage.getItem(REF) || "null"); return v && v.code && v.until > Date.now() ? v.code : ""; } catch (e) { return ""; } }
   var PORTAL = API.replace(/\/booking$/, "/portal"), ME_API = API.replace(/\/booking$/, "/me");
-  function claimDevice(token) { // a booking link proves who the customer is → this device can open MY CASTEL
+  function claimDevice(token) { // a booking link proves who the customer is → this device can open MY il.cutzz
     fetch(ME_API + "/claim", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ t: token, d: readDev() || undefined }) })
       .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.deviceToken) saveDev(d.deviceToken); }).catch(function () { /* optional */ });
   }
@@ -163,7 +177,7 @@
         '<span class="bp-svc-check" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></span></button>';
     }).join("") + (c.model ? modelCard() : "") + "</div>";
   }
-  // CASTEL MODEL EXPERIENCE: a separate application flow (owner approval), not a regular booking.
+  // il.cutzz MODEL: a separate application flow (owner approval), not a regular booking.
   function modelCard() {
     var he = lang() === "he";
     return '<a class="bp-svc model" href="/model/" style="grid-template-columns:112px 1fr"><span class="bp-svc-img"><img src="/images/hero-m.webp" alt="" loading="lazy" decoding="async"></span><span class="bp-svc-body">' +
@@ -234,7 +248,7 @@
     var L = t(), s = svcObj(), sl = slotObj() || { label: "" }, f = S.form;
     var who = "<dt>" + L.customer + "</dt><dd>" + esc(f.name) + "</dd><dt>" + L.phoneL + '</dt><dd><bdi dir="ltr">' + esc(f.phone) + "</bdi></dd>" + (f.notes ? "<dt>" + L.noteL + "</dt><dd>" + esc(f.notes) + "</dd>" : "");
     var h = head(S.me && !S.editing ? esc(L.hi.replace("{n}", f.name.split(" ")[0])) : L.h5, L.h5s) + summary(s, S.date, sl.label, sl.premium, who) +
-      '<div class="bp-edit"><span>' + (S.me ? L.savedDetails : "") + '</span><span><button type="button" class="bp-link" data-edit>' + L.editDetails + "</button>" + (S.me ? ' · <button type="button" class="bp-link" data-forget>' + L.notMe + "</button>" : "") + "</span></div></div>";
+      '<div class="bp-edit"><span>' + (S.me ? L.savedDetails : "") + '</span><span><button type="button" class="bp-link" data-edit>' + L.editDetails + "</button>" + (S.me ? ' · <button type="button" class="bp-link" data-forget>' + L.notMe + "</button>" : "") + "</span></div></div>" + locBlock();
     return h + '<div class="bp-confirm">' + (S.error ? '<p class="bp-err" role="alert">' + esc(S.error) + "</p>" : "") +
       '<button type="button" class="bp-btn" data-confirm' + (S.busy ? " disabled" : "") + ">" + (S.busy ? L.sending : L.confirm) + "</button>" +
       (S.me ? '<p class="bp-muted bp-small" style="margin:0;text-align:center">' + L.quickNote + "</p>" : "") + "</div>";
@@ -261,7 +275,7 @@
     var box = document.createElement("div");
     box.className = "bp-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "rvT");
     box.innerHTML = '<div class="bp-modal-card"><button type="button" class="bp-modal-x" data-x aria-label="' + L.close + '">✕</button>' +
-      '<p class="bp-modal-eye">CASTEL STUDIO</p><h2 id="rvT">' + L.rvAsk + "</h2><p class=\"bp-muted bp-small\">" + L.rvAskSub + "</p>" +
+      '<p class="bp-modal-eye">il.cutzz</p><h2 id="rvT">' + L.rvAsk + "</h2><p class=\"bp-muted bp-small\">" + L.rvAskSub + "</p>" +
       '<form novalidate><div class="bp-rate" role="radiogroup" aria-label="' + L.rvPick + '">' + [1, 2, 3, 4, 5].map(function (n) { return '<button type="button" role="radio" aria-checked="' + (cur.rating === n) + '" data-r="' + n + '" aria-label="' + n + " · " + L.rvStars[n - 1] + '">★</button>'; }).join("") + "</div>" +
       '<p class="bp-rate-lbl" aria-live="polite">' + (cur.rating ? L.rvStars[cur.rating - 1] : "&nbsp;") + "</p>" +
       '<label class="bp-field">' + L.rvText + '<textarea name="text" maxlength="600" rows="3">' + esc(cur.text) + "</textarea></label>" +
@@ -316,6 +330,7 @@
       if (S.styleAttached) h += '<p class="bp-muted bp-small" style="color:var(--gold2)">' + L.styleAttached + "</p>";
       h += '<div class="bp-row"><a class="bp-btn ghost sm" href="' + API + "/ics?t=" + encodeURIComponent(S.token) + '">' + L.cal + "</a>" + (m.google ? '<a class="bp-btn ghost sm" href="' + esc(m.google) + '" target="_blank" rel="noopener">' + L.google + "</a>" : "") +
         '<button type="button" class="bp-btn ghost sm" data-share-appt>' + L.shareAppt + "</button>" + (m.canCancel ? '<button type="button" class="bp-btn ghost sm bp-danger" data-cancel>' + L.cancel + "</button>" : "") + "</div>";
+      h += locBlock();
       h += '<div class="bp-row"><a class="bp-btn sm" href="/my/?booking=' + encodeURIComponent(S.token) + '">✦ ' + L.details + '</a></div><p class="bp-muted bp-small" style="margin-top:6px">' + L.detailsSub + "</p>";
       if (!m.canCancel) h += '<p class="bp-muted bp-small">' + L.cancelUntil.replace("{h}", Math.round(m.cancelNoticeMin / 60)) + "</p>";
       h += '<p class="bp-muted bp-small" style="margin:18px 0 0;text-align:start">' + L.save + '</p><div class="bp-linkbox"><input readonly dir="ltr" value="' + esc(link) + '"><button type="button" class="bp-btn ghost sm" data-copy>' + L.copy + "</button></div>";
@@ -383,7 +398,7 @@
     } else if (b.hasAttribute("data-share-appt") && S.manage) {
       // Only what and when — never the private link or personal details.
       var m2 = S.manage, txt = L.shareText.replace("{s}", m2.service ? svcName(m2.service) : "").replace("{d}", fmt(m2.date, { weekday: "short", day: "numeric", month: "numeric" })).replace("{t}", m2.time);
-      if (navigator.share) navigator.share({ title: "CASTEL STUDIO", text: txt }).catch(function () { /* cancelled */ });
+      if (navigator.share) navigator.share({ title: "il.cutzz", text: txt }).catch(function () { /* cancelled */ });
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = L.copied; });
     } else if (b.hasAttribute("data-review")) { openReview();
     } else if (b.hasAttribute("data-again")) {
@@ -459,7 +474,7 @@
     document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String(b.dataset.lang === l)); });
     document.querySelectorAll("[data-t]").forEach(function (el) { var k = el.getAttribute("data-t"); if (T[l][k]) el.textContent = T[l][k]; });
     document.querySelectorAll("[data-t-aria]").forEach(function (el) { el.setAttribute("aria-label", T[l][el.getAttribute("data-t-aria")]); });
-    document.title = T[l].title + " · CASTEL STUDIO";
+    document.title = T[l].title + " · il.cutzz";
     if (S.step === 4) readForm();
     render();
   }
@@ -472,7 +487,7 @@
       if (d.open && d.staff.length === 1) S.staff = d.staff[0].id;
       render(true);
       if (d.open) d.services.forEach(function (sv) { fetchDays(sv.id, S.staff); }); // prefetch: days and times are ready before the customer taps
-      // "Book again" / waitlist from MY CASTEL: the service (and maybe the day) is already chosen — the customer still picks and confirms.
+      // "Book again" / waitlist from MY il.cutzz: the service (and maybe the day) is already chosen — the customer still picks and confirms.
       var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date");
       if (d.open && qs && d.services.some(function (sv) { return sv.id === qs; })) {
         S.service = qs; loadDays(); go(2, "fwd");

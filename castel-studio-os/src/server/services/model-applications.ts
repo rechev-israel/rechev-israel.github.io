@@ -11,7 +11,7 @@ import { getExperience, uploadPhoto } from "./experience";
 import { availableDays, getSlots, hashManageToken, OCCUPYING } from "./online-booking";
 
 /**
- * CASTEL MODEL EXPERIENCE — hair-model applications.
+ * il.cutzz MODEL — hair-model applications.
  * - Free, 120 minutes, the barber chooses the cut.
  * - ONE model per calendar day (Asia/Jerusalem): enforced by a unique database index on (businessId, activeDay).
  * - A request is never an appointment: it holds two hours in the calendar until the owner approves (→ one
@@ -172,7 +172,7 @@ export async function approveModel(user: { id: string; businessId: string; role:
         if (clash || block) throw new ModelError("conflict");
         const staff = await tx.user.findFirst({ where: { businessId: user.businessId, isActive: true, acceptsBookings: true }, orderBy: { createdAt: "asc" }, select: { id: true } });
         const branch = await tx.branch.findFirst({ where: { businessId: user.businessId, isActive: true }, orderBy: { createdAt: "asc" }, select: { id: true } });
-        const created = await tx.appointment.create({ data: { businessId: user.businessId, branchId: branch?.id, customerId: a.customerId, serviceId: service.id, staffId: staff?.id ?? null, startsAt: a.startsAt, endsAt: a.endsAt, status: "CONFIRMED", price: 0, source: "model", notes: "CASTEL MODEL · מודליסט (התספורת בבחירת הספר)" } });
+        const created = await tx.appointment.create({ data: { businessId: user.businessId, branchId: branch?.id, customerId: a.customerId, serviceId: service.id, staffId: staff?.id ?? null, startsAt: a.startsAt, endsAt: a.endsAt, status: "CONFIRMED", price: 0, source: "model", notes: "il.cutzz MODEL · מודליסט (התספורת בבחירת הספר)" } });
         await tx.modelApplication.update({ where: { id: a.id }, data: { status: "APPROVED", appointmentId: created.id, holdId: null, decidedAt: new Date(), decidedById: user.id } });
         return created;
       }, { isolationLevel: Prisma.TransactionIsolationLevel.Serializable, timeout: 15_000 });

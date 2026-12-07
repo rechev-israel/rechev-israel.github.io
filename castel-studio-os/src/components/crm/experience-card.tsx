@@ -9,7 +9,7 @@ import { InlineAction } from "@/components/forms";
 import { Badge, Card, CardTitle } from "@/components/ui";
 
 
-/** MY CASTEL on the customer page: club progress, rewards, VIP, haircut preferences and the photos they shared. */
+/** MY il.cutzz on the customer page: club progress, rewards, VIP, haircut preferences and the photos they shared. */
 export async function ExperienceCard({ businessId, customerId, locale, canEdit, isOwner }: { businessId: string; customerId: string; locale: string; canEdit: boolean; isOwner: boolean }) {
   const he = locale === "he";
   const L = (h: string, e: string) => (he ? h : e);
@@ -27,10 +27,10 @@ export async function ExperienceCard({ businessId, customerId, locale, canEdit, 
   const refPhoto = profile?.photoId && !photos.some((p) => p.id === profile.photoId) ? profile.photoId : null;
   return (
     <Card className="mb-4 p-4">
-      <CardTitle action={<Link href="/experience" className="text-xs text-gold">MY CASTEL</Link>}>{L("חוויית לקוח", "Customer experience")}</CardTitle>
+      <CardTitle action={<Link href="/experience" className="text-xs text-gold">MY il.cutzz</Link>}>{L("חוויית לקוח", "Customer experience")}</CardTitle>
       <div className="grid gap-4 md:grid-cols-2">
         <section>
-          <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"><Gift size={14} className="text-gold" />CASTEL CLUB {!exp.club.enabled && <Badge>{L("כבוי", "Off")}</Badge>}</p>
+          <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"><Gift size={14} className="text-gold" />il.cutzz CLUB {!exp.club.enabled && <Badge>{L("כבוי", "Off")}</Badge>}</p>
           <div className="flex items-center gap-1" aria-label={`${club.inCard}/${club.required}`}>{Array.from({ length: club.required }, (_, i) => <span key={i} className={`h-2.5 flex-1 rounded-full ${i < club.inCard ? "bg-gold" : "bg-surface-2"}`} />)}</div>
           <p className="mt-1 text-xs text-muted">{L(`${club.visits} ביקורים שנספרים · עוד ${club.remaining} להטבה`, `${club.visits} qualifying visits · ${club.remaining} to go`)}</p>
           {rewards.length > 0 && <ul className="mt-2 space-y-1.5">{rewards.map((r) => (
@@ -39,7 +39,7 @@ export async function ExperienceCard({ businessId, customerId, locale, canEdit, 
                 {canEdit && r.status === "AVAILABLE" && <InlineAction action={setRewardStatusAction} fields={{ id: r.id, status: "REDEEMED" }} variant="primary">{L("מימוש", "Redeem")}</InlineAction>}</span></li>))}</ul>}
         </section>
         <section>
-          <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"><Crown size={14} className="text-gold" />CASTEL VIP {!exp.vip.enabled && <Badge>{L("כבוי", "Off")}</Badge>}</p>
+          <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"><Crown size={14} className="text-gold" />il.cutzz VIP {!exp.vip.enabled && <Badge>{L("כבוי", "Off")}</Badge>}</p>
           <div className="flex flex-wrap items-center gap-2 text-sm">
             <Badge tone={vipOn ? "gold" : "neutral"}>{vipOn ? `VIP · ${L("מאז", "since")} ${formatDate(vip!.since, locale)}` : L("לא חבר VIP", "Not VIP")}</Badge>
             {isOwner && <InlineAction action={setVipAction} fields={{ customerId, on: vipOn ? "0" : "1" }} variant={vipOn ? "ghost" : "secondary"} confirm={vipOn ? L("להסיר מ־VIP?", "Remove VIP?") : undefined}>{vipOn ? L("הסרה מ־VIP", "Remove VIP") : L("צירוף ל־VIP", "Make VIP")}</InlineAction>}
@@ -50,7 +50,7 @@ export async function ExperienceCard({ businessId, customerId, locale, canEdit, 
         {canEdit && (
           <section className="md:col-span-2">
             <p className="mb-1.5 flex items-center gap-1.5 text-sm font-medium"><Scissors size={14} className="text-gold" />{L("התספורת שלו (MY HAIRCUT)", "Haircut preferences (MY HAIRCUT)")}</p>
-            {!profile ? <p className="text-xs text-muted">{L("הלקוח עוד לא מילא פרופיל תספורת ב־MY CASTEL.", "No haircut profile yet.")}</p> : (
+            {!profile ? <p className="text-xs text-muted">{L("הלקוח עוד לא מילא פרופיל תספורת ב־MY il.cutzz.", "No haircut profile yet.")}</p> : (
               <div className="flex flex-wrap gap-4">
                 {refPhoto && <img src={`/api/admin/photos/${refPhoto}`} alt={L("תמונת רפרנס", "Reference photo")} className="h-28 w-24 rounded-xl border border-border object-cover" />}
                 <dl className="grid flex-1 grid-cols-2 gap-x-4 gap-y-1 text-sm sm:grid-cols-3">

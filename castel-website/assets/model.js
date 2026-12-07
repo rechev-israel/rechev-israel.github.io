@@ -1,5 +1,5 @@
 /* =====================================================================
-   CASTEL MODEL EXPERIENCE · בקשה להגיע כמודליסט
+   il.cutzz MODEL · בקשה להגיע כמודליסט
    זו בקשה, לא קביעת תור: הבקשה נשלחת לאישור אישי של הספר.
    מקום אחד בלבד בכל יום (נאכף בשרת ובמסד הנתונים), שעתיים, ללא עלות.
    ===================================================================== */
@@ -8,6 +8,20 @@
   var API = "https://castel-studio-delta.vercel.app/api/public/model";
   var root = document.querySelector("[data-castel-model]");
   if (!root) return;
+
+  // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
+  var ADDR = { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" };
+  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
+  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel";
+  function locBlock() {
+    var he = document.documentElement.lang !== "en";
+    return '<div class="loc-box"><p class="loc-t">📍 ' + (he ? ADDR.he : ADDR.en) + '</p><div class="loc-btns"><a class="loc-b" href="' + WAZE + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Waze" : "Waze") + '</a><a class="loc-b" href="' + GMAPS + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Google Maps" : "Google Maps") + '</a><button type="button" class="loc-b" data-copy-addr="' + (he ? ADDR.he : ADDR.en) + '">' + (he ? "העתקת כתובת" : "Copy address") + "</button></div></div>";
+  }
+  document.addEventListener("click", function (e) {
+    var b = e.target.closest && e.target.closest("[data-copy-addr]"); if (!b) return;
+    var v = b.getAttribute("data-copy-addr"), o = b.textContent, ok = function () { b.textContent = document.documentElement.lang === "en" ? "Copied ✓" : "הועתק ✓"; setTimeout(function () { b.textContent = o; }, 1800); };
+    if (navigator.clipboard) navigator.clipboard.writeText(v).then(ok).catch(function () { prompt("", v); }); else prompt("", v);
+  });
   var DEV = "castel.booking.device", MINE = "castel.models";
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   var lang = function () { return document.documentElement.lang === "en" ? "en" : "he"; };
@@ -18,10 +32,11 @@
 
   var T = {
     he: {
-      title: "מודליסט", intro: "חוויית ספרות יצירתית, בבחירת הספר.", steps: ["שירות", "יום", "שעה", "פרטים", "תמונות", "תנאים", "שליחה"], back: "חזרה", stepOf: "שלב {n} מתוך 7",
-      svcName: "מודליסט", svcBadge: "מקום אחד בלבד בכל יום", free: "ללא עלות", dur: "כשעתיים", pick: "אני רוצה להגיש בקשה",
-      desc: "פתוחים לשינוי? מחפשים מודליסטים לחוויית ספרות יצירתית וייחודית, שבה בחירת התספורת, הסגנון והעיצוב היא בידי הספר בלבד. ההשתתפות ללא עלות, אורכת כשעתיים ומותנית בהתאמה ובאישור אישי של הספר.",
-      conds: ["בחירת התספורת והסגנון היא בידי הספר בלבד.", "השירות אינו מיועד למי שמחפש תספורת ספציפית.", "יש להקצות שעתיים מלאות למפגש.", "חובה לצרף תמונות עדכניות של השיער.", "ניתן לקבל מודליסט אחד בלבד בכל יום.", "ההגעה מותנית באישור אישי של הספר."],
+      title: "מודליסט", intro: "il.cutzz MODEL · הספר בוחר, אתם סומכים.", steps: ["שירות", "תנאים", "יום", "שעה", "פרטים", "תמונות", "הערות", "אישור", "שליחה"], back: "חזרה", stepOf: "שלב {n} מתוך 9",
+      svcName: "il.cutzz MODEL", svcBadge: "מקום אחד בלבד בכל יום", free: "ללא עלות", dur: "כשעתיים", pick: "אני רוצה להגיש בקשה",
+      desc: "פתוחים לשינוי וסומכים על היצירתיות שלנו? הצטרפו לחוויית המודליסטים של il.cutzz. במסגרת החוויה, הספר בוחר את התספורת, הסגנון והעיצוב בהתאם לקונספט המקצועי שלו. ההשתתפות ללא עלות, אורכת כשעתיים ומותנית בהתאמה ובאישור אישי של הספר.",
+      conds: ["בחירת התספורת והסגנון היא בידי הספר בלבד.", "השירות אינו מיועד למי שמחפש תספורת ספציפית.", "יש להקצות שעתיים מלאות למפגש.", "חובה לצרף תמונות עדכניות של השיער.", "ניתן לקבל מודליסט אחד בלבד בכל יום.", "ההגעה מותנית באישור אישי של הספר.", "שליחת בקשה אינה מהווה אישור לתור."],
+      condsH: "תנאי ההשתתפות", condsOk: "קראתי, אפשר להמשיך", notesH: "הערות לספר", notesSub: "לא חובה",
       notRegular: "זו לא תספורת רגילה שבה בוחרים סגנון. הספר מחליט על התספורת.",
       h2: "בחירת יום", h2s: "ימים עם מקום פנוי למודליסט", h3: "בחירת שעה", h3s: "חלון של שעתיים רצופות", h4: "הפרטים שלך", h5: "תמונות השיער", h6: "התנאים", h7: "סיכום ושליחה",
       taken: "לא ניתן להגיש בקשת מודליסט נוספת ביום זה.", closedDay: "אין מודליסטים ביום הזה.", legendOpen: "יש מקום", legendTaken: "המקום נתפס", noDays: "כרגע אין ימים פנויים למודליסט. נסו שוב בהמשך.", off: "בקשות מודליסט סגורות כרגע.",
@@ -40,10 +55,11 @@
       e: { name: "נא למלא שם מלא.", phone: "מספר הטלפון לא תקין.", photos: "יש לצרף את שלוש התמונות.", terms: "יש לאשר את התנאים.", photo_consent: "יש לאשר את שמירת התמונות לבדיקה.", day_taken: "לא ניתן להגיש בקשת מודליסט נוספת ביום זה.", slot_taken: "השעה הזאת כבר לא פנויה. בחרו שעה אחרת.", day_closed: "אין מודליסטים ביום הזה.", too_big: "אחת התמונות גדולה מדי.", photo_invalid: "אחת התמונות אינה קובץ תמונה תקין.", limit: "הגעת למספר התמונות המקסימלי.", blocked: "לא ניתן להגיש בקשה אונליין. צרו קשר עם המספרה.", rate_limited: "יותר מדי ניסיונות. נסו שוב מאוחר יותר.", disabled: "בקשות מודליסט סגורות כרגע.", err: "משהו השתבש. נסו שוב." }
     },
     en: {
-      title: "Hair Model", intro: "A creative barbering experience, the barber's choice.", steps: ["Service", "Day", "Time", "Details", "Photos", "Terms", "Send"], back: "Back", stepOf: "Step {n} of 7",
-      svcName: "Hair Model", svcBadge: "Only one spot per day", free: "Free", dur: "About 2 hours", pick: "Apply",
-      desc: "Open to change? We're looking for hair models for a creative, unique barbering experience where the cut, style and finish are entirely the barber's choice. Free of charge, about two hours, subject to suitability and the barber's personal approval.",
-      conds: ["The cut and style are the barber's choice only.", "Not for anyone looking for a specific haircut.", "Allow a full two hours.", "Recent photos of your hair are required.", "Only one hair model per day.", "Subject to the barber's personal approval."],
+      title: "Hair Model", intro: "A creative barbering experience, the barber's choice.", steps: ["Service", "Terms", "Day", "Time", "Details", "Photos", "Notes", "Confirm", "Send"], back: "Back", stepOf: "Step {n} of 9",
+      svcName: "il.cutzz MODEL", svcBadge: "Only one spot per day", free: "Free", dur: "About 2 hours", pick: "Apply",
+      desc: "Open to change and trust our creativity? Join the il.cutzz hair-model experience. The barber chooses the cut, style and finish according to his professional concept. Free of charge, about two hours, subject to suitability and the barber's personal approval.",
+      conds: ["The cut and style are the barber's choice only.", "Not for anyone looking for a specific haircut.", "Allow a full two hours.", "Recent photos of your hair are required.", "Only one hair model per day.", "Subject to the barber's personal approval.", "Sending a request does not confirm an appointment."],
+      condsH: "Participation terms", condsOk: "I've read it, continue", notesH: "Notes for the barber", notesSub: "Optional",
       notRegular: "This is not a regular haircut where you choose the style. The barber decides.",
       h2: "Choose a day", h2s: "Days with a free model spot", h3: "Choose a time", h3s: "A two-hour window", h4: "Your details", h5: "Hair photos", h6: "Terms", h7: "Summary",
       taken: "Another hair-model request can't be submitted for this day.", closedDay: "No hair models on this day.", legendOpen: "Spot available", legendTaken: "Spot taken", noDays: "No free model days right now. Please check back later.", off: "Hair-model requests are closed right now.",
@@ -68,21 +84,29 @@
 
   var S = { step: 1, dir: "fwd", days: null, enabled: true, date: "", month: "", slots: null, start: null, label: "", info: "", form: { name: me.name || "", phone: me.phone || "", notes: "" }, photos: { front: "", side: "", back: "" }, terms: false, photoConsent: false, error: "", busy: false };
 
-  function prog() { var l = L(); return '<ol class="bp-prog" style="grid-template-columns:repeat(7,1fr)">' + l.steps.map(function (s, i) { var n = i + 1; return '<li class="' + (n < S.step ? "done" : n === S.step ? "cur" : "") + '">' + s + "</li>"; }).join("") + "</ol>"; }
+  function prog() { var l = L(); return '<ol class="bp-prog" style="grid-template-columns:repeat(9,1fr)">' + l.steps.map(function (s, i) { var n = i + 1; return '<li class="' + (n < S.step ? "done" : n === S.step ? "cur" : "") + '">' + s + "</li>"; }).join("") + "</ol>"; }
   function bar() { var l = L(); return '<div class="bp-bar">' + (S.step > 1 ? '<button type="button" class="bp-back" data-back><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>' + l.back + "</button>" : "<span></span>") + '<span class="bp-stepno">' + l.stepOf.replace("{n}", S.step) + "</span></div>"; }
   function head(h, sub) { return '<h2 class="bp-h" tabindex="-1">' + h + (sub ? "<small>" + sub + "</small>" : "") + "</h2>"; }
   function err() { return S.error ? '<p class="bp-err" role="alert">' + esc(S.error) + "</p>" : ""; }
 
-  function step1() {
+  function stepSvc() {
     var l = L();
     return head(l.svcName, "") + '<div class="bp-svc prem on" style="grid-template-columns:1fr;cursor:default" role="group"><span class="bp-svc-body"><span class="bp-badge">★ ' + l.svcBadge + "</span>" +
-      '<span class="bp-svc-name">CASTEL MODEL EXPERIENCE · ' + l.svcName + '</span><span class="bp-svc-desc">' + l.desc + "</span>" +
-      '<ul class="my-benefits" style="margin-top:8px">' + l.conds.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul>" +
+      '<span class="bp-svc-name">' + l.svcName + '</span><span class="bp-svc-desc">' + l.desc + "</span>" +
       '<p class="bp-note" style="margin-top:12px">' + l.notRegular + "</p>" +
       '<span class="bp-svc-meta"><span class="dur">' + l.dur + ' · 120 ' + (lang() === "he" ? "דק׳" : "min") + '</span><span class="price">' + l.free + "</span></span></span></div>" +
       '<div class="my-row"><button type="button" class="bp-btn" data-go2>' + l.pick + "</button></div>";
   }
-  function step2() {
+  function stepConds() {
+    var l = L();
+    return head(l.condsH, "") + '<ul class="my-benefits" style="margin-top:8px">' + l.conds.map(function (c) { return "<li>" + c + "</li>"; }).join("") + "</ul>" +
+      '<div class="my-row"><button type="button" class="bp-btn" data-go3>' + l.condsOk + "</button></div>";
+  }
+  function stepNotes() {
+    var l = L();
+    return head(l.notesH, l.notesSub) + '<form class="bp-form" id="mdNotes" novalidate><label class="bp-field">' + l.notes + '<textarea name="notes" maxlength="600" rows="4">' + esc(S.form.notes) + "</textarea></label>" + err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
+  }
+  function stepDate() {
     var l = L(), h = head(l.h2, l.h2s);
     if (S.days === null) return h + '<div class="bp-skel" style="height:330px"></div>';
     if (!S.enabled) return h + '<p class="bp-note">' + l.off + "</p>";
@@ -102,19 +126,19 @@
     }
     return h + '</div><div class="bp-legend"><span><i></i>' + l.legendOpen + '</span><span><i class="x"></i>' + l.legendTaken + "</span></div></div>";
   }
-  function step3() {
+  function stepTime() {
     var l = L(), h = head(l.h3, longDay(S.date) + " · " + l.h3s);
     if (S.slots === null) return h + '<div class="bp-skel" style="height:160px"></div>';
     if (!S.slots.length) return h + '<p class="bp-note">' + l.noTimes + "</p>";
     return h + err() + '<div class="bp-times" style="margin-top:16px">' + S.slots.map(function (x) { return '<button type="button" class="bp-time' + (S.start === x.start ? " on" : "") + '" data-start="' + x.start + '" data-label="' + x.label + '" dir="ltr">' + x.label + "</button>"; }).join("") + "</div>";
   }
-  function step4() {
+  function stepInfo() {
     var l = L(), f = S.form;
     return head(l.h4, "") + '<form class="bp-form" id="mdDetails" novalidate><label class="bp-field">' + l.name + '<input name="name" autocomplete="name" maxlength="80" value="' + esc(f.name) + '" required></label>' +
       '<label class="bp-field">' + l.phone + '<input name="phone" type="tel" inputmode="tel" autocomplete="tel" dir="ltr" maxlength="20" placeholder="050-0000000" value="' + esc(f.phone) + '" required></label>' +
-      '<label class="bp-field">' + l.notes + '<input name="notes" maxlength="600" value="' + esc(f.notes) + '"></label>' + err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
+err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
   }
-  function step5() {
+  function stepPhotos() {
     var l = L(), slot = function (k, label) {
       var v = S.photos[k];
       return '<div class="md-ph"><p class="md-ph-t">' + label + "</p>" + (v ? '<img src="' + v + '" alt="' + esc(label) + '">' : '<div class="md-ph-empty" aria-hidden="true">+</div>') +
@@ -124,20 +148,20 @@
     return head(l.h5, "") + '<p class="bp-note">' + l.photosIntro + '</p><div class="md-phs">' + slot("front", l.front) + slot("side", l.side) + slot("back", l.backV) + "</div>" + err() +
       '<button type="button" class="bp-btn" data-go6' + (ready ? "" : " disabled") + ">" + l.next + "</button>";
   }
-  function step6() {
+  function stepAccept() {
     var l = L();
     return head(l.h6, "") + '<form class="bp-form" id="mdTerms" novalidate><label class="bp-check"><input type="checkbox" name="terms"' + (S.terms ? " checked" : "") + "> <span>" + l.agree + "</span></label>" +
       '<label class="bp-check"><input type="checkbox" name="photoConsent"' + (S.photoConsent ? " checked" : "") + "> <span>" + l.photoConsent + "</span></label>" +
       '<p class="bp-muted bp-small" style="margin:0">' + l.notPublic + "</p>" + err() + '<button class="bp-btn" type="submit">' + l.next + "</button></form>";
   }
-  function step7() {
+  function stepSend() {
     var l = L();
     return head(l.h7, "") + '<div class="bp-sum"><dl class="bp-dl"><dt>' + l.sumService + "</dt><dd>" + l.svcName + "</dd><dt>" + l.sumDate + "</dt><dd>" + esc(longDay(S.date)) + "</dd><dt>" + l.sumTime + '</dt><dd><bdi dir="ltr">' + esc(S.label) + "</bdi></dd><dt>" + l.sumDur + "</dt><dd>" + l.dur + "</dd><dt>" + l.sumName + "</dt><dd>" + esc(S.form.name) + "</dd><dt>" + l.sumPhone + '</dt><dd><bdi dir="ltr">' + esc(S.form.phone) + "</bdi></dd><dt>" + l.sumPhotos + "</dt><dd>" + l.photosOk + "</dd><dt>" + l.sumPrice + '</dt><dd class="price">' + l.free + "</dd></dl></div>" +
       '<p class="bp-note">' + l.notConfirmed + "</p>" + err() + '<div class="bp-confirm"><button type="button" class="bp-btn" data-submit' + (S.busy ? " disabled" : "") + ">" + (S.busy ? l.sending : l.submit) + "</button></div>";
   }
 
   function render(animate) {
-    var steps = [null, step1, step2, step3, step4, step5, step6, step7];
+    var steps = [null, stepSvc, stepConds, stepDate, stepTime, stepInfo, stepPhotos, stepNotes, stepAccept, stepSend];
     root.innerHTML = prog() + '<section class="bp-panel' + (animate && !reduce ? " in-" + S.dir : "") + '">' + bar() + steps[S.step]() + "</section>";
   }
   function go(n, dir) { S.step = n; S.dir = dir; S.error = ""; render(true); window.scrollTo({ top: Math.max(0, root.getBoundingClientRect().top + window.pageYOffset - 70), behavior: reduce ? "auto" : "smooth" }); }
@@ -147,14 +171,14 @@
       S.enabled = !!d.enabled; S.days = d.days || [];
       var want = new URLSearchParams(location.search).get("date"), firstOpen = S.days.filter(function (x) { return x.status === "open"; })[0];
       S.month = (want && S.days.some(function (x) { return x.date === want; }) ? want : firstOpen ? firstOpen.date : (S.days[0] || {}).date || "").slice(0, 7);
-      if (S.step === 2) render();
-    }).catch(function () { S.enabled = false; S.days = []; if (S.step === 2) render(); });
+      if (S.step === 3) render();
+    }).catch(function () { S.enabled = false; S.days = []; if (S.step === 3) render(); });
   }
   function loadSlots() {
     S.slots = null; S.start = null;
     fetch(API + "?date=" + S.date, { cache: "no-store" }).then(function (r) { return r.json().then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); })
-      .then(function (d) { S.slots = d.slots || []; if (S.step === 3) render(); })
-      .catch(function (e) { S.slots = []; S.error = L().e[e.message] || ""; if (S.step === 3) render(); });
+      .then(function (d) { S.slots = d.slots || []; if (S.step === 4) render(); })
+      .catch(function (e) { S.slots = []; S.error = L().e[e.message] || ""; if (S.step === 4) render(); });
   }
   function resize(file) {
     return new Promise(function (resolve, reject) {
@@ -175,12 +199,13 @@
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     var l = L();
     if (b.hasAttribute("data-back")) go(S.step - 1, "back");
-    else if (b.hasAttribute("data-go2")) { go(2, "fwd"); if (S.days === null) loadDays(); }
+    else if (b.hasAttribute("data-go2")) go(2, "fwd");
+    else if (b.hasAttribute("data-go3")) { go(3, "fwd"); if (S.days === null) loadDays(); }
     else if (b.classList.contains("bp-mnav")) { if (b.dataset.month) { S.month = b.dataset.month; render(); } }
     else if (b.dataset.taken) { S.info = l.taken; render(); }
-    else if (b.dataset.date) { S.info = ""; S.date = b.dataset.date; loadSlots(); setTimeout(function () { go(3, "fwd"); }, reduce ? 0 : 120); }
-    else if (b.dataset.start) { S.start = Number(b.dataset.start); S.label = b.dataset.label; go(4, "fwd"); }
-    else if (b.hasAttribute("data-go6")) { if (!(S.photos.front && S.photos.side && S.photos.back)) { S.error = l.e.photos; render(); return; } go(6, "fwd"); }
+    else if (b.dataset.date) { S.info = ""; S.date = b.dataset.date; loadSlots(); setTimeout(function () { go(4, "fwd"); }, reduce ? 0 : 120); }
+    else if (b.dataset.start) { S.start = Number(b.dataset.start); S.label = b.dataset.label; go(5, "fwd"); }
+    else if (b.hasAttribute("data-go6")) { if (!(S.photos.front && S.photos.side && S.photos.back)) { S.error = l.e.photos; render(); return; } go(7, "fwd"); }
     else if (b.hasAttribute("data-submit")) submit();
   });
   root.addEventListener("change", function (e) {
@@ -191,15 +216,17 @@
   root.addEventListener("submit", function (e) {
     e.preventDefault(); var f = e.target, l = L();
     if (f.id === "mdDetails") {
-      S.form = { name: f.name.value.trim(), phone: f.phone.value.trim(), notes: f.notes.value.trim() };
+      S.form = { name: f.name.value.trim(), phone: f.phone.value.trim(), notes: S.form.notes };
       if (S.form.name.length < 2) { S.error = l.e.name; render(); return; }
       if (S.form.phone.replace(/\D/g, "").length < 9) { S.error = l.e.phone; render(); return; }
-      go(5, "fwd");
+      go(6, "fwd");
+    } else if (f.id === "mdNotes") {
+      S.form.notes = f.notes.value.trim(); go(8, "fwd");
     } else if (f.id === "mdTerms") {
       S.terms = f.terms.checked; S.photoConsent = f.photoConsent.checked;
       if (!S.terms) { S.error = l.e.terms; render(); return; }
       if (!S.photoConsent) { S.error = l.e.photo_consent; render(); return; }
-      go(7, "fwd");
+      go(9, "fwd");
     }
   });
 
@@ -220,7 +247,7 @@
       })
       .catch(function (x) {
         sending = false; S.busy = false; S.error = l.e[x.message] || l.e.err;
-        if (x.message === "day_taken" || x.message === "slot_taken") { go(x.message === "day_taken" ? 2 : 3, "back"); S.error = l.e[x.message]; if (x.message === "day_taken") loadDays(); else loadSlots(); }
+        if (x.message === "day_taken" || x.message === "slot_taken") { go(x.message === "day_taken" ? 3 : 4, "back"); S.error = l.e[x.message]; if (x.message === "day_taken") loadDays(); else loadSlots(); }
         render();
       });
   }
@@ -231,7 +258,7 @@
     fetch(API + "?t=" + encodeURIComponent(token), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : Promise.reject(); }).then(function (a) {
       var h = '<div class="bp-done">' + (fresh ? '<div class="bp-ok"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div><h2>' + l.okTitle + '</h2><p class="bp-muted" style="max-width:520px;margin:10px auto 0">' + l.okBody + "</p>" : "<h2>" + l.statusT + "</h2>") +
         '<div class="bp-sum"><dl class="bp-dl"><dt>' + l.sumService + "</dt><dd>" + l.svcName + "</dd><dt>" + l.sumDate + "</dt><dd>" + esc(longDay(a.date)) + "</dd><dt>" + l.sumTime + '</dt><dd><bdi dir="ltr">' + esc(a.time) + "</bdi></dd><dt>" + l.sumDur + "</dt><dd>" + l.dur + "</dd><dt>" + l.statusT + '</dt><dd><span class="bp-st lv-' + (a.status === "APPROVED" ? "ready" : a.status === "PENDING_APPROVAL" ? "delay" : "x") + '">' + esc(l.st[a.status] || a.status) + "</span></dd></dl></div>";
-      if (a.status === "APPROVED") h += '<p class="bp-note" style="text-align:start">' + l.approvedNote + "</p>";
+      if (a.status === "APPROVED") h += '<p class="bp-note" style="text-align:start">' + l.approvedNote + "</p>" + locBlock();
       if (a.reason) h += '<p class="bp-note" style="text-align:start"><b>' + l.reason + ":</b> " + esc(a.reason) + "</p>";
       if (a.alt) h += '<div class="bp-note" style="text-align:start"><b>' + l.altT + ":</b> " + esc(longDay(a.alt.date)) + ' · <bdi dir="ltr">' + esc(a.alt.time) + '</bdi></div><div class="bp-row"><a class="bp-btn sm" href="/model/?date=' + esc(a.alt.date) + '">' + l.applyAlt + "</a></div>";
       h += '<div class="bp-row"><a class="bp-btn sm" href="/my/">' + l.myArea + "</a>" + (a.canCancel ? '<button type="button" class="bp-btn ghost sm bp-danger" data-cancel-app>' + l.cancel + "</button>" : '<a class="bp-btn ghost sm" href="/model/">' + l.newApp + "</a>") + "</div>" +
@@ -257,5 +284,5 @@
 
   var tok = new URLSearchParams(location.search).get("t");
   if (tok && /^[A-Za-z0-9_-]{20,64}$/.test(tok)) applyLang(lang());
-  else { applyLang(lang()); if (new URLSearchParams(location.search).get("date")) { go(2, "fwd"); } loadDays(); }
+  else { applyLang(lang()); if (new URLSearchParams(location.search).get("date")) { go(3, "fwd"); } loadDays(); }
 })();

@@ -1,5 +1,5 @@
 /* =====================================================================
-   CASTEL STUDIO · מתנה בסטייל (כרטיסי מתנה)
+   il.cutzz · מתנה בסטייל (כרטיסי מתנה)
    אין תשלום באתר: הבקשה נשלחת למספרה, המספרה גובה בדרך שלה ומאשרת,
    ורק אז נוצר קוד מימוש. הקונה רואה את הכרטיס בקישור הפרטי שלו.
    ===================================================================== */
@@ -17,7 +17,7 @@
 
   function card(g) {
     var val = g.kind === "service" ? esc(g.serviceName) : "₪" + g.amount;
-    return '<div class="gf-card ' + esc(g.design) + '"><div style="display:flex;justify-content:space-between;align-items:center"><span class="gf-sub">CASTEL STUDIO · GIFT</span><span class="gf-sub">' + (ST[g.status] || "") + "</span></div>" +
+    return '<div class="gf-card ' + esc(g.design) + '"><div style="display:flex;justify-content:space-between;align-items:center"><span class="gf-sub">il.cutzz · GIFT</span><span class="gf-sub">' + (ST[g.status] || "") + "</span></div>" +
       '<div><p class="my-muted" style="margin:0">מתנה עבור ' + esc(g.recipientName) + '</p><p class="gf-val">' + val + "</p>" + (g.message ? '<p class="my-muted" style="margin:6px 0 0">״' + esc(g.message) + "״</p>" : "") + "</div>" +
       '<div style="display:flex;justify-content:space-between;align-items:flex-end;gap:10px"><span class="gf-code">' + (g.code ? esc(g.code) : "קוד יופיע אחרי אישור התשלום") + "</span>" + (g.expiresAt ? '<span class="my-muted" style="font-size:12px">בתוקף עד ' + esc(g.expiresAt.split("-").reverse().join(".")) + "</span>" : "") + "</div></div>";
   }
@@ -32,8 +32,8 @@
         '<p class="my-muted" style="margin-top:10px;font-size:12px">שמרו את הקישור הזה: זה הכרטיס שלכם.</p>';
       var sh = root.querySelector("[data-share]");
       if (sh) sh.addEventListener("click", function () {
-        var text = "קיבלת מתנה מ־CASTEL STUDIO 🎁 " + (g.kind === "service" ? g.serviceName : "₪" + g.amount) + " · קוד: " + g.code + (g.expiresAt ? " · בתוקף עד " + g.expiresAt.split("-").reverse().join(".") : "");
-        if (navigator.share) navigator.share({ title: "CASTEL STUDIO", text: text }).catch(function () { /* cancelled */ });
+        var text = "קיבלת מתנה מ־il.cutzz 🎁 " + (g.kind === "service" ? g.serviceName : "₪" + g.amount) + " · קוד: " + g.code + (g.expiresAt ? " · בתוקף עד " + g.expiresAt.split("-").reverse().join(".") : "");
+        if (navigator.share) navigator.share({ title: "il.cutzz", text: text }).catch(function () { /* cancelled */ });
         else if (navigator.clipboard) navigator.clipboard.writeText(text).then(function () { sh.textContent = "הועתק ✓"; });
       });
     }).catch(function () { root.innerHTML = '<p class="bp-err">הכרטיס לא נמצא.</p>'; });

@@ -9,7 +9,7 @@ import {
 import { sendPush } from "@/server/notify/push";
 
 /**
- * MY CASTEL — customer experience programs, built on the existing customers and appointments
+ * MY il.cutzz — customer experience programs, built on the existing customers and appointments
  * (no second customer database). All programs are off until the owner turns them on.
  */
 
@@ -31,7 +31,7 @@ export async function saveExperience(businessId: string, section: Section, value
   return v;
 }
 
-// ───────── CASTEL CLUB ─────────
+// ───────── il.cutzz CLUB ─────────
 
 async function visitRows(customerId: string) {
   const appts = await db.appointment.findMany({ where: { customerId, status: "COMPLETED" }, select: { status: true, startsAt: true, notes: true, service: { select: { premiumOnly: true } } } });
@@ -54,7 +54,7 @@ export async function syncClub(businessId: string, customerId: string, club: Clu
   return { visits, ...progress };
 }
 
-// ───────── CASTEL VIP ─────────
+// ───────── il.cutzz VIP ─────────
 
 export async function syncVip(businessId: string, customerId: string, vip: Vip, visits: number) {
   if (!vip.enabled || !vip.autoEnabled || visits < vip.autoMinVisits) return;
@@ -67,7 +67,7 @@ export async function isVip(customerId: string, vip: Vip) {
   return m?.status === "ACTIVE";
 }
 
-// ───────── CASTEL FRIENDS ─────────
+// ───────── il.cutzz FRIENDS ─────────
 
 export async function ensureReferralCode(businessId: string, customerId: string) {
   const existing = await db.referralCode.findUnique({ where: { customerId } });
@@ -247,7 +247,7 @@ export async function findWaitlistMatch(businessId: string, e: { serviceId: stri
 
 /**
  * Runs with the business heartbeat: expires past entries, marks booked ones, and when a matching time opens,
- * tells the customer (in MY CASTEL, and by WhatsApp only if they asked and the channel is really connected)
+ * tells the customer (in MY il.cutzz, and by WhatsApp only if they asked and the channel is really connected)
  * and the owner. VIP customers are handled first when the owner enabled VIP priority.
  */
 export async function waitlistTick(businessId: string, now = new Date()) {
@@ -270,13 +270,13 @@ export async function waitlistTick(businessId: string, now = new Date()) {
     const [y, m, d] = match.date.split("-");
     const when = `${d}.${m} ${match.label}`;
     const title = `התפנה תור לרשימת ההמתנה: ${e.customer.firstName}`;
-    await db.notification.create({ data: { businessId, kind: "waitlist", level: "info", title, body: `${when} · הלקוח יכול לקבוע ב־MY CASTEL`, link: `/crm/${e.customerId}`, entityId: e.id, dedupeKey: `waitlist:${e.id}:${match.date}:${match.start}` } }).catch(() => null);
+    await db.notification.create({ data: { businessId, kind: "waitlist", level: "info", title, body: `${when} · הלקוח יכול לקבוע ב־MY il.cutzz`, link: `/crm/${e.customerId}`, entityId: e.id, dedupeKey: `waitlist:${e.id}:${match.date}:${match.start}` } }).catch(() => null);
     const owners = await db.user.findMany({ where: { businessId, isActive: true, role: { in: ["OWNER", "MANAGER"] } }, select: { id: true } });
     await sendPush(businessId, owners.map((o) => o.id), { title, body: when, url: `/crm/${e.customerId}`, tag: `waitlist-${e.id}` }).catch(() => null);
     if (e.notify === "whatsapp") {
       const { draftMessage } = await import("@/server/comms/messages");
       await draftMessage({ businessId, channel: "WHATSAPP", customerId: e.customerId, purpose: "transactional", auto: true,
-        body: `היי {{name}}, התפנה תור ב־CASTEL STUDIO שמתאים לרשימת ההמתנה שלך: ${when}. לקביעה מהירה נכנסים ל־MY CASTEL באתר. התור לא שמור עד שקובעים 🙏` }).catch((err) => logger.error("waitlist.message_failed", { err: String(err) }));
+        body: `היי {{name}}, התפנה תור ב־il.cutzz שמתאים לרשימת ההמתנה שלך: ${when}. לקביעה מהירה נכנסים ל־MY il.cutzz באתר. התור לא שמור עד שקובעים 🙏` }).catch((err) => logger.error("waitlist.message_failed", { err: String(err) }));
     }
   }
   return notified;
@@ -285,8 +285,8 @@ export async function waitlistTick(businessId: string, now = new Date()) {
 // ───────── Smart reminders ─────────
 
 const REMINDER_BODY = {
-  h24: "היי {{name}}, תזכורת לתור שלך מחר {{date}} בשעה {{time}} ב־CASTEL STUDIO ({{service}}). צריך לשנות? אפשר דרך MY CASTEL באתר.",
-  h2: "היי {{name}}, נתראה היום בשעה {{time}} ב־CASTEL STUDIO ({{service}}) ✂️",
+  h24: "היי {{name}}, תזכורת לתור שלך מחר {{date}} בשעה {{time}} ב־il.cutzz ({{service}}). צריך לשנות? אפשר דרך MY il.cutzz באתר.",
+  h2: "היי {{name}}, נתראה היום בשעה {{time}} ב־il.cutzz ({{service}}) ✂️",
 };
 
 /**

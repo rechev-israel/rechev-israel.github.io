@@ -76,7 +76,7 @@ export async function draftMessage(input: DraftInput) {
   const lead = input.leadId ? await db.lead.findFirst({ where: { id: input.leadId, businessId: input.businessId } }) : null;
   const student = input.studentId ? await db.student.findFirst({ where: { id: input.studentId, businessId: input.businessId } }) : null;
   const name = customer?.firstName ?? lead?.name?.split(/\s+/)[0] ?? student?.firstName ?? "";
-  const vars = { business: "CASTEL STUDIO", name, ...input.vars };
+  const vars = { business: "il.cutzz", name, ...input.vars };
   const body = renderTemplate(input.body ?? tpl?.body ?? "", vars);
   if (!body) throw new Error("empty message body");
   const decision = contactDecision({ channel: input.channel, purpose, customer, lead, student });
@@ -201,7 +201,7 @@ export async function commsTick(businessId: string) {
     ensured.add(businessId);
   }
   await flushDueMessages(20).catch(() => null);
-  // MY CASTEL heartbeat: waitlist matches and 24h/2h reminders (both do nothing until the owner turns them on / customers join).
+  // MY il.cutzz heartbeat: waitlist matches and 24h/2h reminders (both do nothing until the owner turns them on / customers join).
   const exp = await import("@/server/services/experience");
   await exp.waitlistTick(businessId).catch(() => 0);
   await exp.reminderTick(businessId).catch(() => 0);

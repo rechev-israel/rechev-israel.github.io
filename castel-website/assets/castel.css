@@ -997,3 +997,17 @@ html[dir="ltr"] .acc-sheet { transform: translateX(100%); }
 
 .acc-more { margin: 12px 0 0; text-align: center; font-size: 14px; color: var(--muted); }
 .acc-more a { color: var(--gold); text-decoration: underline; text-underline-offset: 4px; }
+
+/* ── il.cutzz wordmark (exact lowercase spelling, never uppercased) ── */
+.ilc, .wm { text-transform: none !important; }
+.wm { font-family: var(--serif); font-weight: 400; letter-spacing: .04em; color: var(--ivory); direction: ltr; unicode-bidi: isolate; white-space: nowrap; }
+.wm i { font-style: normal; color: var(--gold); }
+.logo .wm { font-size: 28px; line-height: 1; }
+.wm-xl { font-size: clamp(64px, 16vw, 168px); line-height: .9; display: inline-block; }
+.wm-lg { font-size: clamp(48px, 8vw, 96px); line-height: 1; display: block; margin-bottom: 8px; }
+.loader-wm { margin: 0 0 18px; font-family: var(--serif); font-size: 54px; letter-spacing: .04em; color: var(--ivory); text-align: center; direction: ltr; }
+.loader-wm i { font-style: normal; color: var(--gold); }
+@media (max-width: 520px) { .logo .wm { font-size: 24px; } }
+.loc-card { border-color: var(--hair) !important; background: radial-gradient(120% 120% at 100% 0%, rgba(198,164,119,.10), transparent 55%); }
+.loc-sub { margin: 4px 0 0; color: var(--muted); font-size: 14px; }
+.loc-row { flex-wrap: wrap; gap: 10px; margin-top: 16px; }
