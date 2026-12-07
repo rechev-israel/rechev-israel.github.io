@@ -6,7 +6,9 @@
   var API = "https://castel-studio-delta.vercel.app/api/public/booking/status";
   var box = document.getElementById("liveShop"), arr = document.getElementById("arrInfo");
   if (!box && !arr) return;
-  var data = null;
+  var data = null, me = null, PORTAL = API.replace("/booking/status", "/portal");
+  function device() { try { var d = localStorage.getItem("castel.booking.device"); return d && /^[A-Za-z0-9_-]{30,64}$/.test(d) ? d : ""; } catch (e) { return ""; } }
+  function firstSeen() { try { return localStorage.getItem("castel.firstVisitHint") === "x"; } catch (e) { return true; } }
   var he = function () { return document.documentElement.lang !== "en"; };
   var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); };
   function today(offset) { var d = new Date(Date.now() + (offset || 0) * 864e5); return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Jerusalem" }).format(d); }
@@ -18,9 +20,22 @@
     return d + (h ? " ב־" : " at ") + time;
   }
   function link(x) { return "/book/?service=" + encodeURIComponent(x.serviceId) + "&date=" + encodeURIComponent(x.date); }
+  // One personal line (known device) or one first-visit hint (new visitor). Nothing more, booking stays first.
+  function personal() {
+    var h = he();
+    if (me) {
+      var hi = (h ? "שלום" : "Hi") + (me.firstName ? " " + esc(me.firstName) : "");
+      if (me.next) return '<a class="lv-me" href="/my/"><b>' + hi + "</b><span>" + (h ? "התור הבא שלך: " : "Your next appointment: ") + esc(when(me.next.date, me.next.time)) + "</span></a>";
+      if (me.nextCut && me.nextCut.due) return '<a class="lv-me" href="/book/"><b>' + hi + "</b><span>" + (h ? "עברו " + me.nextCut.weeksSince + " שבועות מהתספורת האחרונה. אולי הגיע הזמן להתחדש?" : "It's been " + me.nextCut.weeksSince + " weeks since your last cut. Time for a fresh one?") + "</span></a>";
+      return '<a class="lv-me" href="/my/"><b>' + hi + "</b><span>MY il.cutzz</span></a>";
+    }
+    if (!device() && !firstSeen()) return '<p class="lv-first"><b>' + (h ? "ביקור ראשון?" : "First visit?") + "</b> " + (h ? "בוחרים שירות, בוחרים שעה פנויה, ומקבלים אישור. אנחנו ביריחו 11, אשקלון." : "Pick a service, pick a free time, get a confirmation. We're at Yericho 11, Ashkelon.") + ' <button type="button" class="lv-x" data-lv-x aria-label="' + (h ? "סגירה" : "Close") + '">✕</button></p>';
+    return "";
+  }
   function render() {
-    if (!data) return;
-    var h = he(), b = data.business, out = "";
+    if (!data && !me) return;
+    var h = he(), b = data && data.business, out = personal();
+    if (!data) { if (box) { box.innerHTML = out; box.hidden = !out; } return; }
     if (b) {
       var label = { open: h ? "פתוח עכשיו" : "Open now", closed: h ? "סגור כרגע" : "Closed now", vacation: h ? "בחופשה" : "On vacation", opening_soon: h ? "פתיחה בקרוב" : "Opening soon" }[b.status];
       var sub = b.status === "open" && b.until ? (h ? "עד " : "until ") + b.until.time
@@ -41,6 +56,9 @@
       arr.hidden = !rows.length;
     }
   }
+  if (box) box.addEventListener("click", function (e) { if (e.target.closest("[data-lv-x]")) { try { localStorage.setItem("castel.firstVisitHint", "x"); } catch (x) { /* ignore */ } render(); } });
+  if (device()) fetch(PORTAL, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ action: "glance", device: device() }) })
+    .then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && !d.error) { me = d; render(); } }).catch(function () { /* optional */ });
   fetch(API, { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { data = d; render(); }).catch(function () { /* the page works without it */ });
   // re-render on language switch
   new MutationObserver(render).observe(document.documentElement, { attributes: true, attributeFilter: ["lang"] });

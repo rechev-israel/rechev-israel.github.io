@@ -70,4 +70,23 @@ Migration `20261211090000_arrival` (Appointment.onTheWayAt / arrivedAt, Experien
 - [x] 7.12 VIP early access: owner sets "earlyAccessDays" in Experience → VIP; VIP devices see extra booking days. 0 = off.
 Tests: tests/booking-plus.test.ts.
 
-### Phases 4–8 — not started
+### Phase 4 — Personal customer experience: DONE (local, 2026-12-07)
+Migration `20261213090000_personal` (additive: HaircutProfile.hair/goals, CustomerPhoto.kind/styleName/appointmentId, Appointment.rating*, Customer.reminderPrefs, new ConsultationRequest). Service `src/server/services/personal.ts`, tests `tests/personal.test.ts` (7).
+- [x] 9.1 Personalised homepage: one line for known devices (first name + next appointment, or the next-haircut hint) via portal `glance`; MY home already had greeting / countdown / suggestion / club / notifications
+- [x] 9.2 First visit: welcome card in MY (3 steps, services, location, optional hair setup) + dismissible one-line hint on the homepage. Nothing blocks booking.
+- [x] 9.3 Hair profile (type / thickness / length / liked styles / products / styling), editable and deletable; 9.4 goals with progress log + done (no growth promises)
+- [x] 9.5 Wishlist: photos tagged "רשימת משאלות" with style name, note, favourite, "attach to next appointment" (reuses the special-request flow)
+- [x] 9.6 Style match = existing /style/ finder, results can now be saved to "liked styles"; 9.7 Style Battle tab on /style/
+- [x] 9.8 Haircut replay: "אותה תספורת שוב" on completed visits → booking with service preselected + an editable note for the barber
+- [x] 9.9 Journey timeline + 9.10 transformation strip (real visits, own photos, private ratings, goals — nothing invented)
+- [x] 9.11 Before & after slider (draggable, keyboard-accessible range) from the customer's own photos tagged before/after; private
+- [x] 9.12 Private haircut rating per completed visit (overall, style, private note, next-time preference) — never published, separate from public reviews
+- [x] 9.13 Digital hair passport + 9.14 customer card (name, level VIP / club / customer, visits, stamps, benefits, member no. "ILC-xxxxxxxx" derived one-way from the id — not a credential)
+- [x] 9.15 il.cutzz WRAPPED (year / last 6 months / all time) from real completed visits; share image has no name / phone / photos
+- [x] 10.1 Care routine from the hair profile (general guidance, product *types* only, no brands / prices / medical claims)
+- [x] 10.2 Next-haircut guidance (own average gap, chosen interval, or a labelled 4-week rule of thumb); never books
+- [x] 10.3 Optional reminder (off by default) shown in MY only when due and nothing is booked — no SMS / WhatsApp (needs approval)
+- [x] 10.4 Personal consultation: question + optional photos (private, shared with the shop only) → owner page /consultations (new sidebar item "ייעוץ אישי"), answer appears in MY + notification. Max 3 open, rate-limited.
+- Test infra: vitest now runs DB test files one at a time (integration.test.ts truncates the shared DB; earlier files only passed by timing).
+
+### Phases 5–8 — not started

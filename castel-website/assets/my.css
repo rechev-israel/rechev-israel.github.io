@@ -221,3 +221,63 @@
 .gf-designs span { display: block; height: 54px; border: 1px solid var(--line); }
 .gf-designs input:checked + span { outline: 2px solid var(--gold); outline-offset: 2px; }
 .gf-designs input:focus-visible + span { outline: 2px solid var(--ivory); }
+
+/* ───────── Phase 4 — personal experience ───────── */
+.sr-only { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.my-welcome h3, .my-nextcut h3 { font-weight: 300; font-size: 21px; line-height: 1.4; margin: 4px 0 8px; }
+.my-steps { margin: 10px 0 14px; padding-inline-start: 22px; display: grid; gap: 6px; color: var(--text); }
+.my-steps li::marker { color: var(--gold2); font-family: var(--serif); }
+.my-nextcut { border-color: var(--hair); margin-bottom: 14px; }
+.my-answer { margin-top: 8px; padding: 10px 12px; border-inline-start: 2px solid var(--gold); background: rgba(198,164,119,.06); }
+.my-answer p:last-child { margin: 4px 0 0; white-space: pre-wrap; }
+.my-routine dd { margin-bottom: 10px; }
+/* before & after slider */
+.my-ba { position: relative; aspect-ratio: 4/5; max-width: 420px; overflow: hidden; border: 1px solid var(--line); background: #0b0a09; user-select: none; }
+.my-ba img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.my-ba-top { position: absolute; inset: 0; clip-path: inset(0 0 0 var(--ba)); }
+[dir="rtl"] .my-ba-top { clip-path: inset(0 var(--ba) 0 0); }
+.my-ba::after { content: ""; position: absolute; top: 0; bottom: 0; inset-inline-start: var(--ba); width: 2px; background: var(--gold2); box-shadow: 0 0 12px rgba(0,0,0,.6); pointer-events: none; }
+.my-ba-l, .my-ba-r { position: absolute; top: 10px; padding: 3px 8px; font-size: 11px; letter-spacing: .14em; text-transform: uppercase; background: rgba(0,0,0,.55); color: #f3eadb; }
+.my-ba-l { inset-inline-start: 10px; } .my-ba-r { inset-inline-end: 10px; }
+.my-ba input[type=range] { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; margin: 0; }
+[dir="rtl"] .my-ba input[type=range] { direction: rtl; }
+/* star picker */
+.my-starpick { display: flex; gap: 6px; direction: ltr; justify-content: flex-end; }
+.my-starpick label { cursor: pointer; font-size: 30px; line-height: 1; color: var(--line); }
+.my-starpick input { position: absolute; opacity: 0; width: 1px; height: 1px; }
+.my-starpick label:has(input:checked) span, .my-starpick label:has(~ label input:checked) span { color: var(--gold2); }
+.my-starpick input:focus-visible + span { outline: 1px solid var(--gold); outline-offset: 3px; }
+/* customer card */
+.my-ccard { position: relative; padding: 22px; border: 1px solid var(--hair); background: linear-gradient(135deg, #1b1712, #0c0b09 60%, #17130e); aspect-ratio: 1.586; max-width: 420px; display: flex; flex-direction: column; justify-content: space-between; }
+.my-ccard.vip { border-color: var(--gold); box-shadow: 0 0 0 1px rgba(198,164,119,.25) inset; }
+.my-ccard-top { display: flex; justify-content: space-between; align-items: center; font-family: var(--serif); font-size: 24px; color: #e9d8bd; }
+.my-ccard-lvl { font-family: "Manrope", sans-serif; font-size: 11px; letter-spacing: .2em; text-transform: uppercase; color: var(--gold2); border: 1px solid var(--hair); padding: 4px 8px; }
+.my-ccard-name { font-size: 20px; font-weight: 300; margin: 0; }
+.my-ccard-stats { display: flex; gap: 22px; }
+.my-ccard-stats b { display: block; font-family: var(--serif); font-size: 20px; color: var(--gold2); font-weight: 400; font-variant-numeric: lining-nums; }
+.my-ccard-stats span { font-size: 11px; color: var(--muted); letter-spacing: .08em; }
+.my-badges { display: flex; flex-wrap: wrap; gap: 8px; }
+.my-badge { padding: 6px 10px; border: 1px dashed var(--line); color: var(--muted); font-size: 12.5px; }
+.my-badge.on { border-style: solid; border-color: var(--gold); color: var(--gold2); }
+/* journey */
+.my-timeline { list-style: none; margin: 12px 0 0; padding: 0; border-inline-start: 1px solid var(--hair); }
+.my-timeline li { position: relative; padding: 0 18px 18px; }
+.my-timeline li::before { content: ""; position: absolute; inset-inline-start: -5px; top: 6px; width: 9px; height: 9px; border-radius: 50%; background: var(--gold); }
+.my-timeline time { display: block; font-size: 12px; color: var(--gold2); letter-spacing: .06em; margin-bottom: 2px; }
+.my-jph { display: flex; gap: 6px; margin-top: 8px; overflow-x: auto; }
+.my-jph img { width: 72px; height: 90px; object-fit: cover; border: 1px solid var(--line); flex: none; background: #111; }
+.my-jph.wide figure { margin: 0; flex: none; } .my-jph.wide img { width: 110px; height: 138px; }
+.my-jph figcaption { font-size: 11px; color: var(--muted); margin-top: 4px; }
+/* WRAPPED */
+.my-wrapped { margin-top: 14px; padding: 18px; border: 1px solid var(--hair); background: radial-gradient(circle at 20% 0%, rgba(198,164,119,.14), transparent 60%), #0d0c0a; }
+.my-wgrid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 10px 0; }
+.my-wstat b { display: block; font-family: var(--serif); font-size: 30px; line-height: 1.15; color: var(--gold2); font-weight: 400; font-variant-numeric: lining-nums; word-break: break-word; }
+.my-wstat span { font-size: 12.5px; color: var(--muted); }
+/* style battle */
+.st-bat-grid { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; margin-top: 10px; }
+.st-bat { display: flex; flex-direction: column; padding: 0; overflow: hidden; text-align: start; cursor: pointer; color: var(--text); transition: border-color .3s, transform .3s; }
+.st-bat:hover, .st-bat:focus-visible { border-color: var(--gold); transform: translateY(-2px); }
+.st-bat .st-img { aspect-ratio: 4/5; min-height: 0; height: auto; }
+.st-bat-n { padding: 10px 12px; font-size: 15px; } .st-bat-n small { display: block; color: var(--muted); font-size: 11.5px; letter-spacing: .08em; margin-top: 2px; }
+.st-vs { font-family: var(--serif); font-size: 22px; color: var(--gold2); letter-spacing: .1em; }
+@media (prefers-reduced-motion: reduce) { .st-bat { transition: none; } .st-bat:hover { transform: none; } }

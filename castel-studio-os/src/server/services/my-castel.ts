@@ -3,6 +3,7 @@ import { parseFavorites, transferStatus } from "./booking-plus";
 import { bookableStaff } from "./online-booking";
 import { ADDRESS_HE, BRAND, GMAPS_URL, WAZE_URL } from "@/lib/brand";
 import { publicView } from "./model-applications";
+import { personalOverview } from "./personal";
 import { db } from "@/lib/db";
 import { zonedDate, zonedParts } from "@/lib/dates";
 import { icsEvent } from "@/domain/booking";
@@ -36,14 +37,14 @@ export async function portalOverview(device: unknown) {
   const { exp, club } = await syncCustomerPrograms(c.businessId, c.id);
   const ids = [...base.upcoming, ...base.history].map((a) => a.id);
   const [apptMeta, reviews, rewards, vip, refCode, refs, profile, photos, waitlist, branch, services] = await Promise.all([
-    db.appointment.findMany({ where: { id: { in: ids } }, select: { id: true, serviceId: true, status: true, startsAt: true, endsAt: true, liveStatus: true, liveDelayMin: true, liveUpdatedAt: true, onTheWayAt: true, arrivedAt: true, service: { select: { nameHe: true } } } }),
+    db.appointment.findMany({ where: { id: { in: ids } }, select: { id: true, serviceId: true, status: true, startsAt: true, endsAt: true, liveStatus: true, liveDelayMin: true, liveUpdatedAt: true, onTheWayAt: true, arrivedAt: true, ratingOverall: true, service: { select: { nameHe: true } } } }),
     db.review.findMany({ where: { appointmentId: { in: ids } }, select: { appointmentId: true, rating: true } }),
     db.loyaltyReward.findMany({ where: { customerId: c.id }, orderBy: { earnedAt: "desc" }, take: 30 }),
     db.vipMembership.findUnique({ where: { customerId: c.id } }),
     exp.referral.enabled ? ensureReferralCode(c.businessId, c.id) : Promise.resolve(null),
     db.referral.findMany({ where: { referrerId: c.id }, select: { status: true, createdAt: true } }),
     db.haircutProfile.findUnique({ where: { customerId: c.id } }),
-    db.customerPhoto.findMany({ where: { customerId: c.id }, orderBy: { createdAt: "desc" }, select: { id: true, note: true, favorite: true, sharedWithBarber: true, createdAt: true } }),
+    db.customerPhoto.findMany({ where: { customerId: c.id, OR: [{ kind: null }, { kind: { not: "consult" } }] }, orderBy: { createdAt: "desc" }, select: { id: true, note: true, favorite: true, sharedWithBarber: true, createdAt: true, kind: true, styleName: true, appointmentId: true } }),
     db.waitlistEntry.findMany({ where: { customerId: c.id, status: { in: ["ACTIVE", "NOTIFIED"] } }, orderBy: { createdAt: "desc" } }),
     db.branch.findFirst({ where: { businessId: c.businessId, isActive: true }, orderBy: { createdAt: "asc" }, select: { address: true, phone: true } }),
     db.service.findMany({ where: { businessId: c.businessId, isActive: true, bookableOnline: true }, orderBy: [{ sortOrder: "asc" }, { price: "asc" }], select: { id: true, nameHe: true, nameEn: true, premiumOnly: true } }),
@@ -57,7 +58,7 @@ export async function portalOverview(device: unknown) {
   const bookable = new Set(services.map((s) => s.id));
   const withMeta = <T extends { id: string; status: string }>(a: T) => {
     const serviceId = svcOf.get(a.id) ?? null;
-    return { ...a, serviceId: serviceId && bookable.has(serviceId) ? serviceId : null, rating: ratingOf.get(a.id) ?? null, canReview: a.status === "COMPLETED" && !ratingOf.has(a.id) && !reviewedBefore };
+    return { ...a, serviceId: serviceId && bookable.has(serviceId) ? serviceId : null, rating: ratingOf.get(a.id) ?? null, myRating: metaOf.get(a.id)?.ratingOverall ?? null, canReview: a.status === "COMPLETED" && !ratingOf.has(a.id) && !reviewedBefore };
   };
   const place = ADDRESS_HE;
   const vipActive = exp.vip.enabled && vip?.status === "ACTIVE";
@@ -65,6 +66,7 @@ export async function portalOverview(device: unknown) {
   const at = (d: string, t: string) => { const [y, m, dd] = d.split("-").map(Number), [hh, mm] = t.split(":").map(Number); return zonedDate(y, m, dd, hh, mm).getTime(); };
   const soon = base.upcoming.filter((a) => at(a.date, a.time) - now < 26 * 3600_000);
   const available = rewards.filter((r) => r.status === "AVAILABLE");
+  const personal = await personalOverview(c, base.upcoming.length > 0);
   const notifications = [
     ...soon.map((a) => ({ kind: "reminder", id: a.id, date: a.date, time: a.time, service: a.service })),
     // "earlier appointment" match → the customer can move their appointment there in one tap (it stays booked until then)
@@ -73,6 +75,9 @@ export async function portalOverview(device: unknown) {
     ...available.filter((r) => r.kind !== "surprise" || r.revealedAt).map((r) => ({ kind: "reward", id: r.id, label: r.label })),
     ...available.filter((r) => r.kind === "surprise" && !r.revealedAt).map((r) => ({ kind: "surprise", id: r.id })),
     ...(vipActive && exp.vip.announcement ? [{ kind: "vip", id: "vip", text: exp.vip.announcement }] : []),
+    // optional "time for a haircut" reminder — only when the customer switched it on, at most one at a time
+    ...(personal.reminder.enabled && personal.nextCut?.due ? [{ kind: "nextcut", id: "nextcut", weeks: personal.nextCut.weeksSince }] : []),
+    ...personal.consultations.filter((x) => x.status === "ANSWERED").slice(0, 2).map((x) => ({ kind: "consult", id: x.id })),
   ];
   const transfers = new Map(await Promise.all(base.upcoming.map(async (a) => [a.id, await transferStatus(a.id)] as const)));
   return {
@@ -96,7 +101,7 @@ export async function portalOverview(device: unknown) {
       invited: refs.length, qualified: refs.filter((r) => r.status === "QUALIFIED").length, pending: refs.filter((r) => r.status === "PENDING").length,
     } : null,
     haircut: profile ? { style: profile.style, fade: profile.fade, guards: profile.guards, topLength: profile.topLength, beard: profile.beard, styling: profile.styling, notes: profile.notes, photoId: profile.photoId, updatedAt: profile.updatedAt.toISOString().slice(0, 10) } : null,
-    photos: photos.map((p) => ({ id: p.id, note: p.note, favorite: p.favorite, shared: p.sharedWithBarber, date: p.createdAt.toISOString().slice(0, 10) })),
+    photos: photos.map((p) => ({ id: p.id, note: p.note, favorite: p.favorite, shared: p.sharedWithBarber, date: p.createdAt.toISOString().slice(0, 10), kind: p.kind, styleName: p.styleName, appointmentId: p.appointmentId })),
     waitlist: waitlist.filter((w) => !w.appointmentId).map((w) => ({ id: w.id, serviceId: w.serviceId, dates: w.dates, from: w.fromMin, to: w.toMin, notify: w.notify, status: w.status, match: w.status === "NOTIFIED" && w.matchDate ? { date: w.matchDate, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}` } : null })),
     services: services.map((s) => ({ id: s.id, he: s.nameHe, en: s.nameEn, premiumOnly: s.premiumOnly })),
     giftsEnabled: exp.gifts.enabled,
@@ -107,6 +112,7 @@ export async function portalOverview(device: unknown) {
     staff: (await bookableStaff(c.businessId)).map((s) => ({ id: s.id, name: s.name })),
     recurring: exp.recurring.enabled ? { intervals: exp.recurring.intervals, series: await (await import("./recurring")).seriesForCustomer(c.id) } : null,
     models: (await db.modelApplication.findMany({ where: { customerId: c.id }, orderBy: { createdAt: "desc" }, take: 5 })).map(publicView),
+    ...personal,
     notifications,
   };
 }

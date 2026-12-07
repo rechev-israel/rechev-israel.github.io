@@ -11,6 +11,7 @@ import { findByToken } from "@/server/services/online-booking";
 import { ArrivalError, arrivalTap, rescheduleByCustomer, rescheduleSlots } from "@/server/services/arrival";
 import { PlusError, cancelTransfer, requestEarlier, requestTransfer, saveFavorites } from "@/server/services/booking-plus";
 import { ReviewError } from "@/server/services/reviews";
+import { PersonalError, addPreferredStyle, closeConsultationByCustomer, createConsultation, glance, goalAction, journey, rateHaircut, saveHair, saveReminder, setPhotoMeta, wrapped } from "@/server/services/personal";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
 
@@ -82,6 +83,22 @@ export async function POST(req: Request) {
         return json(req, await requestTransfer(body, body as never));
       }
       case "transfer.cancel": return json(req, await cancelTransfer(body));
+      case "glance": { const c = await portalCustomer(body.device); return json(req, await glance(c)); }
+      case "hair.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, hair: await saveHair(c, body.hair) }); }
+      case "hair.addStyle": { const c = await portalCustomer(body.device); return json(req, { ok: true, hair: await addPreferredStyle(c, body.style) }); }
+      case "goal.add": case "goal.progress": case "goal.done": case "goal.delete": {
+        const c = await portalCustomer(body.device); return json(req, { ok: true, goals: await goalAction(c, String(body.action).slice(5) as never, body as never) });
+      }
+      case "photo.meta": { const c = await portalCustomer(body.device); await setPhotoMeta(c, body.id, body as never); return json(req, { ok: true }); }
+      case "rating.save": { const c = await portalCustomer(body.device); return json(req, await rateHaircut(c, body.appointmentId, body as never)); }
+      case "journey": { const c = await portalCustomer(body.device); return json(req, await journey(c)); }
+      case "wrapped": { const c = await portalCustomer(body.device); return json(req, await wrapped(c, body.period)); }
+      case "reminder.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, reminder: await saveReminder(c, body.reminder) }); }
+      case "consult.create": {
+        if (!rateLimit(`consult:${ip}`, 5, 60 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await createConsultation(c, body as never)) });
+      }
+      case "consult.close": { const c = await portalCustomer(body.device); await closeConsultationByCustomer(c, body.id); return json(req, { ok: true }); }
       case "surprise.reveal": { const c = await portalCustomer(body.device); return json(req, await revealSurprise(c.id, body.id)); }
       case "referral.phone": {
         if (!rateLimit(`portalrefph:${ip}`, 20, 60_000).ok) return json(req, { error: "rate_limited" }, 429);
@@ -98,6 +115,7 @@ export async function POST(req: Request) {
     }
   } catch (e) {
     if (e instanceof PlusError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
+    if (e instanceof PersonalError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof ArrivalError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
     if (e instanceof RecurringError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PortalError || e instanceof ReviewError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : 404);

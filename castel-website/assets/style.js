@@ -33,7 +33,7 @@
       : '<div class="' + cls + ' st-mono" aria-hidden="true"><span>' + esc(s.name.split(" ").map(function (w) { return w[0]; }).join("").slice(0, 2)) + "</span></div>";
   }
   function tabs() {
-    var t = [["finder", "מצא תספורת"], ["guides", "המדריכים"], ["products", "מוצרים"]];
+    var t = [["finder", "מצא תספורת"], ["battle", "Style Battle"], ["guides", "המדריכים"], ["products", "מוצרים"]];
     return '<div class="st-tabs" role="tablist">' + t.map(function (x) { return '<button type="button" role="tab" aria-selected="' + (S.tab === x[0]) + '" data-st-tab="' + x[0] + '">' + x[1] + "</button>"; }).join("") + "</div>";
   }
   function quiz(qs, idx, answers, prefix) {
@@ -56,6 +56,25 @@
     });
     return h + '</div><p class="my-muted" style="margin-top:14px;font-size:12px">אלה הצעות בלבד, לפי התשובות שלך. התוצאה בפועל תלויה בסוג השיער ובצורת הפנים, והספר ישמח לדייק איתך בתור.</p></section>';
   }
+  // STYLE BATTLE: two styles side by side, the winner stays until one is left. Saved only if the customer chooses.
+  function viewBattle() {
+    var h = '<p class="my-eyebrow">STYLE BATTLE</p><h1 class="my-hello">איזה סגנון <em>מנצח?</em></h1><p class="my-sub">בכל סיבוב בוחרים אחד מבין שניים. הסגנון שנבחר ממשיך לסיבוב הבא, עד שנשאר המנצח שלך.</p>';
+    var B = S.bat;
+    if (!B) { var pool = DATA.styles.map(function (x) { return x.id; }); for (var i = pool.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = pool[i]; pool[i] = pool[j]; pool[j] = t; } B = S.bat = { pool: pool, champ: pool[0], next: 1 }; }
+    if (B.next >= B.pool.length) {
+      var w = styleById(B.champ);
+      return h + '<section class="my-sec"><article class="my-card gold st-res">' + img(w, "st-img") + '<div class="st-res-body"><span class="bp-badge">המנצח שלך</span><h3>' + esc(w.he) + ' <small dir="ltr">' + esc(w.name) + '</small></h3><p class="my-muted">' + esc(w.about) + "</p>" +
+        '<div class="my-row"><button type="button" class="bp-btn sm" data-pick="' + w.id + '">בחר את הסגנון הזה</button><button type="button" class="bp-btn ghost sm" data-like="' + w.id + '">♡ לסגנונות שאני אוהב</button><button type="button" class="bp-link" data-bat-reset>סבב חדש</button></div></div></article></section>';
+    }
+    var a = styleById(B.champ), b = styleById(B.pool[B.next]);
+    var card = function (s) { return '<button type="button" class="my-card st-bat" data-bat="' + s.id + '">' + img(s, "st-img") + '<span class="st-bat-n">' + esc(s.he) + '<small dir="ltr">' + esc(s.name) + "</small></span></button>"; };
+    return h + '<section class="my-sec"><p class="my-eyebrow">סיבוב ' + B.next + " מתוך " + (B.pool.length - 1) + '</p><div class="st-bat-grid">' + card(a) + '<span class="st-vs" aria-hidden="true">VS</span>' + card(b) + "</div></section>";
+  }
+  function like(id) {
+    var s = styleById(id); if (!s) return;
+    if (!device()) { toast("כדי לשמור, היכנס ל־MY il.cutzz מהטלפון שבו קבעת תור."); return; }
+    api("hair.addStyle", { style: s.name }).then(function () { toast("נשמר בסגנונות שאתה אוהב ✓"); }).catch(function () { toast("משהו השתבש. נסו שוב."); });
+  }
   function viewGuides() {
     var h = '<p class="my-eyebrow">HAIR GUIDE</p><h1 class="my-hello">המדריך שלך <em>לשיער מושלם</em></h1><p class="my-sub">טיפים מעשיים מהכיסא, בלי הבטחות מיותרות.</p><section class="my-sec"><div class="my-grid two">';
     DATA.guides.forEach(function (g) {
@@ -74,7 +93,7 @@
     return h + "</div></section>";
   }
   function render() {
-    root.innerHTML = tabs() + (S.tab === "guides" ? viewGuides() : S.tab === "products" ? viewProducts() : viewFinder());
+    root.innerHTML = tabs() + (S.tab === "guides" ? viewGuides() : S.tab === "products" ? viewProducts() : S.tab === "battle" ? viewBattle() : viewFinder());
   }
   function top() { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); }
 
@@ -97,11 +116,12 @@
       var next = (d.upcoming || [])[0];
       body.innerHTML = '<p class="my-muted">איפה לשמור את הבחירה?</p><div class="my-form" style="margin-top:10px">' +
         (next ? '<button type="button" class="bp-btn" data-attach="' + next.id + '">לצרף לתור הקרוב (' + esc(next.date.split("-").reverse().slice(0, 2).join(".")) + " · " + esc(next.time) + ")</button>" : "") +
-        '<button type="button" class="bp-btn ghost" data-save>לשמור ב"התספורת שלי"</button>' + (next ? "" : '<a class="bp-link" href="/book/" style="text-align:center">או לקבוע תור</a>') + "</div>";
+        '<button type="button" class="bp-btn ghost" data-save>לשמור ב"התספורת שלי"</button><button type="button" class="bp-btn ghost" data-like-in="' + s.id + '">♡ להוסיף לסגנונות שאני אוהב</button>' + (next ? "" : '<a class="bp-link" href="/book/" style="text-align:center">או לקבוע תור</a>') + "</div>";
       body.addEventListener("click", function (e) {
         var b = e.target.closest("button"); if (!b) return;
         b.disabled = true;
-        if (b.hasAttribute("data-save")) {
+        if (b.dataset.likeIn) { api("hair.addStyle", { style: s.name }).then(function () { close(); toast("נשמר בסגנונות שאתה אוהב ✓"); }).catch(function () { b.disabled = false; toast("משהו השתבש. נסו שוב."); }); }
+        else if (b.hasAttribute("data-save")) {
           api("haircut.save", { profile: Object.assign({}, d.haircut || {}, { style: label }) }).then(function () { close(); toast('נשמר ב"התספורת שלי" ✓'); }).catch(function () { b.disabled = false; toast("משהו השתבש. נסו שוב."); });
         } else if (b.dataset.attach) {
           var id = b.dataset.attach;
@@ -137,9 +157,12 @@
     else if (b.dataset.guide) { S.open = S.open === b.dataset.guide ? "" : b.dataset.guide; render(); }
     else if (b.hasAttribute("data-goto-finder")) { S.tab = "finder"; render(); top(); }
     else if (b.dataset.pick) pick(b.dataset.pick);
+    else if (b.dataset.like) like(b.dataset.like);
+    else if (b.dataset.bat) { var B = S.bat; B.champ = b.dataset.bat; B.next++; render(); }
+    else if (b.hasAttribute("data-bat-reset")) { S.bat = null; render(); }
   });
 
   var h = (location.hash || "").slice(1);
-  if (["guides", "products"].indexOf(h) >= 0) S.tab = h;
+  if (["guides", "products", "battle"].indexOf(h) >= 0) S.tab = h;
   render();
 })();

@@ -196,6 +196,8 @@
         (n.earlier ? '<p class="my-muted bp-small" style="grid-column:1/-1;margin:0">⏩ ' + l.earlierOn + "</p>" : "") +
         (n.transfer && n.transfer.status === "PENDING" ? '<p class="my-muted bp-small" style="grid-column:1/-1;margin:0">↪ ' + esc(l.transferPending.replace("{n}", n.transfer.toName)) + ' <button type="button" class="bp-link" data-transfer-cancel="' + n.id + '">' + l.transferCancel + "</button></p>" : n.transfer && n.transfer.status === "REJECTED" ? '<p class="my-muted bp-small" style="grid-column:1/-1;margin:0">' + l.transferRejected + "</p>" : "") + "</div>";
     } else {
+      if (!(d.visitsTotal || 0) && !(d.history || []).length) h += welcomeCard();
+      h += nextCutCard();
       if (d.suggestion) { var sg = d.suggestion; h += '<div class="my-card gold my-sug"><p class="my-eyebrow">✦ ' + l.sugH + "</p><h3>" + esc(l.sugBody.replace("{s}", svcName(sg.service)).replace("{d}", dLong(sg.date)).replace("{t}", sg.time)) + '</h3><p class="my-muted bp-small">' + l.sugNote + '</p><div class="my-row"><a class="bp-btn sm" href="' + bookUrl(sg.serviceId, sg.date) + '">' + l.sugGo + "</a></div></div>"; }
       h += '<div class="my-card"><h3>' + l.noNext + '</h3><p class="my-muted">' + l.noNextSub + '</p><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + "</a>" + (lastRebook() ? '<a class="bp-btn ghost sm" href="' + bookUrl(lastRebook().serviceId) + '">' + l.again + "</a>" : "") + "</div></div>";
     }
@@ -206,6 +208,7 @@
       if (x.kind === "waitlist") return '<div class="my-note hot"><i aria-hidden="true">✨</i><span>' + esc(l.nWaitlist.replace("{d}", dShort(x.date)).replace("{t}", x.time)) + '</span><a class="bp-link" href="' + bookUrl(x.serviceId, x.date) + '">' + l.nWaitlistGo + "</a></div>";
       if (x.kind === "surprise") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + l.nSurprise + '</span><button type="button" class="bp-link" data-scratch="' + x.id + '">' + l.surpriseOpen + "</button></div>";
       if (x.kind === "reward") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + esc(l.nReward.replace("{l}", x.label)) + "</span></div>";
+      if (x.kind === "nextcut" || x.kind === "consult") return p4Note(x);
       if (x.kind === "vip") return '<div class="my-note"><i aria-hidden="true">👑</i><span><b>' + l.nVip + "</b><br>" + esc(x.text) + "</span></div>";
       return "";
     }).join("");
@@ -216,6 +219,7 @@
       (rb ? '<a class="my-q" href="' + bookUrl(rb.serviceId) + '">' + ICON.repeat + "<b>" + l.again + "</b><small>" + esc(svcName(rb.service)) + "</small></a>" : '<button type="button" class="my-q" data-tab="appts" data-focus="wl">' + ICON.clock + "<b>" + l.qWait + "</b><small>" + l.qWaitSub + "</small></button>") +
       '<button type="button" class="my-q" data-tab="cut">' + ICON.cut + "<b>" + l.qCut + "</b><small>" + l.qCutSub + "</small></button>" +
       '<button type="button" class="my-q" data-tab="looks">' + ICON.img + "<b>" + l.qLooks + "</b><small>" + l.qLooksSub + "</small></button>" +
+      p4Quick() +
       '<a class="my-q" href="/style/">' + ICON.cut + "<b>" + l.qStyle + "</b><small>" + l.qStyleSub + "</small></a>" +
       (d.giftsEnabled ? '<a class="my-q" href="/gift/">' + ICON.crown + "<b>" + l.qGift + "</b><small>" + l.qGiftSub + "</small></a>" : "") + "</div></section>";
     if (d.models && d.models.length) {
@@ -369,7 +373,8 @@
     var l = L(), act = "";
     if (upcoming) act = '<button type="button" class="my-chip" data-apcard="' + a.id + '">✦ ' + l.apCard + '</button><button type="button" class="my-chip" data-request="' + a.id + '">✂ ' + (a.hasRequest ? l.rqHas : l.rq) + '</button><button type="button" class="my-chip" data-ics="' + a.id + '">' + ICON.cal + l.cal + "</button>" + (a.canCancel ? '<button type="button" class="my-chip danger" data-cancel="' + a.id + '">' + l.cancel + "</button>" : "");
     else {
-      if (a.serviceId) act += '<a class="my-chip" href="' + bookUrl(a.serviceId) + '">' + ICON.repeat + l.again + "</a>";
+      if (a.serviceId) act += '<a class="my-chip" href="' + bookUrl(a.serviceId) + (a.status === "COMPLETED" ? "&replay=" + a.date : "") + '">' + ICON.repeat + (a.status === "COMPLETED" ? P().replay : l.again) + "</a>";
+      if (a.status === "COMPLETED") act += a.myRating ? '<button type="button" class="my-chip" data-myrate="' + a.id + '">' + esc(P().myRated.replace("{n}", a.myRating)) + "</button>" : '<button type="button" class="my-chip" data-myrate="' + a.id + '">✎ ' + P().myRate + "</button>";
       if (a.canReview) act += '<button type="button" class="my-chip" data-rate="' + a.id + '">★ ' + l.rate + "</button>";
       else if (a.rating) act += '<span class="my-stars" aria-label="' + l.rated + " " + a.rating + '/5">' + "★★★★★".slice(0, a.rating) + "</span>";
     }
@@ -454,7 +459,7 @@
       '<label class="bp-field full">' + l.cutNotes + '<textarea name="notes" maxlength="800" placeholder="' + esc(l.ph.notes) + '">' + esc(p.notes || "") + "</textarea></label>" +
       '<label class="bp-field full">' + l.refPhoto + '<select name="photoId"><option value="">' + l.noRef + "</option>" + photos.map(function (x, i) { return '<option value="' + x.id + '"' + (p.photoId === x.id ? " selected" : "") + ">" + esc(x.note || (lang() === "he" ? "תמונה " : "Photo ") + (photos.length - i)) + " · " + esc(dShort(x.date)) + "</option>"; }).join("") + "</select></label>" +
       (p.photoId ? '<div class="full" style="max-width:180px"><div class="my-ph"><img data-photo="' + esc(p.photoId) + '" alt=""></div></div>' : "") +
-      '<p class="my-saved full" aria-live="polite">' + (p.updatedAt ? esc(l.updated.replace("{d}", dShort(p.updatedAt))) : "") + '</p><button class="bp-btn full" type="submit">' + l.saveCut + "</button></form>" + favForm();
+      '<p class="my-saved full" aria-live="polite">' + (p.updatedAt ? esc(l.updated.replace("{d}", dShort(p.updatedAt))) : "") + '</p><button class="bp-btn full" type="submit">' + l.saveCut + "</button></form>" + hairSection() + goalsSection() + routineSection() + favForm() + reminderSection() + consultSection();
   }
   function favForm() {
     var l = L(), fv = S.data.favorites || {}, he = lang() === "he", days = he ? ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
@@ -497,13 +502,282 @@
 
   function viewLooks() {
     var l = L(), photos = S.data.photos || [], ref = S.data.haircut && S.data.haircut.photoId;
-    return '<h1 class="my-hello">' + l.looks + '</h1><p class="my-sub">' + l.looksSub + '</p><div class="my-gal" style="margin-top:18px">' +
+    var p4 = P(), flt = S.looksFilter || "all", pair = baPair();
+    if (flt === "wish") photos = photos.filter(function (x) { return x.kind === "wish"; });
+    else if (flt === "ba") photos = photos.filter(function (x) { return x.kind === "before" || x.kind === "after"; });
+    return '<h1 class="my-hello">' + l.looks + '</h1><p class="my-sub">' + l.looksSub + '</p><div class="my-chips" style="margin-top:14px">' + [["all", p4.lkAll], ["wish", p4.lkWish], ["ba", p4.lkBA]].map(function (o) { return '<button type="button" class="my-chip' + (flt === o[0] ? " on" : "") + '" data-lk="' + o[0] + '">' + o[1] + "</button>"; }).join("") + "</div>" +
+      (flt !== "wish" && pair ? '<section class="my-sec"><h2>' + p4.baH + "</h2>" + baSlider(pair) + "</section>" : "") +
+      (flt === "wish" && !photos.length ? '<p class="my-muted" style="margin-top:14px">' + p4.lkWishEmpty + "</p>" : "") +
+      '<div class="my-gal" style="margin-top:18px">' +
       '<label class="my-upload">' + ICON.plus + "<span>" + l.upload + '</span><input type="file" accept="image/*" data-upload></label>' +
       photos.map(function (x) {
-        return '<figure class="my-ph"><img data-photo="' + x.id + '" alt="' + esc(x.note || "") + '"><span class="tags">' + (x.favorite ? "<span>★</span>" : "") + (x.shared ? "<span>✂</span>" : "") + (ref === x.id ? "<span>" + l.forNext + "</span>" : "") + "</span>" +
-          (x.note ? "<figcaption>" + esc(x.note) + "</figcaption>" : "") + '<button type="button" class="open" data-photo-open="' + x.id + '" aria-label="' + esc(x.note || l.looks) + '"></button></figure>';
+        return '<figure class="my-ph"><img data-photo="' + x.id + '" alt="' + esc(x.note || "") + '"><span class="tags">' + (x.favorite ? "<span>★</span>" : "") + (x.shared ? "<span>✂</span>" : "") + (ref === x.id ? "<span>" + l.forNext + "</span>" : "") + (x.kind ? "<span>" + esc(p4.kinds[x.kind] || "") + "</span>" : "") + "</span>" +
+          (x.styleName || x.note ? "<figcaption>" + esc(x.styleName || x.note) + "</figcaption>" : "") + '<button type="button" class="open" data-photo-open="' + x.id + '" aria-label="' + esc(x.note || l.looks) + '"></button></figure>';
       }).join("") + "</div>";
   }
+
+  // ───────── Phase 4 — personal experience (hair profile, goals, routine, passport, journey, WRAPPED…) ─────────
+  var P4 = {
+    he: {
+      welcomeH: "ברוך הבא ל־<span class=\"ilc\">il.cutzz</span>", welcomeSub: "מספרה בוטיק ביריחו 11, אשקלון. ככה זה עובד:", welcomeSteps: ["בוחרים שירות", "בוחרים יום ושעה פנויים", "מקבלים אישור ותזכורת, ומגיעים"], welcomeSvc: "לשירותים ולמחירים", welcomePrefs: "ספר לנו על השיער שלך (לא חובה)",
+      nextCutH: "התספורת הבאה", nextCutBody: "עברו {w} מהתספורת האחרונה שלך. אולי הגיע הזמן להתחדש?", nextCutSoon: "התספורת האחרונה שלך הייתה לפני {w}. לפי הקצב שלך, כדאי לקבוע לקראת {d}.", wk1: "שבוע", wkN: "{n} שבועות", days0: "כמה ימים",
+      basis: { history: "לפי הקצב שלך", reminder: "לפי התזכורת שבחרת", default: "כלל אצבע: כל 4 שבועות" }, bookNow: "לקביעת תור",
+      qPassport: "הדרכון שלי", qPassportSub: "פרופיל, הישגים וכרטיס", qJourney: "המסע שלי", qJourneySub: "כל התספורות שלך", qWrapped: "WRAPPED", qWrappedSub: "הסיכום האישי שלך",
+      nNextcut: "עברו {w} מהתספורת האחרונה. אולי הגיע הזמן להתחדש?", nConsult: "המספרה ענתה לבקשת הייעוץ שלך", nConsultGo: "לתשובה",
+      hairH: "פרופיל השיער שלי", hairSub: "עוזר לנו להתאים לך תספורת וטיפוח. אפשר לשנות או למחוק בכל רגע.", hType: "סוג שיער", hTexture: "עובי השיער", hLength: "אורך", hStyles: "סגנונות שאני אוהב", hAddStyle: "הוספת סגנון", hProducts: "מוצרים שאני משתמש בהם", hStyling: "העדפות עיצוב", hSave: "שמירת פרופיל", hClear: "מחיקת הפרופיל", hClearQ: "למחוק את פרופיל השיער?",
+      types: { straight: "חלק", wavy: "גלי", curly: "מתולתל", coily: "תלתלים צפופים" }, textures: { fine: "דק", medium: "בינוני", thick: "עבה" }, lengths: { short: "קצר", medium: "בינוני", long: "ארוך" }, none: "—",
+      goalsH: "מטרות השיער שלי", goalsSub: "מגדירים מטרה ועוקבים אחרי ההתקדמות. בלי הבטחות: כל שיער שונה.", goalKinds: { grow: "הארכת שיער", new_style: "מעבר לתספורת חדשה", routine: "שיפור שגרת הטיפוח", keep: "שמירה על סגנון קבוע", gradual: "שינוי הדרגתי של המראה", other: "מטרה אחרת" },
+      goalAdd: "הוספת מטרה", goalNote: "פרטים (לא חובה)", goalProg: "עדכון התקדמות", goalDone: "הושג ✓", goalUndo: "עדיין בתהליך", goalDel: "מחיקה", goalNone: "עוד אין מטרות.", goalSince: "מאז {d}", progPh: "מה השתנה?",
+      routineH: "שגרת הטיפוח שלי", routineSub: "הנחיות כלליות לפי פרופיל השיער שלך. זה לא ייעוץ רפואי, והספר יתאים לך אישית בתור.", routineNeed: "מלא את סוג השיער והאורך בפרופיל כדי לקבל שגרה מותאמת.",
+      rWash: "חפיפה", rStyle: "עיצוב", rKeep: "תחזוקה", rProd: "סוגי מוצרים", rTips: "טיפים לבית",
+      remH: "תזכורת לתספורת", remSub: "נציג תזכורת כאן ב־MY כשיגיע הזמן לפי הקצב שלך. רק כשאין לך תור קבוע. בלי הודעות נוספות.", remOn: "להציג לי תזכורת", remWeeks: "כל כמה זמן", remAuto: "לפי הקצב שלי", remSave: "שמירה",
+      consH: "ייעוץ אישי לפני התור", consSub: "שאל את הספר על תספורת, סגנון או טיפוח. התשובה תגיע מהמספרה ותופיע כאן.", consQ: "השאלה שלך", consStyle: "סגנון מועדף (לא חובה)", consGoals: "המטרות שלך (לא חובה)", consInspo: "תמונת השראה (לא חובה)", consCurrent: "תמונה של השיער היום (לא חובה)", consSend: "שליחת בקשה", consSent: "הבקשה נשלחה ✓",
+      consSt: { OPEN: "ממתין לתשובה", ANSWERED: "נענה", CLOSED: "סגור" }, consAns: "תשובת המספרה", consClose: "סגירה", eCons: { question: "נא לכתוב שאלה (לפחות 5 תווים).", limit: "יש כבר 3 בקשות פתוחות. נחכה לתשובה עליהן.", rate_limited: "יותר מדי בקשות. נסו שוב מאוחר יותר." },
+      lkAll: "הכל", lkWish: "רשימת משאלות", lkBA: "לפני ואחרי", lkWishEmpty: "עוד אין תספורות ברשימת המשאלות. העלה תמונה וסמן אותה כ״רשימת משאלות״.",
+      kind: "סוג תמונה", kinds: { "": "תמונה רגילה", inspo: "השראה", wish: "רשימת משאלות", before: "לפני", after: "אחרי" }, styleName: "שם הסגנון", linkAppt: "שייך לתור", noLink: "בלי שיוך", attachNext: "לצרף לתור הבא", attached: "צורף לתור הבא ✓",
+      baH: "לפני ואחרי", baBefore: "לפני", baAfter: "אחרי", baHint: "גררו כדי להשוות", baPrivate: "התמונות פרטיות ונראות רק לך.",
+      myRate: "דירוג פרטי", myRated: "דירגת {n}/5 (פרטי)", rateH: "איך הייתה התספורת?", rateSub: "הדירוג פרטי ומיועד רק לך ולספר. הוא לא מתפרסם באתר.", rOverall: "שביעות רצון כללית", rStyle: "התאמה לסגנון שרצית", rNote: "הערות פרטיות", rNext: "מה לשנות בפעם הבאה?", rSave: "שמירה",
+      replay: "אותה תספורת שוב",
+      ppH: "הדרכון שלי", ppCard: "כרטיס לקוח", ppLevel: { vip: "VIP", club: "חבר מועדון", guest: "לקוח" }, ppVisits: "ביקורים", ppStamps: "חותמות", ppCode: "מספר חבר", ppBenefits: "ההטבות שלך", ppHair: "פרופיל שיער", ppFav: "המועדפים", ppAch: "הישגים", ppGoals: "מטרות", ppEdit: "עריכה", ppEmpty: "עוד לא מולא",
+      ach: { first: "ביקור ראשון", five: "5 ביקורים", ten: "10 ביקורים", twentyfive: "25 ביקורים", profile: "פרופיל שיער", goal: "מטרה הושגה", reviewer: "כתבת ביקורת", ambassador: "הבאת חבר", vip: "VIP" },
+      jH: "מסע התספורות שלי", jSub: "רק מה שבאמת קרה: תורים שהושלמו, התמונות שלך, הדירוגים והמטרות.", jEmpty: "המסע מתחיל אחרי התספורת הראשונה.", jTrans: "השינוי לאורך הזמן", jGoal: "מטרה חדשה", jGoalDone: "מטרה הושגה",
+      wH: "<span class=\"ilc\">il.cutzz</span> WRAPPED", wPeriod: { all: "מאז ומעולם", "6m": "חצי שנה אחרונה" }, wVisits: "ביקורים", wTop: "השירות שהכי אהבת", wGap: "כל {n} ימים בממוצע", wMonths: "חודשים עם תספורת", wRewards: "הטבות שצברת", wRating: "הדירוג הממוצע שלך", wBarber: "הספר שלך", wSince: "איתנו מאז {d}", wEmpty: "אין עדיין ביקורים בתקופה הזו.", wShare: "שיתוף", wSave: "שמירת תמונה", wShareNote: "התמונה לשיתוף לא כוללת שם, טלפון או פרטים אישיים."
+    },
+    en: {
+      welcomeH: "Welcome to <span class=\"ilc\">il.cutzz</span>", welcomeSub: "A boutique barbershop at Yericho 11, Ashkelon. Here's how it works:", welcomeSteps: ["Pick a service", "Pick a free day and time", "Get a confirmation and reminder, then come in"], welcomeSvc: "Services & prices", welcomePrefs: "Tell us about your hair (optional)",
+      nextCutH: "Your next haircut", nextCutBody: "It's been {w} since your last haircut. Time for a fresh one?", nextCutSoon: "Your last haircut was {w} ago. At your pace, aim for around {d}.", wk1: "a week", wkN: "{n} weeks", days0: "a few days",
+      basis: { history: "Based on your pace", reminder: "Based on your reminder", default: "Rule of thumb: every 4 weeks" }, bookNow: "Book now",
+      qPassport: "My passport", qPassportSub: "Profile, badges & card", qJourney: "My journey", qJourneySub: "All your haircuts", qWrapped: "WRAPPED", qWrappedSub: "Your personal recap",
+      nNextcut: "It's been {w} since your last haircut. Time for a fresh one?", nConsult: "The shop answered your consultation", nConsultGo: "See answer",
+      hairH: "My hair profile", hairSub: "Helps us tailor your cut and care. Change or delete it anytime.", hType: "Hair type", hTexture: "Thickness", hLength: "Length", hStyles: "Styles I like", hAddStyle: "Add a style", hProducts: "Products I use", hStyling: "Styling preferences", hSave: "Save profile", hClear: "Delete profile", hClearQ: "Delete your hair profile?",
+      types: { straight: "Straight", wavy: "Wavy", curly: "Curly", coily: "Coily" }, textures: { fine: "Fine", medium: "Medium", thick: "Thick" }, lengths: { short: "Short", medium: "Medium", long: "Long" }, none: "—",
+      goalsH: "My hair goals", goalsSub: "Set a goal and track progress. No promises — every head of hair is different.", goalKinds: { grow: "Grow it out", new_style: "Switch to a new cut", routine: "Better care routine", keep: "Keep a steady style", gradual: "Gradual change of look", other: "Other goal" },
+      goalAdd: "Add goal", goalNote: "Details (optional)", goalProg: "Log progress", goalDone: "Achieved ✓", goalUndo: "Still working on it", goalDel: "Delete", goalNone: "No goals yet.", goalSince: "Since {d}", progPh: "What changed?",
+      routineH: "My care routine", routineSub: "General guidance from your hair profile. Not medical advice — your barber tailors it at your visit.", routineNeed: "Fill in hair type and length in your profile for a tailored routine.",
+      rWash: "Washing", rStyle: "Styling", rKeep: "Maintenance", rProd: "Product types", rTips: "Home tips",
+      remH: "Haircut reminder", remSub: "We'll show a reminder here in MY when it's time, at your pace — only when you have nothing booked. No extra messages.", remOn: "Show me a reminder", remWeeks: "How often", remAuto: "At my pace", remSave: "Save",
+      consH: "Personal consultation", consSub: "Ask the barber about a cut, style or care. The answer comes from the shop and appears here.", consQ: "Your question", consStyle: "Preferred style (optional)", consGoals: "Your goals (optional)", consInspo: "Inspiration photo (optional)", consCurrent: "Photo of your hair today (optional)", consSend: "Send request", consSent: "Request sent ✓",
+      consSt: { OPEN: "Awaiting answer", ANSWERED: "Answered", CLOSED: "Closed" }, consAns: "The shop's answer", consClose: "Close", eCons: { question: "Please write a question (5+ characters).", limit: "You already have 3 open requests.", rate_limited: "Too many requests. Try later." },
+      lkAll: "All", lkWish: "Wishlist", lkBA: "Before & after", lkWishEmpty: "No haircuts on your wishlist yet. Upload a photo and mark it as \"Wishlist\".",
+      kind: "Photo type", kinds: { "": "Regular photo", inspo: "Inspiration", wish: "Wishlist", before: "Before", after: "After" }, styleName: "Style name", linkAppt: "Link to visit", noLink: "No link", attachNext: "Attach to next appointment", attached: "Attached to your next appointment ✓",
+      baH: "Before & after", baBefore: "Before", baAfter: "After", baHint: "Drag to compare", baPrivate: "These photos are private and visible only to you.",
+      myRate: "Private rating", myRated: "You rated {n}/5 (private)", rateH: "How was your haircut?", rateSub: "This rating is private — just for you and your barber. It's never published.", rOverall: "Overall satisfaction", rStyle: "Matched the style you wanted", rNote: "Private notes", rNext: "What to change next time?", rSave: "Save",
+      replay: "Same cut again",
+      ppH: "My passport", ppCard: "Customer card", ppLevel: { vip: "VIP", club: "Club member", guest: "Customer" }, ppVisits: "Visits", ppStamps: "Stamps", ppCode: "Member no.", ppBenefits: "Your benefits", ppHair: "Hair profile", ppFav: "Favourites", ppAch: "Achievements", ppGoals: "Goals", ppEdit: "Edit", ppEmpty: "Not filled in yet",
+      ach: { first: "First visit", five: "5 visits", ten: "10 visits", twentyfive: "25 visits", profile: "Hair profile", goal: "Goal achieved", reviewer: "Left a review", ambassador: "Brought a friend", vip: "VIP" },
+      jH: "My haircut journey", jSub: "Only what really happened: completed visits, your photos, ratings and goals.", jEmpty: "Your journey starts after your first haircut.", jTrans: "Your change over time", jGoal: "New goal", jGoalDone: "Goal achieved",
+      wH: "<span class=\"ilc\">il.cutzz</span> WRAPPED", wPeriod: { all: "All time", "6m": "Last 6 months" }, wVisits: "Visits", wTop: "Your favourite service", wGap: "Every {n} days on average", wMonths: "Months with a haircut", wRewards: "Rewards earned", wRating: "Your average rating", wBarber: "Your barber", wSince: "With us since {d}", wEmpty: "No visits in this period yet.", wShare: "Share", wSave: "Save image", wShareNote: "The shareable image has no name, phone or personal details."
+    }
+  };
+  function P() { return P4[lang()] || P4.he; }
+  function weeksTxt(w) { var p = P(); return w <= 0 ? p.days0 : w === 1 ? p.wk1 : p.wkN.replace("{n}", w); }
+  function sheetTitle(t) { return '<h2 style="margin:0 0 4px;font-weight:300;font-size:24px">' + t + "</h2>"; }
+  function sel(name, map, cur, withNone) {
+    return '<select name="' + name + '">' + (withNone ? '<option value="">' + P().none + "</option>" : "") + Object.keys(map).map(function (k) { return '<option value="' + k + '"' + (k === (cur || "") ? " selected" : "") + ">" + esc(map[k]) + "</option>"; }).join("") + "</select>";
+  }
+
+  function welcomeCard() {
+    var p = P();
+    return '<div class="my-card gold my-welcome"><h3>' + p.welcomeH + '</h3><p class="my-muted">' + p.welcomeSub + '</p><ol class="my-steps">' + p.welcomeSteps.map(function (s) { return "<li>" + esc(s) + "</li>"; }).join("") + "</ol>" +
+      '<div class="my-row"><a class="bp-btn sm" href="/book/">' + L().book + '</a><a class="bp-btn ghost sm" href="/#barbershop">' + p.welcomeSvc + '</a><button type="button" class="bp-btn ghost sm" data-tab="cut" data-focus="hairForm">' + p.welcomePrefs + "</button></div>" + locBlock() + "</div>";
+  }
+  function nextCutCard() {
+    var p = P(), n = S.data.nextCut; if (!n) return "";
+    var fav = (S.data.favorites || {}).serviceId || (lastRebook() || {}).serviceId;
+    var body = n.due ? p.nextCutBody.replace("{w}", weeksTxt(n.weeksSince)) : p.nextCutSoon.replace("{w}", weeksTxt(n.weeksSince)).replace("{d}", dLong(n.dueDate));
+    return '<div class="my-card my-nextcut"><p class="my-eyebrow">✂ ' + p.nextCutH + "</p><h3>" + esc(body) + '</h3><p class="my-muted bp-small">' + p.basis[n.basis] + '</p><div class="my-row"><a class="bp-btn sm" href="' + (fav ? bookUrl(fav) : "/book/") + '">' + p.bookNow + "</a></div></div>";
+  }
+  function p4Quick() {
+    var p = P();
+    return '<button type="button" class="my-q" data-passport>' + ICON.crown + "<b>" + p.qPassport + "</b><small>" + p.qPassportSub + "</small></button>" +
+      '<button type="button" class="my-q" data-journey>' + ICON.img + "<b>" + p.qJourney + "</b><small>" + p.qJourneySub + "</small></button>" +
+      ((S.data.visitsTotal || 0) > 0 ? '<button type="button" class="my-q" data-wrapped>' + ICON.repeat + "<b>" + p.qWrapped + "</b><small>" + p.qWrappedSub + "</small></button>" : "");
+  }
+  function p4Note(x) {
+    var p = P();
+    if (x.kind === "nextcut") return '<div class="my-note hot"><i aria-hidden="true">✂</i><span>' + esc(p.nNextcut.replace("{w}", weeksTxt(x.weeks))) + '</span><a class="bp-link" href="/book/">' + p.bookNow + "</a></div>";
+    if (x.kind === "consult") return '<div class="my-note hot"><i aria-hidden="true">💬</i><span>' + p.nConsult + '</span><button type="button" class="bp-link" data-tab="cut" data-focus="consult">' + p.nConsultGo + "</button></div>";
+    return "";
+  }
+
+  // ── Cut tab additions ──
+  function hairSection() {
+    var p = P(), h = S.data.hair || {};
+    return '<section class="my-sec"><h2>' + p.hairH + '</h2><p class="my-muted">' + p.hairSub + '</p><form class="my-form two my-card" id="hairForm" style="margin-top:12px" novalidate>' +
+      '<label class="bp-field">' + p.hType + sel("type", p.types, h.type, true) + '</label><label class="bp-field">' + p.hTexture + sel("texture", p.textures, h.texture, true) + "</label>" +
+      '<label class="bp-field">' + p.hLength + sel("length", p.lengths, h.length, true) + "</label>" +
+      '<div class="bp-field full"><span>' + p.hStyles + '</span><div class="my-chips" data-styles>' + (h.styles || []).map(function (s) { return '<span class="my-chip on" data-style-chip="' + esc(s) + '">' + esc(s) + ' <button type="button" class="bp-link" data-style-del="' + esc(s) + '" aria-label="✕ ' + esc(s) + '">✕</button></span>'; }).join("") + "</div>" +
+      '<div class="my-row" style="margin-top:6px"><input name="newStyle" maxlength="40" placeholder="' + esc(p.hAddStyle) + '" style="flex:1"><a class="bp-link" href="/style/">/style</a></div></div>' +
+      '<label class="bp-field full">' + p.hProducts + '<input name="products" maxlength="200" value="' + esc(h.products || "") + '"></label>' +
+      '<label class="bp-field full">' + p.hStyling + '<input name="styling" maxlength="200" value="' + esc(h.styling || "") + '"></label>' +
+      '<div class="my-row full"><button class="bp-btn sm" type="submit">' + p.hSave + '</button><button type="button" class="bp-btn ghost sm bp-danger" data-hair-clear>' + p.hClear + "</button></div></form></section>";
+  }
+  function goalsSection() {
+    var p = P(), g = S.data.goals || [];
+    return '<section class="my-sec" id="goals"><h2>' + p.goalsH + '</h2><p class="my-muted">' + p.goalsSub + '</p><div class="my-card">' +
+      (g.length ? g.map(function (x) {
+        var last = x.progress && x.progress.length ? x.progress[x.progress.length - 1] : null;
+        return '<div class="my-appt"><b>' + (x.done ? "✓ " : "") + esc(p.goalKinds[x.kind] || x.kind) + '</b><div class="my-appt-act">' + (x.done ? "" : '<button type="button" class="my-chip" data-goal-prog="' + x.id + '">' + p.goalProg + "</button>") +
+          '<button type="button" class="my-chip" data-goal-done="' + x.id + '" data-v="' + (x.done ? "0" : "1") + '">' + (x.done ? p.goalUndo : p.goalDone) + '</button><button type="button" class="my-chip danger" data-goal-del="' + x.id + '">' + p.goalDel + "</button></div>" +
+          '<p class="my-muted">' + (x.note ? esc(x.note) + " · " : "") + esc(p.goalSince.replace("{d}", dShort(x.createdAt))) + (last ? "<br>↳ " + esc(dShort(last.date)) + ": " + esc(last.note) : "") + "</p></div>";
+      }).join("") : '<p class="my-muted">' + p.goalNone + "</p>") +
+      '<form class="my-form two" id="goalForm" style="margin-top:12px" novalidate><label class="bp-field">' + p.goalAdd + sel("kind", p.goalKinds, "grow", false) + '</label><label class="bp-field">' + p.goalNote + '<input name="note" maxlength="200"></label><button class="bp-btn full sm" type="submit">' + p.goalAdd + "</button></form></div></section>";
+  }
+  function routineSection() {
+    var p = P(), h = S.data.hair || {}, he = lang() === "he", cut = S.data.haircut || {};
+    if (!h.type || !h.length) return '<section class="my-sec"><h2>' + p.routineH + '</h2><div class="my-card"><p class="my-muted">' + p.routineNeed + "</p></div></section>";
+    var R = he ? {
+      wash: { straight: "חפיפה כל יום־יומיים בשמפו עדין; בשיער דק מעט מרכך רק בקצוות.", wavy: "2–3 חפיפות בשבוע ומרכך אחרי כל חפיפה כדי לשמור על הגלים.", curly: "1–2 חפיפות בשבוע, מרכך בכל חפיפה, וייבוש בלחיצות עם מגבת ולא בשפשוף.", coily: "חפיפה פעם בשבוע בערך, הרבה לחות ומרכך, ובלי מים חמים מדי." },
+      style: { short: "כמות קטנה (גודל אפונה) של קליי או וקס מט, על שיער יבש־לח.", medium: "קרם עיצוב או קליי; ייבוש קצר בפן לכיוון הרצוי מוסיף נפח.", long: "קרם לחות או שמן קל; לסרק כשהשיער לח ולתת לו להתייבש בצורה טבעית." },
+      prod: { straight: "קליי מט, פודרה לנפח, שמפו עדין.", wavy: "ספריי מלח, קרם עיצוב, מרכך.", curly: "קרם תלתלים או לחות, מרכך ללא שטיפה.", coily: "שמן או חמאה לשיער, מרכך ללא שטיפה, מסרק רחב." },
+      tips: ["לשטוף מוצרי עיצוב בסוף היום", "לא לחפוף במים חמים מדי", "להתחיל תמיד בכמות קטנה של מוצר", "לא לקצר לבד את הצדדים בין התורים"]
+    } : {
+      wash: { straight: "Wash every day or two with a gentle shampoo; on fine hair, condition only the ends.", wavy: "Wash 2–3 times a week and condition every time to keep the waves.", curly: "Wash 1–2 times a week, condition every time, and blot with a towel instead of rubbing.", coily: "Wash about once a week, lots of moisture and conditioner, not too hot." },
+      style: { short: "A pea-sized amount of matte clay or wax on towel-dry hair.", medium: "Styling cream or clay; a quick blow-dry in the direction you want adds volume.", long: "Moisturising cream or light oil; comb while damp and let it air-dry." },
+      prod: { straight: "Matte clay, volume powder, gentle shampoo.", wavy: "Sea-salt spray, styling cream, conditioner.", curly: "Curl or moisture cream, leave-in conditioner.", coily: "Hair oil or butter, leave-in conditioner, wide-tooth comb." },
+      tips: ["Rinse styling products out at the end of the day", "Don't wash with very hot water", "Always start with a small amount of product", "Don't trim the sides yourself between visits"]
+    };
+    var keep = cut.fade ? (he ? "יש לך פייד: רענון כל 2–3 שבועות שומר על מעבר חד." : "You have a fade: a refresh every 2–3 weeks keeps it sharp.")
+      : S.data.nextCut ? (he ? "לפי הקצב שלך: תספורת בערך כל " + S.data.nextCut.gapDays + " ימים." : "At your pace: a haircut about every " + S.data.nextCut.gapDays + " days.")
+      : (he ? "רוב התספורות נראות הכי טוב עם רענון כל 3–5 שבועות." : "Most cuts look best with a refresh every 3–5 weeks.");
+    var prod = R.prod[h.type] + (cut.beard ? (he ? " לזקן: שמן זקן ומסרק." : " For the beard: beard oil and a comb.") : "");
+    var row = function (t, v) { return "<dt>" + t + "</dt><dd>" + esc(v) + "</dd>"; };
+    return '<section class="my-sec"><h2>' + p.routineH + '</h2><p class="my-muted">' + p.routineSub + '</p><div class="my-card"><dl class="arr-dl my-routine">' + row(p.rWash, R.wash[h.type]) + row(p.rStyle, R.style[h.length]) + row(p.rKeep, keep) + row(p.rProd, prod) +
+      "<dt>" + p.rTips + '</dt><dd><ul class="my-benefits">' + R.tips.map(function (t) { return "<li>" + esc(t) + "</li>"; }).join("") + "</ul></dd></dl></div></section>";
+  }
+  function reminderSection() {
+    var p = P(), r = S.data.reminder || {}, w = [2, 3, 4, 5, 6, 8];
+    return '<section class="my-sec"><h2>' + p.remH + '</h2><p class="my-muted">' + p.remSub + '</p><form class="my-form two my-card" id="remForm" style="margin-top:12px" novalidate>' +
+      '<label class="my-toggle full">' + p.remOn + '<input type="checkbox" name="enabled"' + (r.enabled ? " checked" : "") + "></label>" +
+      '<label class="bp-field full">' + p.remWeeks + '<select name="weeks"><option value="">' + p.remAuto + "</option>" + w.map(function (n) { return '<option value="' + n + '"' + (r.weeks === n ? " selected" : "") + ">" + esc(weeksTxt(n)) + "</option>"; }).join("") + "</select></label>" +
+      '<button class="bp-btn full sm" type="submit">' + p.remSave + "</button></form></section>";
+  }
+  function consultSection() {
+    var p = P(), list = S.data.consultations || [];
+    return '<section class="my-sec" id="consult"><h2>' + p.consH + '</h2><p class="my-muted">' + p.consSub + "</p>" +
+      (list.length ? '<div class="my-card" style="margin-top:12px">' + list.map(function (c) {
+        return '<div class="my-appt"><b>' + esc(c.question.length > 70 ? c.question.slice(0, 70) + "…" : c.question) + '</b><div class="my-appt-act"><span class="my-live ' + (c.status === "ANSWERED" ? "ready" : c.status === "OPEN" ? "delay" : "cancelled") + '">' + p.consSt[c.status] + "</span>" + (c.status !== "CLOSED" ? '<button type="button" class="my-chip" data-consult-close="' + c.id + '">' + p.consClose + "</button>" : "") + "</div>" +
+          '<p class="my-muted">' + esc(dShort(c.createdAt)) + (c.preferredStyle ? " · " + esc(c.preferredStyle) : "") + "</p>" + (c.answer ? '<div class="my-answer"><p class="my-eyebrow">' + p.consAns + (c.answeredAt ? " · " + esc(dShort(c.answeredAt)) : "") + "</p><p>" + esc(c.answer) + "</p></div>" : "") + "</div>";
+      }).join("") + "</div>" : "") +
+      '<form class="my-form two my-card" id="consultForm" style="margin-top:12px" novalidate><label class="bp-field full">' + p.consQ + '<textarea name="question" maxlength="1000" required></textarea></label>' +
+      '<label class="bp-field">' + p.consStyle + '<input name="preferredStyle" maxlength="80"></label><label class="bp-field">' + p.consGoals + '<input name="goals" maxlength="300"></label>' +
+      '<label class="bp-field">' + p.consInspo + '<input type="file" name="inspo" accept="image/*"></label><label class="bp-field">' + p.consCurrent + '<input type="file" name="current" accept="image/*"></label>' +
+      '<p class="bp-err full" role="alert" hidden></p><button class="bp-btn full" type="submit">' + p.consSend + "</button></form></section>";
+  }
+
+  // ── Looks tab: wishlist + before & after ──
+  function baPair() {
+    var ph = S.data.photos || [], after = ph.filter(function (x) { return x.kind === "after"; }), before = ph.filter(function (x) { return x.kind === "before"; });
+    if (!after.length || !before.length) return null;
+    for (var i = 0; i < after.length; i++) { if (!after[i].appointmentId) continue; var b = before.filter(function (x) { return x.appointmentId === after[i].appointmentId; })[0]; if (b) return [b, after[i]]; }
+    return [before[0], after[0]]; // newest of each
+  }
+  function baSlider(pair) {
+    var p = P();
+    return '<div class="my-ba" data-ba style="--ba:50%"><img data-photo="' + pair[0].id + '" alt="' + esc(p.baBefore) + '"><div class="my-ba-top"><img data-photo="' + pair[1].id + '" alt="' + esc(p.baAfter) + '"></div>' +
+      '<span class="my-ba-l">' + p.baBefore + '</span><span class="my-ba-r">' + p.baAfter + '</span><input type="range" min="0" max="100" value="50" aria-label="' + esc(p.baHint) + '" data-ba-range></div><p class="my-muted bp-small">' + p.baHint + " · " + p.baPrivate + "</p>";
+  }
+
+  // ── Sheets ──
+  function openRateHaircut(id) {
+    var p = P(), a = (S.data.history || []).filter(function (x) { return x.id === id; })[0]; if (!a) return;
+    var starsF = function (name) { var h = '<div class="my-starpick" role="radiogroup">'; for (var i = 1; i <= 5; i++) h += '<label><input type="radio" name="' + name + '" value="' + i + '"><span aria-hidden="true">★</span><b class="sr-only">' + i + "</b></label>"; return h + "</div>"; };
+    sheet(sheetTitle(p.rateH) + '<p class="my-muted bp-small">' + esc(svcName(a.service)) + " · " + esc(dShort(a.date)) + "<br>" + p.rateSub + '</p><form class="my-form" id="hrForm" novalidate><fieldset style="border:0;padding:0;margin:0"><legend class="bp-field">' + p.rOverall + "</legend>" + starsF("overall") + '</fieldset><fieldset style="border:0;padding:0;margin:0"><legend class="bp-field">' + p.rStyle + "</legend>" + starsF("style") + "</fieldset>" +
+      '<label class="bp-field">' + p.rNote + '<textarea name="note" maxlength="500"></textarea></label><label class="bp-field">' + p.rNext + '<input name="next" maxlength="300"></label><p class="bp-err" hidden></p><button class="bp-btn" type="submit">' + p.rSave + "</button></form>", function (box, close) {
+      var f = box.querySelector("#hrForm");
+      f.addEventListener("submit", function (e) {
+        e.preventDefault(); var o = f.querySelector("[name=overall]:checked"), s = f.querySelector("[name=style]:checked"), er = f.querySelector(".bp-err");
+        if (!o) { er.textContent = L().err; er.hidden = false; return; }
+        api("rating.save", { appointmentId: id, overall: +o.value, style: s ? +s.value : null, note: f.note.value, next: f.next.value }).then(function () { close(); toast(L().saved); load(); }).catch(function () { er.textContent = L().err; er.hidden = false; });
+      });
+    });
+  }
+  function customerCard() {
+    var p = P(), d = S.data, lvl = d.vip && d.vip.member ? "vip" : d.club ? "club" : "guest";
+    return '<div class="my-ccard ' + lvl + '"><div class="my-ccard-top"><span class="ilc">il.cutzz</span><span class="my-ccard-lvl">' + p.ppLevel[lvl] + '</span></div><p class="my-ccard-name">' + esc(d.name) + "</p>" +
+      '<div class="my-ccard-stats"><div><b>' + (d.visitsTotal || 0) + "</b><span>" + p.ppVisits + "</span></div>" + (d.club ? "<div><b>" + d.club.inCard + "/" + d.club.required + "</b><span>" + p.ppStamps + "</span></div>" : "") + '<div><b dir="ltr">' + esc(d.memberCode || "") + "</b><span>" + p.ppCode + "</span></div></div></div>";
+  }
+  function openPassport() {
+    var p = P(), d = S.data, h = d.hair || {}, fv = d.favorites || {}, ach = d.achievements || [];
+    var hairRows = [[p.hType, h.type && p.types[h.type]], [p.hTexture, h.texture && p.textures[h.texture]], [p.hLength, h.length && p.lengths[h.length]], [p.hStyles, (h.styles || []).join(", ")], [L().style, (d.haircut || {}).style], [L().fade, (d.haircut || {}).fade]].filter(function (r) { return r[1]; });
+    var favSvc = fv.serviceId && svcById(fv.serviceId);
+    var benefits = d.vip && d.vip.member && d.vip.benefits && d.vip.benefits.length ? d.vip.benefits : [];
+    sheet(sheetTitle(p.ppH) + customerCard() +
+      (benefits.length ? '<h3 class="my-eyebrow" style="margin-top:16px">' + p.ppBenefits + '</h3><ul class="my-benefits">' + benefits.map(function (b) { return "<li>" + esc(b) + "</li>"; }).join("") + "</ul>" : "") +
+      '<h3 class="my-eyebrow" style="margin-top:16px">' + p.ppAch + '</h3><div class="my-badges">' + ach.map(function (a) { return '<span class="my-badge' + (a.earned ? " on" : "") + '">' + (a.earned ? "✦ " : "") + esc(p.ach[a.id] || a.id) + "</span>"; }).join("") + "</div>" +
+      '<h3 class="my-eyebrow" style="margin-top:16px">' + p.ppHair + "</h3>" + (hairRows.length ? '<dl class="arr-dl">' + hairRows.map(function (r) { return "<dt>" + r[0] + "</dt><dd>" + esc(r[1]) + "</dd>"; }).join("") + "</dl>" : '<p class="my-muted">' + p.ppEmpty + "</p>") +
+      (favSvc ? '<h3 class="my-eyebrow" style="margin-top:16px">' + p.ppFav + "</h3><p>" + esc(svcName(favSvc)) + "</p>" : "") +
+      ((d.goals || []).length ? '<h3 class="my-eyebrow" style="margin-top:16px">' + p.ppGoals + '</h3><ul class="my-benefits">' + d.goals.map(function (g) { return "<li>" + (g.done ? "✓ " : "") + esc(p.goalKinds[g.kind] || g.kind) + "</li>"; }).join("") + "</ul>" : "") +
+      '<div class="my-row" style="margin-top:14px"><button type="button" class="bp-btn ghost sm" data-tab="cut" data-x>' + p.ppEdit + "</button></div>", function (box) { box.addEventListener("click", function (e) { if (e.target.closest("[data-tab]")) go("cut", "hairForm"); }); });
+  }
+  function openJourney() {
+    var p = P();
+    sheet(sheetTitle(p.jH) + '<p class="my-muted bp-small">' + p.jSub + '</p><div data-j><div class="my-skel"></div></div>', function (box) {
+      api("journey").then(function (j) {
+        var items = [];
+        j.visits.forEach(function (v) { items.push({ d: v.date, h: '<b>' + esc(svcName(v.service)) + "</b>" + (v.staff ? ' <span class="my-muted">· ' + esc(v.staff) + "</span>" : "") + (v.rating ? ' <span class="my-stars">' + "★★★★★".slice(0, v.rating) + "</span>" : "") + (v.next ? '<br><small class="my-muted">↳ ' + esc(v.next) + "</small>" : "") + (v.photos.length ? '<div class="my-jph">' + v.photos.map(function (x) { return '<img data-photo="' + x.id + '" alt="' + esc(x.styleName || x.kind || "") + '">'; }).join("") + "</div>" : "") }); });
+        j.goals.forEach(function (g) { items.push({ d: g.createdAt, h: "🎯 " + p.jGoal + ": " + esc(p.goalKinds[g.kind] || g.kind) + (g.done ? " · " + p.jGoalDone : "") }); });
+        items.sort(function (a, b) { return a.d < b.d ? 1 : -1; });
+        var trans = j.photos.length >= 2 ? '<h3 class="my-eyebrow" style="margin-top:6px">' + p.jTrans + '</h3><div class="my-jph wide">' + j.photos.map(function (x) { return '<figure><img data-photo="' + x.id + '" alt=""><figcaption>' + esc(dShort(x.date)) + " · " + esc(p.kinds[x.kind] || "") + "</figcaption></figure>"; }).join("") + "</div>" : "";
+        box.querySelector("[data-j]").innerHTML = trans + (items.length ? '<ol class="my-timeline">' + items.map(function (x) { return '<li><time>' + esc(dShort(x.d)) + "</time><div>" + x.h + "</div></li>"; }).join("") + "</ol>" : '<p class="my-muted">' + p.jEmpty + "</p>");
+        hydrateIn(box);
+      }).catch(function () { box.querySelector("[data-j]").innerHTML = '<p class="bp-err">' + L().err + "</p>"; });
+    });
+  }
+  function openWrapped(period) {
+    var p = P(), y = new Date().getFullYear();
+    sheet(sheetTitle(p.wH) + '<div class="my-chips" data-wp></div><div data-w><div class="my-skel"></div></div>', function (box) {
+      function show(per) {
+        box.querySelector("[data-w]").innerHTML = '<div class="my-skel"></div>';
+        api("wrapped", { period: per }).then(function (w) {
+          var opts = w.years.slice().reverse().map(String).concat(["6m", "all"]);
+          if (opts.indexOf(String(y)) < 0) opts.unshift(String(y));
+          box.querySelector("[data-wp]").innerHTML = opts.map(function (o) { return '<button type="button" class="my-chip' + (o === w.period ? " on" : "") + '" data-wper="' + o + '">' + esc(p.wPeriod[o] || o) + "</button>"; }).join("");
+          if (!w.visits) { box.querySelector("[data-w]").innerHTML = '<p class="my-muted" style="margin-top:12px">' + p.wEmpty + "</p>"; return; }
+          var stat = function (big, small) { return '<div class="my-wstat"><b>' + big + "</b><span>" + small + "</span></div>"; };
+          var lines = [stat(w.visits, p.wVisits)];
+          if (w.topService) lines.push(stat(esc(svcName(w.topService)), p.wTop + " · " + w.topService.count + "×"));
+          if (w.avgGapDays) lines.push(stat(w.avgGapDays, esc(p.wGap.replace("{n}", w.avgGapDays))));
+          lines.push(stat(w.months, p.wMonths));
+          if (w.rewards) lines.push(stat(w.rewards, p.wRewards));
+          if (w.avgRating) lines.push(stat(w.avgRating + "★", p.wRating));
+          if (w.topBarber) lines.push(stat(esc(w.topBarber), p.wBarber));
+          box.querySelector("[data-w]").innerHTML = '<div class="my-wrapped"><p class="my-eyebrow">' + esc(p.wPeriod[w.period] || w.period) + '</p><div class="my-wgrid">' + lines.join("") + "</div>" + (w.firstVisit ? '<p class="my-muted bp-small">' + esc(p.wSince.replace("{d}", dLong(w.firstVisit))) + "</p>" : "") + "</div>" +
+            '<div class="my-row"><button type="button" class="bp-btn sm" data-wshare>' + (navigator.share ? p.wShare : p.wSave) + '</button></div><p class="my-muted bp-small">' + p.wShareNote + "</p>";
+          box.querySelector("[data-wshare]").addEventListener("click", function () { shareWrapped(w); });
+        }).catch(function () { box.querySelector("[data-w]").innerHTML = '<p class="bp-err">' + L().err + "</p>"; });
+      }
+      box.addEventListener("click", function (e) { var b = e.target.closest("[data-wper]"); if (b) show(b.dataset.wper); });
+      show(period || String(y));
+    });
+  }
+  // Privacy-safe share image: brand + numbers only (no name / phone / photos).
+  function shareWrapped(w) {
+    var p = P(), c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
+    var x = c.getContext("2d"), rtl = lang() === "he";
+    var g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, "#14110d"); g.addColorStop(1, "#070605"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    x.strokeStyle = "rgba(198,164,119,.55)"; x.lineWidth = 3; x.strokeRect(48, 48, 984, 1254);
+    x.textAlign = "center"; x.fillStyle = "#e9d8bd"; x.font = "300 96px Georgia, serif"; x.fillText("il.cutzz", 540, 220);
+    x.fillStyle = "#c6a477"; x.font = "500 40px sans-serif"; x.fillText("WRAPPED · " + (p.wPeriod[w.period] || w.period), 540, 300);
+    var rows = [[String(w.visits), p.wVisits]];
+    if (w.topService) rows.push([svcName(w.topService), p.wTop]);
+    if (w.avgGapDays) rows.push([String(w.avgGapDays), p.wGap.replace("{n}", w.avgGapDays)]);
+    rows.push([String(w.months), p.wMonths]);
+    if (w.rewards) rows.push([String(w.rewards), p.wRewards]);
+    var y0 = 440; x.direction = rtl ? "rtl" : "ltr";
+    rows.slice(0, 5).forEach(function (r, i) { var yy = y0 + i * 165; x.fillStyle = "#f3eadb"; x.font = (r[0].length > 12 ? "300 58px" : "300 92px") + " Georgia, serif"; x.fillText(r[0], 540, yy); x.fillStyle = "rgba(233,216,189,.7)"; x.font = "400 34px sans-serif"; x.fillText(r[1], 540, yy + 52); });
+    x.fillStyle = "rgba(198,164,119,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 11, אשקלון · @castel.cutzz", 540, 1250);
+    c.toBlob(function (blob) {
+      if (!blob) return;
+      var file = typeof File === "function" ? new File([blob], "ilcutzz-wrapped.png", { type: "image/png" }) : null;
+      if (file && navigator.canShare && navigator.canShare({ files: [file] })) { navigator.share({ files: [file], title: "il.cutzz WRAPPED" }).catch(function () { /* cancelled */ }); return; }
+      var a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = "ilcutzz-wrapped.png"; document.body.appendChild(a); a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 1000);
+    }, "image/png");
+  }
+  function hydrateIn(scope) {
+    [].slice.call(scope.querySelectorAll("img[data-photo]")).forEach(function (img) { if (img.src) return; photoUrl(img.dataset.photo).then(function (u) { img.src = u; }).catch(function () { /* ignore */ }); });
+  }
+  function readFile(inp) { return inp && inp.files && inp.files[0] ? resizeImage(inp.files[0]) : Promise.resolve(null); }
 
   function renderTabs() {
     var l = L(), keys = ["home", "appts", "club", "cut", "looks"], icons = [ICON.home, ICON.cal, ICON.crown, ICON.cut, ICON.img];
@@ -575,18 +849,25 @@
       '<label class="my-toggle">' + l.favorite + '<input type="checkbox" name="favorite"' + (x.favorite ? " checked" : "") + "></label>" +
       '<label class="my-toggle">' + l.shared + '<input type="checkbox" name="shared"' + (x.shared ? " checked" : "") + "></label>" +
       '<label class="bp-field">' + l.note + '<input name="note" maxlength="300" value="' + esc(x.note || "") + '"></label>' +
+      '<label class="bp-field">' + P().kind + sel("kind", P().kinds, x.kind || "", false) + '</label><label class="bp-field">' + P().styleName + '<input name="styleName" maxlength="60" value="' + esc(x.styleName || "") + '"></label>' +
+      ((S.data.history || []).some(function (a) { return a.status === "COMPLETED"; }) ? '<label class="bp-field">' + P().linkAppt + '<select name="appointmentId"><option value="">' + P().noLink + "</option>" + S.data.history.filter(function (a) { return a.status === "COMPLETED"; }).map(function (a) { return '<option value="' + a.id + '"' + (x.appointmentId === a.id ? " selected" : "") + ">" + esc(dShort(a.date) + " · " + svcName(a.service)) + "</option>"; }).join("") + "</select></label>" : "") +
+      (S.data.upcoming && S.data.upcoming.length ? '<button type="button" class="bp-btn ghost sm" data-attach-next>' + P().attachNext + "</button>" : "") +
       '<div class="my-row">' + (isRef ? "" : '<button type="button" class="bp-btn ghost sm" data-use-next>' + l.useNext + "</button>") + '<button type="submit" class="bp-btn sm">' + L().saveCut + "</button></div>" +
       '<button type="button" class="bp-link" data-del style="color:#f0c7c2;margin-top:6px">' + l.del + "</button></form>", function (box, close) {
       photoUrl(id).then(function (u) { box.querySelector("[data-big]").src = u; }).catch(function () { /* ignore */ });
       var f = box.querySelector("form");
       f.addEventListener("submit", function (e) {
         e.preventDefault();
-        api("photo.update", { id: id, note: f.note.value, favorite: f.favorite.checked, sharedWithBarber: f.shared.checked }).then(function () { close(); toast(l.saved); load(); }).catch(function () { toast(l.err); });
+        api("photo.update", { id: id, note: f.note.value, favorite: f.favorite.checked, sharedWithBarber: f.shared.checked })
+          .then(function () { return api("photo.meta", { id: id, kind: f.kind.value || null, styleName: f.styleName.value, appointmentId: f.appointmentId ? f.appointmentId.value || null : undefined }); })
+          .then(function () { close(); toast(l.saved); load(); }).catch(function () { toast(l.err); });
       });
       box.addEventListener("click", function (e) {
         if (e.target.closest("[data-del]")) {
           if (!confirm(l.delQ)) return;
           api("photo.delete", { id: id }).then(function () { if (photoUrls[id]) { URL.revokeObjectURL(photoUrls[id]); delete photoUrls[id]; } close(); load(); }).catch(function () { toast(l.err); });
+        } else if (e.target.closest("[data-attach-next]")) {
+          api("request.save", { appointmentId: S.data.upcoming[0].id, request: { photoId: id, style: x.styleName || null } }).then(function () { close(); toast(P().attached); load(); }).catch(function () { toast(l.err); });
         } else if (e.target.closest("[data-use-next]")) {
           var p = Object.assign({}, S.data.haircut || {}, { photoId: id });
           api("haircut.save", { profile: p }).then(function () { close(); toast(l.saved); load(); }).catch(function () { toast(l.err); });
@@ -646,6 +927,17 @@
         .catch(function (x) { t.disabled = false; toast(x.message === "too_early" ? l.tooEarly : l.err); });
     } else if (t.dataset.resched) { openResched(t.dataset.resched);
     } else if (t.dataset.earlier) { openEarlier(t.dataset.earlier);
+    } else if (t.dataset.myrate) { openRateHaircut(t.dataset.myrate);
+    } else if (t.dataset.lk) { S.looksFilter = t.dataset.lk; render();
+    } else if (t.hasAttribute("data-passport")) { openPassport();
+    } else if (t.hasAttribute("data-journey")) { openJourney();
+    } else if (t.hasAttribute("data-wrapped")) { openWrapped();
+    } else if (t.dataset.styleDel) { var hh = Object.assign({}, S.data.hair || {}); hh.styles = (hh.styles || []).filter(function (x) { return x !== t.dataset.styleDel; }); api("hair.save", { hair: hh }).then(function () { load(); }).catch(function () { toast(l.err); });
+    } else if (t.hasAttribute("data-hair-clear")) { if (!confirm(P().hClearQ)) return; api("hair.save", { hair: {} }).then(function () { toast(l.saved); load(); }).catch(function () { toast(l.err); });
+    } else if (t.dataset.goalProg) { var note = prompt(P().progPh); if (note && note.trim()) api("goal.progress", { id: t.dataset.goalProg, note: note }).then(function () { toast(l.saved); load(); }).catch(function () { toast(l.err); });
+    } else if (t.dataset.goalDone) { api("goal.done", { id: t.dataset.goalDone, done: t.dataset.v === "1" }).then(function () { load(); }).catch(function () { toast(l.err); });
+    } else if (t.dataset.goalDel) { if (!confirm(P().goalDel + "?")) return; api("goal.delete", { id: t.dataset.goalDel }).then(function () { load(); }).catch(function () { toast(l.err); });
+    } else if (t.dataset.consultClose) { api("consult.close", { id: t.dataset.consultClose }).then(function () { load(); }).catch(function () { toast(l.err); });
     } else if (t.dataset.transfer) { openTransfer(t.dataset.transfer);
     } else if (t.dataset.transferCancel) { api("transfer.cancel", { appointmentId: t.dataset.transferCancel }).then(function () { load(); }).catch(function () { toast(l.err); });
     } else if (t.dataset.earlierGo) {
@@ -674,6 +966,7 @@
   });
   tabsEl.addEventListener("click", function (e) { var b = e.target.closest("[data-tab]"); if (b) go(b.dataset.tab); });
 
+  root.addEventListener("input", function (e) { var r = e.target; if (r.matches && r.matches("[data-ba-range]")) r.closest("[data-ba]").style.setProperty("--ba", r.value + "%"); });
   root.addEventListener("change", function (e) {
     var inp = e.target; if (!inp.matches("[data-upload]") || !inp.files || !inp.files[0]) return;
     var l = L(), lbl = inp.closest(".my-upload"), span = lbl.querySelector("span");
@@ -698,6 +991,20 @@
     } else if (f.id === "cutForm") {
       var p = {}; ["style", "fade", "guards", "topLength", "beard", "styling", "notes", "photoId"].forEach(function (k) { p[k] = f[k].value; });
       api("haircut.save", { profile: p }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
+    } else if (f.id === "hairForm") {
+      var cur = S.data.hair || {}, styles = (cur.styles || []).slice(); if (f.newStyle.value.trim()) styles.unshift(f.newStyle.value.trim());
+      api("hair.save", { hair: { type: f.type.value || null, texture: f.texture.value || null, length: f.elements.namedItem("length").value || null, styles: styles, products: f.products.value, styling: f.styling.value } }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
+    } else if (f.id === "goalForm") {
+      api("goal.add", { kind: f.kind.value, note: f.note.value }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
+    } else if (f.id === "remForm") {
+      api("reminder.save", { reminder: { enabled: f.enabled.checked, weeks: f.weeks.value ? +f.weeks.value : null } }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });
+    } else if (f.id === "consultForm") {
+      var er = f.querySelector(".bp-err"), btn = f.querySelector("button[type=submit]"); er.hidden = true;
+      if (f.question.value.trim().length < 5) { er.textContent = P().eCons.question; er.hidden = false; return; }
+      btn.disabled = true;
+      Promise.all([readFile(f.inspo), readFile(f.current)]).then(function (ph) { return api("consult.create", { question: f.question.value, preferredStyle: f.preferredStyle.value, goals: f.goals.value, inspoPhoto: ph[0], currentPhoto: ph[1] }); })
+        .then(function () { toast(P().consSent); return load(); })
+        .catch(function (x) { btn.disabled = false; er.textContent = P().eCons[x.message] || (x.message === "too_big" ? l.tooBig : x.message === "invalid" ? l.badImg : l.err); er.hidden = false; });
     } else if (f.id === "favForm") {
       var fv = { serviceId: f.serviceId.value || null, staffId: f.staffId ? f.staffId.value || null : null, days: [].slice.call(f.querySelectorAll("[name=days]:checked")).map(function (x) { return +x.value; }), fromMin: f.fromMin.value === "" ? null : +f.fromMin.value, toMin: f.toMin.value === "" ? null : +f.toMin.value };
       api("favorites.save", { favorites: fv }).then(function () { toast(l.saved); return load(); }).catch(function () { toast(l.err); });

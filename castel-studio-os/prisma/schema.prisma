@@ -172,6 +172,8 @@ enum ConsentStatus {
 model Customer {
   /// Favourites the customer saved in MY il.cutzz (service, barber, days, time range) — used to prefill booking
   favorites                Json             @default("{}")
+  /// Optional "time for a haircut" reminder preferences shown in MY il.cutzz: { enabled, weeks }.
+  reminderPrefs Json?
   devices                  CustomerDevice[]
   haircutProfile           HaircutProfile?
   photos                   CustomerPhoto[]
@@ -306,6 +308,12 @@ model Appointment {
   onTheWayAt       DateTime?
   /// Customer pressed "הגעתי למספרה" (check-in, once)
   arrivedAt        DateTime?
+  /// Private haircut rating by the customer (never published).
+  ratingOverall Int?
+  ratingStyle   Int?
+  ratingNote    String?
+  ratingNext    String?
+  ratedAt       DateTime?
   /// Live status set by the shop (never invented): "delay" | "ready" | null
   liveStatus       String?
   liveDelayMin     Int?
@@ -1226,6 +1234,10 @@ model HaircutProfile {
   styling    String?
   notes      String?
   photoId    String?
+  /// Phase 4 hair profile: type / texture / length / preferred styles / products / styling preferences (customer-owned).
+  hair       Json?
+  /// Personal hair goals with progress notes (no medical promises).
+  goals      Json?
   updatedAt  DateTime @updatedAt
 }
 
@@ -1241,6 +1253,11 @@ model CustomerPhoto {
   note             String?
   favorite         Boolean  @default(false)
   sharedWithBarber Boolean  @default(false)
+  /// inspo | wish | before | after | consult (null = plain gallery photo)
+  kind             String?
+  styleName        String?
+  /// Optional link to one of the customer's own appointments (journey / before & after).
+  appointmentId    String?
   createdAt        DateTime @default(now())
 
   @@index([customerId, createdAt])
@@ -1477,4 +1494,26 @@ model RecurringSeries {
 
   @@index([businessId, status])
   @@index([customerId])
+}
+
+/// Personal hairstyle consultation before an appointment. Answers come only from the shop (never generated).
+model ConsultationRequest {
+  id             String    @id @default(cuid())
+  businessId     String
+  customerId     String
+  question       String
+  preferredStyle String?
+  goals          String?
+  inspoPhotoId   String?
+  currentPhotoId String?
+  /// OPEN | ANSWERED | CLOSED
+  status         String    @default("OPEN")
+  answer         String?
+  answeredAt     DateTime?
+  answeredById   String?
+  createdAt      DateTime  @default(now())
+  updatedAt      DateTime  @updatedAt
+
+  @@index([businessId, status, createdAt])
+  @@index([customerId, createdAt])
 }

@@ -516,7 +516,9 @@
       render(true);
       if (d.open) d.services.forEach(function (sv) { fetchDays(sv.id, S.staff); }); // prefetch: days and times are ready before the customer taps
       // "Book again" / waitlist from MY il.cutzz: the service (and maybe the day) is already chosen — the customer still picks and confirms.
-      var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date");
+      var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date"), qr = qp.get("replay");
+      // "Same cut again" (haircut replay): a ready note for the barber — the customer can edit or delete it
+      if (qr && /^\d{4}-\d{2}-\d{2}$/.test(qr) && !S.form.notes) S.form.notes = (lang() === "he" ? "אותה תספורת כמו בתור מ־" : "Same cut as my visit on ") + fmt(qr, { day: "numeric", month: "numeric", year: "numeric" });
       if (d.open && qs && d.services.some(function (sv) { return sv.id === qs; })) {
         S.service = qs; loadDays(); go(2, "fwd");
         if (qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) fetchDays(S.service, S.staff).then(function (days) {
