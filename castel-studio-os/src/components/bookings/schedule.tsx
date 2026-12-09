@@ -3,15 +3,15 @@ import Link from "next/link";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Ban, CalendarClock, ChevronLeft, ChevronRight, Coffee, CreditCard, Phone, Plus, X } from "lucide-react";
+import { ArrowRightLeft, Ban, CalendarClock, ChevronLeft, ChevronRight, Clock, Coffee, CreditCard, Globe, LayoutDashboard, Menu, Phone, Plus, Scissors, Upload, X } from "lucide-react";
 import { ActionForm, InlineAction, SubmitButton } from "@/components/forms";
 import { ContactButtons } from "@/components/contact-buttons";
 import { Badge, Input, Label, Select, Textarea, buttonClass } from "@/components/ui";
-import { editBreakAction } from "@/server/actions/online-booking";
+import { editBreakAction, removeDateOverrideAction, saveDateOverrideAction } from "@/server/actions/online-booking";
 import { setLiveStatusAction } from "@/server/actions/client-features";
 import { blockTimeAction, removeBlockAction, rescheduleAppointmentAction, setAppointmentStatusAction, setPaymentStatusAction, updateAppointmentDetailsAction } from "@/server/actions/bookings";
 
-export type CalDay = { key: string; weekday: number; label: string; short: string; open: [number, number] | null; windows?: [number, number, boolean][]; special?: string | null };
+export type CalDay = { key: string; weekday: number; label: string; short: string; open: [number, number] | null; windows?: [number, number, boolean][]; special?: string | null; overrideId?: string | null };
 export type CalAppt = {
   id: string; dayKey: string; startMin: number; endMin: number; start: string; end: string; status: "SCHEDULED" | "CONFIRMED" | "COMPLETED" | "CANCELLED" | "NO_SHOW";
   customer: { id: string; name: string; phone: string | null } | null; serviceId: string | null; service: string; staffId: string | null; staff: string | null;
@@ -63,6 +63,8 @@ export function ScheduleCalendar(props: {
   view: "day" | "3day" | "week"; explicitView: boolean; date: string; prev: string; next: string; title: string; locale: string; edit: boolean;
   days: CalDay[]; appts: CalAppt[]; blocks: CalBlock[]; range: [number, number];
   services: { id: string; name: string; durationMin: number; price: number }[]; staff: { id: string; name: string }[];
+  /** Full-screen calendar (the bookings page): the app shell is hidden and a side menu holds the page's options. */
+  fullscreen?: boolean; menu?: { key: string; href: string; label: string }[]; stats?: { label: string; value: string }[];
 }) {
   const { view, days, appts, blocks, range, edit, locale } = props;
   const he = locale === "he";
@@ -75,6 +77,11 @@ export function ScheduleCalendar(props: {
   const [pick, setPick] = useState<{ dayKey: string; min: number } | null>(null);
   const [blockAt, setBlockAt] = useState<{ dayKey: string; min: number } | null>(null);
   const [breakAt, setBreakAt] = useState<{ dayKey: string; from: number; to: number; dayLabel: string; weekday: number } | null>(null);
+  const [hoursAt, setHoursAt] = useState<CalDay | null>(null);
+  const [menuOpen, setMenuOpen] = useState(false);
+  const fs = Boolean(props.fullscreen);
+  // Full screen: the page behind must not scroll (the calendar scrolls inside itself).
+  useEffect(() => { if (!fs) return; const prev = document.body.style.overflow; document.body.style.overflow = "hidden"; return () => { document.body.style.overflow = prev; }; }, [fs]);
   const selectedId = sp.get("appt");
   const selected = appts.find((a) => a.id === selectedId) ?? null;
   const PX = PX_BY_VIEW[view];
@@ -107,10 +114,11 @@ export function ScheduleCalendar(props: {
   };
 
   return (
-    <div className="lux-card overflow-hidden rounded-2xl border border-border">
+    <div className={fs ? "cal-fs fixed inset-0 z-[45] flex flex-col bg-bg safe-top safe-x" : "lux-card overflow-hidden rounded-2xl border border-border"}>
       {/* Toolbar */}
       <div className="flex flex-wrap items-center justify-between gap-2 border-b border-border p-3">
         <div className="flex items-center gap-1.5">
+          {fs && <button type="button" onClick={() => setMenuOpen(true)} className={`${buttonClass("secondary", "sm")} me-1`} aria-label={L("תפריט", "Menu")} aria-expanded={menuOpen}><Menu size={18} /></button>}
           <button type="button" onClick={() => go({ date: props.prev, appt: null })} className={buttonClass("secondary", "sm")} aria-label={L("הקודם", "Previous")}><ChevronRight size={16} className="ltr:rotate-180" /></button>
           <button type="button" onClick={() => go({ date: null, appt: null })} className={buttonClass("ghost", "sm")}>{L("היום", "Today")}</button>
           <button type="button" onClick={() => go({ date: props.next, appt: null })} className={buttonClass("secondary", "sm")} aria-label={L("הבא", "Next")}><ChevronLeft size={16} className="ltr:rotate-180" /></button>
@@ -146,11 +154,11 @@ export function ScheduleCalendar(props: {
       })()}
 
       {/* Grid */}
-      <div ref={scroller} className="relative max-h-[72dvh] overflow-auto overscroll-contain">
+      <div ref={scroller} className={`relative overflow-auto overscroll-contain ${fs ? "min-h-0 flex-1" : "max-h-[72dvh]"}`}>
         <div className="flex min-w-full" style={{ width: view === "day" ? "100%" : undefined }}>
           {/* Time axis */}
           <div className="sticky start-0 z-20 w-12 shrink-0 border-e border-border bg-surface sm:w-14">
-            <div className="sticky top-0 z-10 h-14 border-b border-border bg-surface" />
+            <div className="sticky top-0 z-10 h-[4.75rem] border-b border-border bg-surface" />
             <div className="relative" style={{ height }}>
               {hours.map((m) => <span key={m} className="absolute end-1.5 -translate-y-1/2 text-[11px] tabular-nums text-muted" style={{ top: (m - range[0]) * PX }} dir="ltr">{hm(m)}</span>)}
             </div>
@@ -161,11 +169,17 @@ export function ScheduleCalendar(props: {
             const dayBlocks = blocks.filter((b) => b.dayKey === d.key);
             return (
               <div key={d.key} className={`relative flex-1 border-e border-border last:border-e-0 ${colMin}`}>
-                <button type="button" onClick={() => go({ view: "day", date: d.key, appt: null })} className={`sticky top-0 z-10 flex h-14 w-full items-center justify-center gap-2 border-b border-border bg-surface/95 backdrop-blur ${isToday ? "text-gold" : ""} ${!d.open ? "text-muted/70" : ""}`}>
-                  <span className="text-[11px] font-semibold tracking-wide">{d.short}</span>
-                  <span className={`grid h-8 min-w-8 place-items-center rounded-full px-1 font-display text-base font-bold tabular-nums ${isToday ? "btn-gold text-black" : ""}`}>{+d.label.slice(0, 2)}</span>
-                  {d.special && <span className="text-[10px] text-gold" title={d.special}>★</span>}
-                </button>
+                <div className={`sticky top-0 z-10 flex h-[4.75rem] flex-col items-center justify-center gap-1 border-b border-border bg-surface/95 backdrop-blur ${isToday ? "text-gold" : ""} ${!d.open ? "text-muted/70" : ""}`}>
+                  <button type="button" onClick={() => go({ view: "day", date: d.key, appt: null })} className="flex items-center justify-center gap-2">
+                    <span className="text-[11px] font-semibold tracking-wide">{d.short}</span>
+                    <span className={`grid h-8 min-w-8 place-items-center rounded-full px-1 font-display text-base font-bold tabular-nums ${isToday ? "btn-gold text-black" : ""}`}>{+d.label.slice(0, 2)}</span>
+                  </button>
+                  {/* This day's hours: tap to change them for this date only (the weekly schedule stays). */}
+                  <button type="button" disabled={!edit} onClick={() => setHoursAt(d)} title={d.special ?? undefined} aria-label={L(`שעות ליום ${d.short} ${d.label}`, `Hours for ${d.short} ${d.label}`)}
+                    className={`inline-flex items-center gap-1 rounded-full border px-2 py-0.5 text-[10px] tabular-nums transition-colors disabled:cursor-default ${d.overrideId ? "border-gold/60 bg-gold/10 text-gold" : "border-border text-muted enabled:hover:border-gold/50 enabled:hover:text-text"}`}>
+                    <Clock size={10} aria-hidden /><span dir="ltr">{d.open ? `${hm(d.open[0])}–${hm(d.open[1])}` : L("סגור", "Closed")}</span>
+                  </button>
+                </div>
                 <div className="relative cursor-copy bg-[#070707]" style={{ height, backgroundImage: `repeating-linear-gradient(to bottom, var(--border) 0 1px, transparent 1px ${30 * PX}px, color-mix(in oklab, var(--border) 45%, transparent) ${30 * PX}px ${30 * PX + 1}px, transparent ${30 * PX + 1}px ${60 * PX}px)`, backgroundPositionY: `${((Math.ceil(range[0] / 60) * 60 - range[0]) * PX)}px` }} onClick={(e) => onGridClick(e, d.key)}>
                   {/* closed hours */}
                   {!d.open ? <div className="absolute inset-0 bg-[#2c2b29] bg-[repeating-linear-gradient(135deg,transparent_0_8px,rgba(255,255,255,0.035)_8px_16px)]" /> : (() => {
@@ -254,7 +268,72 @@ export function ScheduleCalendar(props: {
       {selected && <AppointmentPanel a={selected} he={he} edit={edit} services={props.services} staff={props.staff} onClose={() => go({ appt: null })} />}
       {blockAt && <BlockDialog at={blockAt} he={he} staff={props.staff} onClose={() => setBlockAt(null)} />}
       {breakAt && <BreakDialog at={breakAt} he={he} onClose={() => setBreakAt(null)} />}
+      {hoursAt && <DayHoursDialog day={hoursAt} he={he} onClose={() => setHoursAt(null)} />}
+      {fs && menuOpen && <MenuDrawer he={he} items={props.menu ?? []} stats={props.stats ?? []} onClose={() => setMenuOpen(false)} />}
     </div>
+  );
+}
+
+const MENU_ICON: Record<string, React.ComponentType<{ size?: number; className?: string }>> = { dashboard: LayoutDashboard, new: Plus, services: Scissors, online: Globe, import: Upload, hours: Clock, transfers: ArrowRightLeft };
+
+/** The full-screen bookings page's side menu (the "three lines" button): the page's options and the way back to the command center. */
+function MenuDrawer({ he, items, stats, onClose }: { he: boolean; items: { key: string; href: string; label: string }[]; stats: { label: string; value: string }[]; onClose: () => void }) {
+  const L = (h: string, e: string) => (he ? h : e);
+  useEffect(() => { const k = (e: KeyboardEvent) => e.key === "Escape" && onClose(); window.addEventListener("keydown", k); return () => window.removeEventListener("keydown", k); }, [onClose]);
+  return createPortal(
+    <div className="fixed inset-0 z-[60] bg-black/60 backdrop-blur-[2px] animate-[sheet-fade_.2s_ease-out]" onClick={onClose} role="dialog" aria-modal="true" aria-label={L("תפריט תורים", "Bookings menu")}>
+      <nav className="safe-top absolute inset-y-0 start-0 flex w-[min(300px,85vw)] flex-col gap-1 overflow-y-auto border-e border-border bg-surface p-4 pb-[max(1rem,env(safe-area-inset-bottom))] shadow-2xl" onClick={(e) => e.stopPropagation()}>
+        <div className="mb-2 flex items-center justify-between"><p className="font-display text-lg font-bold">{L("תורים", "Bookings")}</p><button type="button" onClick={onClose} className={buttonClass("ghost", "sm")} aria-label={L("סגירה", "Close")}><X size={16} /></button></div>
+        {stats.length > 0 && <div className="mb-3 grid grid-cols-2 gap-2">{stats.map((s) => <div key={s.label} className="rounded-xl border border-border bg-surface-2 p-2.5"><p className="text-[11px] text-muted">{s.label}</p><p className="font-display text-lg font-bold text-gold" dir="ltr">{s.value}</p></div>)}</div>}
+        {items.map((i) => { const Icon = MENU_ICON[i.key] ?? CalendarClock; return (
+          <Link key={i.key} href={i.href} onClick={onClose} className={`flex items-center gap-3 rounded-xl px-3 py-3 text-sm transition-colors hover:bg-surface-2 ${i.key === "dashboard" ? "mt-auto border border-gold/40 text-gold" : i.key === "new" ? "btn-gold font-semibold text-black" : ""}`}>
+            <Icon size={17} />{i.label}
+          </Link>
+        ); })}
+      </nav>
+    </div>,
+    document.body,
+  );
+}
+
+/** Tap a day's hours in the calendar header: different hours (or closed) on this date only. The weekly schedule and existing appointments stay as they are. */
+function DayHoursDialog({ day, he, onClose }: { day: CalDay; he: boolean; onClose: () => void }) {
+  const L = (h: string, e: string) => (he ? h : e);
+  const ws = [...(day.windows ?? (day.open ? [[day.open[0], day.open[1], false]] : []) as [number, number, boolean][])].sort((x, y) => x[0] - y[0]);
+  const reg = ws.filter((w) => !w[2]), prem = ws.find((w) => w[2]);
+  const gap = reg.length > 1 ? [reg[0][1], reg[1][0]] : null;
+  const [mode, setMode] = useState<"hours" | "closed">(day.open ? "hours" : "closed");
+  const run = async (s: Parameters<typeof saveDateOverrideAction>[0], fd: FormData) => { const r = await saveDateOverrideAction(s, fd); if (r?.ok !== false && !r?.error) onClose(); return r; };
+  const wd = he ? WEEKDAY_HE[day.weekday] : WEEKDAY_EN[day.weekday];
+  return (
+    <Sheet onClose={onClose} title={<><p className="font-display text-xl font-bold"><Clock size={18} className="me-1.5 inline text-gold" />{L("שעות ליום", "Hours for")} {day.short} {day.label}</p><p className="text-xs text-muted">{L("רק לתאריך הזה. השעות הקבועות של שאר הימים לא משתנות.", "This date only. The regular weekly hours stay the same.")}</p></>}>
+      <ActionForm action={run} className="space-y-3">
+        <input type="hidden" name="date" value={day.key} />
+        <input type="hidden" name="mode" value={mode} />
+        <div className="grid grid-cols-2 gap-1 rounded-xl border border-border p-1 text-sm" role="radiogroup">
+          {([["hours", L("פתוח", "Open")], ["closed", L("סגור ביום הזה", "Closed this day")]] as const).map(([k, label]) => (
+            <button key={k} type="button" role="radio" aria-checked={mode === k} onClick={() => setMode(k)} className={`rounded-lg px-2 py-2 ${mode === k ? "btn-gold text-black" : "text-muted"}`}>{label}</button>
+          ))}
+        </div>
+        {mode === "hours" && (
+          <div className="grid grid-cols-2 gap-2">
+            <div><Label>{L("פתיחה", "Open")}</Label><Input type="time" name="start" defaultValue={reg[0] ? hm(reg[0][0]) : "09:00"} step={300} dir="ltr" required /></div>
+            <div><Label>{L("סגירה", "Close")}</Label><Input type="time" name="end" defaultValue={reg.length ? hm(reg[reg.length - 1][1]) : "20:00"} step={300} dir="ltr" required /></div>
+            <div><Label>{L("הפסקה מ- (לא חובה)", "Break from (optional)")}</Label><Input type="time" name="breakStart" defaultValue={gap ? hm(gap[0]) : ""} step={300} dir="ltr" /></div>
+            <div><Label>{L("עד", "to")}</Label><Input type="time" name="breakEnd" defaultValue={gap ? hm(gap[1]) : ""} step={300} dir="ltr" /></div>
+            {prem && <><input type="hidden" name="premiumStart" value={hm(prem[0])} /><input type="hidden" name="premiumEnd" value={hm(prem[1])} /></>}
+          </div>
+        )}
+        <SubmitButton className="w-full">{L("שמירה לתאריך הזה", "Save for this date")}</SubmitButton>
+      </ActionForm>
+      {day.overrideId && (
+        <form action={async (fd) => { await removeDateOverrideAction(fd); onClose(); }} className="mt-3">
+          <input type="hidden" name="id" value={day.overrideId} />
+          <button className={`${buttonClass("secondary", "sm")} w-full`}>{L(`חזרה לשעות הקבועות של יום ${wd}`, `Back to the regular ${wd} hours`)}</button>
+        </form>
+      )}
+      <p className="mt-3 text-[11px] text-muted">{L("תורים שכבר נקבעו לא משתנים ולא מתבטלים. לקוחות באתר יראו את השעות החדשות מיד.", "Existing appointments are not changed or cancelled. Customers on the website see the new hours right away.")}</p>
+    </Sheet>
   );
 }
 

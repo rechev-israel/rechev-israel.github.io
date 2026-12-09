@@ -100,6 +100,8 @@ body {
   to { opacity: 1; transform: none; }
 }
 .animate-in { animation: fade-up 0.35s ease-out both; }
+/* A full-screen page (the bookings calendar) must not sit inside an animated (transformed) parent, or "fixed" pins to it. */
+main:has(.cal-fs) { animation: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .animate-in { animation: none; }

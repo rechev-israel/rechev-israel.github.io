@@ -63,7 +63,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     const ov = overrides.find((o) => o.date === key);
     const src = ov ? (ov.closed ? [] : ((Array.isArray(ov.windows) ? ov.windows : []) as { start: string; end: string; kind?: string }[]).map((w) => ({ startTime: w.start, endTime: w.end, kind: w.kind ?? "regular" }))) : rules.filter((x) => x.weekday === p.weekday);
     const windows = src.map((x) => [hhmm(x.startTime), hhmm(x.endTime), x.kind === "premium"] as const).filter((w): w is readonly [number, number, boolean] => w[0] != null && w[1] != null).map((w) => [w[0], w[1], w[2]] as [number, number, boolean]);
-    return { key, weekday: p.weekday, short: (he ? dayNamesHe : dayNamesEn)[p.weekday], label: `${pad(p.day)}.${pad(p.month)}`, open: windows.length ? [Math.min(...windows.map((w) => w[0])), Math.max(...windows.map((w) => w[1]))] : null, windows, special: ov ? ov.note || (ov.closed ? (he ? "סגור" : "Closed") : (he ? "שעות מיוחדות" : "Special hours")) : null };
+    return { key, weekday: p.weekday, short: (he ? dayNamesHe : dayNamesEn)[p.weekday], label: `${pad(p.day)}.${pad(p.month)}`, open: windows.length ? [Math.min(...windows.map((w) => w[0])), Math.max(...windows.map((w) => w[1]))] : null, windows, overrideId: ov?.id ?? null, special: ov ? ov.note || (ov.closed ? (he ? "סגור" : "Closed") : (he ? "שעות מיוחדות" : "Special hours")) : null };
   });
   const dayKeys = new Set(days.map((d) => d.key));
 
@@ -119,6 +119,22 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
         days={days} appts={calAppts} blocks={blocks} range={range}
         services={services.map((s) => ({ id: s.id, name: he ? s.nameHe : s.nameEn, durationMin: s.durationMin, price: toNumber(s.price) }))}
         staff={staff}
+        fullscreen
+        menu={[
+          ...(edit ? [{ key: "new", href: "/bookings/new", label: t.bookings.new }] : []),
+          { key: "services", href: "/bookings/services", label: t.bookings.services },
+          { key: "online", href: "/bookings/online", label: he ? "קביעת תורים אונליין" : "Online booking" },
+          { key: "hours", href: "/hours", label: he ? "שעות פעילות קבועות" : "Weekly hours" },
+          { key: "transfers", href: "/transfers", label: he ? "העברות תורים" : "Transfers" },
+          ...(edit ? [{ key: "import", href: "/bookings/import", label: t.bookings.import }] : []),
+          { key: "dashboard", href: "/dashboard", label: he ? "חזרה למרכז פיקוד" : "Back to Command Center" },
+        ]}
+        stats={[
+          { label: t.bookings.analytics, value: String(analytics.total) },
+          { label: t.bookings.completed, value: String(analytics.completed) },
+          { label: t.bookings.cancellationRate, value: analytics.cancellationRate === null ? "—" : `${analytics.cancellationRate}%` },
+          { label: t.bookings.completedRevenue, value: formatILS(analytics.completedRevenue, locale) },
+        ]}
       />
       <div className="mt-4 grid grid-cols-2 gap-3 md:grid-cols-3 xl:grid-cols-5">
         <Stat label={t.bookings.analytics} value={analytics.total} />
