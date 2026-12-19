@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { zonedParts } from "@/lib/dates";
 import { pageGuard } from "@/server/auth/guard";
 import { db } from "@/lib/db";
 import { addMonths, monthKey, startOfMonth } from "@/lib/dates";
@@ -15,7 +17,8 @@ export default async function AnalyticsPage() {
   if (!allowed) return <Forbidden message={t.errors.forbidden} />;
   const since = addMonths(startOfMonth(), -5);
   const months = lastMonths(6);
-  const [txs, segments, leads, enrollments, b30, b90] = await Promise.all([
+  const [heat, txs, segments, leads, enrollments, b30, b90] = await Promise.all([
+    db.appointment.findMany({ where: { businessId: user.businessId, status: { in: ["COMPLETED", "CONFIRMED", "SCHEDULED"] }, startsAt: { gte: new Date(Date.now() - 90 * 86400_000), lt: new Date() } }, select: { startsAt: true } }),
     getTransactions(user.businessId, since),
     db.customer.groupBy({ by: ["status"], where: { businessId: user.businessId, archivedAt: null }, _count: true }),
     db.lead.findMany({ where: { businessId: user.businessId, createdAt: { gte: since } }, select: { createdAt: true, source: true, status: true } }),
@@ -30,7 +33,7 @@ export default async function AnalyticsPage() {
   const perMonth = months.map((m) => ({ m, leads: leads.filter((l) => monthKey(l.createdAt) === m).length, enrollments: enrollments.filter((e) => monthKey(e.createdAt) === m && e.status !== "CANCELLED").length }));
   return (
     <>
-      <PageHeader title={t.nav.analytics} actions={<Badge tone="info" className="h-8 px-3">{locale === "he" ? "חלקי — ניתוח AI ומדדי קמפיינים בשלב 3" : "Partial — AI analysis & campaign metrics in Phase 3"}</Badge>} />
+      <PageHeader title={t.nav.analytics} actions={<Link href="/intelligence" className="inline-flex h-8 items-center rounded-full bg-surface-2 px-3 text-xs hover:text-gold">{locale === "he" ? "למרכז המודיעין העסקי ←" : "Business intelligence →"}</Link>} />
       <div className="mb-4 grid grid-cols-2 gap-3 md:grid-cols-4">
         <Stat label={locale === "he" ? "שימור לקוחות (פעיל+VIP)" : "Retention (active+VIP)"} value={totalCustomers ? `${Math.round((retained / totalCustomers) * 100)}%` : "—"} hint={`${retained}/${totalCustomers}`} />
         <Stat label={locale === "he" ? "המרת לידים (6 ח׳)" : "Lead conversion (6m)"} value={leads.length ? `${Math.round((converted / leads.length) * 100)}%` : "—"} hint={`${converted}/${leads.length}`} />
@@ -50,6 +53,21 @@ export default async function AnalyticsPage() {
         </Card>
         <Card><CardTitle>{t.common.source}</CardTitle>{leadSources.length ? <CategoryBars data={leadSources} locale="raw" /> : <EmptyState title={t.common.empty} />}</Card>
       </div>
+      <Card className="mt-4">
+        <CardTitle>{locale === "he" ? "שעות עומס (90 יום, תורים שלא בוטלו)" : "Busy hours (90 days, non-cancelled)"}</CardTitle>
+        {(() => {
+          const grid = Array.from({ length: 7 }, () => Array<number>(24).fill(0));
+          for (const a of heat) { const z = zonedParts(a.startsAt); grid[z.weekday][z.hour]++; }
+          const hours = Array.from({ length: 24 }, (_, i) => i).filter((h) => grid.some((d) => d[h] > 0));
+          const max = Math.max(1, ...grid.flat());
+          const days = locale === "he" ? ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"] : ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+          if (!hours.length) return <EmptyState title={t.common.empty} />;
+          return (
+            <div className="overflow-x-auto"><table className="text-xs"><thead><tr><th></th>{hours.map((h) => <th key={h} className="px-1 font-normal text-muted">{h}</th>)}</tr></thead>
+              <tbody>{grid.map((row, d) => <tr key={d}><td className="pe-2 text-muted">{days[d]}</td>{hours.map((h) => <td key={h} title={`${row[h]}`} className="p-0.5"><div className="h-6 w-6 rounded" style={{ background: row[h] ? `rgba(200,205,212,${0.12 + (row[h] / max) * 0.8})` : "rgba(255,255,255,.04)" }} /></td>)}</tr>)}</tbody></table></div>
+          );
+        })()}
+      </Card>
       <Notice tone="neutral" className="mt-4">{t.dashboard.marketingNA}</Notice>
     </>
   );

@@ -28,7 +28,8 @@ export const NAV: NavGroup[] = [
   {
     key: "growth",
     items: [
-      { key: "analytics", href: "/analytics", icon: "LineChart", state: "partial", permission: "dashboard.view" },
+      { key: "intelligence", href: "/intelligence", icon: "Radar", state: "live", permission: "finance.view" },
+      { key: "analytics", href: "/analytics", icon: "LineChart", state: "live", permission: "dashboard.view" },
       { key: "marketing", href: "/marketing", icon: "Megaphone", state: "live", permission: "marketing.view" },
       { key: "creative", href: "/creative", icon: "Palette", state: "live", permission: "creative.view" },
       { key: "sites", href: "/sites", icon: "Globe", state: "live", permission: "marketing.view" },

@@ -1737,3 +1737,48 @@ model SupportRequest {
   @@index([businessId, status, createdAt])
   @@index([customerId, createdAt])
 }
+
+/// Monthly goals the owner sets in the intelligence hub (revenue | visits | newCustomers | noShowRate).
+model BusinessGoal {
+  id         String   @id @default(cuid())
+  businessId String
+  /// YYYY-MM
+  month      String
+  metric     String
+  target     Float
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@unique([businessId, month, metric])
+}
+
+/// Market intelligence entered by hand (competitor prices, trends). Every entry keeps its source and the date it was seen.
+model MarketEntry {
+  id         String   @id @default(cuid())
+  businessId String
+  /// competitor | trend | price | other
+  kind       String
+  subject    String
+  detail     String   @default("")
+  price      Float?
+  source     String   @default("")
+  observedAt DateTime
+  createdBy  String?
+  createdAt  DateTime @default(now())
+
+  @@index([businessId, observedAt])
+}
+
+/// Anonymous daily counts of customer-website events (no cookies, no IP, no personal data).
+model SiteEvent {
+  id         String @id @default(cuid())
+  businessId String
+  /// YYYY-MM-DD (Asia/Jerusalem)
+  day        String
+  name       String
+  path       String
+  count      Int    @default(0)
+
+  @@unique([businessId, day, name, path])
+  @@index([businessId, day])
+}
