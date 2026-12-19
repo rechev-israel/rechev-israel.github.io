@@ -186,6 +186,7 @@
   function viewHome() {
     var l = L(), d = S.data, n = d.upcoming[0], h = "";
     h += '<p class="my-eyebrow">MY <span class="ilc">il.cutzz</span></p><h1 class="my-hello">' + l.hello.replace("{n}", esc(d.firstName)) + '</h1><p class="my-sub">' + esc(l.member.replace("{d}", fmtD(d.memberSince, { month: "long", year: "numeric" }))) + " · " + l.visits.replace("{n}", d.visits) + "</p>";
+    h += (window.MYPLUS ? window.MYPLUS.homeTop(d) : "");
     h += '<section class="my-sec"><h2>' + l.next + "</h2>";
     if (n) {
       h += '<div class="my-card gold my-next"><div class="my-date"><b>' + Number(n.date.slice(8, 10)) + "</b><span>" + esc(fmtD(n.date, { month: "short" })) + '</span></div><div><h3>' + esc(svcName(n.service)) + '</h3><p class="my-muted">' + esc(dLong(n.date)) + ' · <span class="my-time" dir="ltr">' + n.time + "</span></p>" +
@@ -210,6 +211,7 @@
       if (x.kind === "reward") return '<div class="my-note hot"><i aria-hidden="true">🎁</i><span>' + esc(l.nReward.replace("{l}", x.label)) + "</span></div>";
       if (x.kind === "nextcut" || x.kind === "consult") return p4Note(x);
       if (x.kind === "birthday") return p5Note(x);
+      if (x.kind === "support") return (window.MYPLUS ? window.MYPLUS.supportNote(x) : "");
       if (x.kind === "vip") return '<div class="my-note"><i aria-hidden="true">👑</i><span><b>' + l.nVip + "</b><br>" + esc(x.text) + "</span></div>";
       return "";
     }).join("");
@@ -223,6 +225,7 @@
       p4Quick() +
       '<a class="my-q" href="/style/">' + ICON.cut + "<b>" + l.qStyle + "</b><small>" + l.qStyleSub + "</small></a>" +
       (d.giftsEnabled ? '<a class="my-q" href="/gift/">' + ICON.crown + "<b>" + l.qGift + "</b><small>" + l.qGiftSub + "</small></a>" : "") + "</div></section>";
+    h += (window.MYPLUS ? window.MYPLUS.homeHelp(d) : "");
     if (d.models && d.models.length) {
       var MST = lang() === "he" ? { PENDING_APPROVAL: "ממתין לאישור", APPROVED: "הבקשה אושרה", REJECTED: "הבקשה נדחתה", ALT_PROPOSED: "הוצע מועד חלופי", CANCELLED: "הבקשה בוטלה", EXPIRED: "תוקף הבקשה פג" } : { PENDING_APPROVAL: "Awaiting approval", APPROVED: "Approved", REJECTED: "Declined", ALT_PROPOSED: "Alternative proposed", CANCELLED: "Cancelled", EXPIRED: "Expired" };
       h += '<section class="my-sec"><h2>il.cutzz MODEL</h2><div class="my-card gold">' + d.models.map(function (m) {
@@ -512,7 +515,7 @@
       '<div class="my-gal" style="margin-top:18px">' +
       '<label class="my-upload">' + ICON.plus + "<span>" + l.upload + '</span><input type="file" accept="image/*" data-upload></label>' +
       photos.map(function (x) {
-        return '<figure class="my-ph"><img data-photo="' + x.id + '" alt="' + esc(x.note || "") + '"><span class="tags">' + (x.favorite ? "<span>★</span>" : "") + (x.shared ? "<span>✂</span>" : "") + (ref === x.id ? "<span>" + l.forNext + "</span>" : "") + (x.kind ? "<span>" + esc(p4.kinds[x.kind] || "") + "</span>" : "") + "</span>" +
+        return '<figure class="my-ph"><img data-photo="' + x.id + '" alt="' + esc(x.note || "") + '"><span class="tags">' + (x.favorite ? "<span>★</span>" : "") + (x.shared ? "<span>✂</span>" : "") + (ref === x.id ? "<span>" + l.forNext + "</span>" : "") + (x.kind ? "<span>" + esc(p4.kinds[x.kind] || "") + "</span>" : "") + (x.published ? "<span>🌐</span>" : "") + "</span>" +
           (x.styleName || x.note ? "<figcaption>" + esc(x.styleName || x.note) + "</figcaption>" : "") + '<button type="button" class="open" data-photo-open="' + x.id + '" aria-label="' + esc(x.note || l.looks) + '"></button></figure>';
       }).join("") + "</div>";
   }
@@ -944,6 +947,7 @@
       ((S.data.history || []).some(function (a) { return a.status === "COMPLETED"; }) ? '<label class="bp-field">' + P().linkAppt + '<select name="appointmentId"><option value="">' + P().noLink + "</option>" + S.data.history.filter(function (a) { return a.status === "COMPLETED"; }).map(function (a) { return '<option value="' + a.id + '"' + (x.appointmentId === a.id ? " selected" : "") + ">" + esc(dShort(a.date) + " · " + svcName(a.service)) + "</option>"; }).join("") + "</select></label>" : "") +
       (S.data.upcoming && S.data.upcoming.length ? '<button type="button" class="bp-btn ghost sm" data-attach-next>' + P().attachNext + "</button>" : "") +
       '<div class="my-row">' + (isRef ? "" : '<button type="button" class="bp-btn ghost sm" data-use-next>' + l.useNext + "</button>") + '<button type="submit" class="bp-btn sm">' + L().saveCut + "</button></div>" +
+      (window.MYPLUS ? window.MYPLUS.photoExtra(x) : "") +
       '<button type="button" class="bp-link" data-del style="color:#f0c7c2;margin-top:6px">' + l.del + "</button></form>", function (box, close) {
       photoUrl(id).then(function (u) { box.querySelector("[data-big]").src = u; }).catch(function () { /* ignore */ });
       var f = box.querySelector("form");
@@ -1127,6 +1131,9 @@
     render();
   }
   document.querySelectorAll("[data-lang]").forEach(function (b) { b.addEventListener("click", function () { applyLang(b.dataset.lang); }); });
+
+  // Shared helpers for my-plus.js (notification center, help & support, photo consent, share my look)
+  window.CastelMY = { api: api, data: function () { return S.data; }, load: load, sheet: sheet, toast: toast, photoUrl: photoUrl, go: go, esc: esc, render: render };
 
   // A booking link opened here proves who the customer is → this device can open MY il.cutzz.
   var q = new URLSearchParams(location.search), bk = q.get("booking"), wantResched = q.get("resched") === "1";
