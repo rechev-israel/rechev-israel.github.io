@@ -64,7 +64,7 @@ export function PageHeader({ title, subtitle, actions }: { title: string; subtit
   return (
     <div className="mb-5 flex min-w-0 flex-col gap-3 md:mb-7 md:flex-row md:items-end md:justify-between md:gap-4">
       <div className="min-w-0">
-        <p className="eyebrow mb-1.5 hidden md:block">CASTEL STUDIO</p>
+        <p className="eyebrow mb-1.5 hidden normal-case md:block">il.cutzz</p>
         <h1 className="font-display text-[26px] font-bold leading-tight [overflow-wrap:anywhere] md:text-[34px]">{title}</h1>
         {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
         <div className="gold-rule mt-3 w-24 opacity-70 md:w-32" />

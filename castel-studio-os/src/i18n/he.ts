@@ -1,5 +1,5 @@
 export const he = {
-  app: { name: "CASTEL STUDIO", tagline: "מערכת הפעלה עסקית מבוססת AI", demo: "דמו", planned: "מתוכנן", requiresKey: "דורש מפתח API" },
+  app: { name: "il.cutzz", tagline: "מערכת הפעלה עסקית מבוססת AI", demo: "דמו", planned: "מתוכנן", requiresKey: "דורש מפתח API" },
   common: {
     save: "שמירה", cancel: "ביטול", create: "יצירה", edit: "עריכה", delete: "מחיקה", archive: "העברה לארכיון",
     search: "חיפוש", filter: "סינון", all: "הכל", actions: "פעולות", back: "חזרה", add: "הוספה", close: "סגירה",
@@ -12,7 +12,7 @@ export const he = {
   },
   nav: {
     groups: { core: "ניהול", growth: "צמיחה ושיווק", ai: "בינה מלאכותית", system: "מערכת" },
-    dashboard: "מרכז פיקוד", crm: "לקוחות (CRM)", bookings: "תורים", transfers: "העברות תורים", consultations: "ייעוץ אישי", loyalty: "נאמנות", hours: "שעות פעילות", models: "מודליסטים", reviews: "ביקורות", experience: "חוויית לקוח", academy: "האקדמיה", finance: "כספים ו-BI",
+    dashboard: "מרכז פיקוד", crm: "לקוחות (CRM)", bookings: "תורים", transfers: "העברות תורים", consultations: "ייעוץ אישי", support: "פניות ותמיכה", community: "קהילה", loyalty: "נאמנות", hours: "שעות פעילות", models: "מודליסטים", reviews: "ביקורות", experience: "חוויית לקוח", academy: "האקדמיה", finance: "כספים ו-BI",
     analytics: "אנליטיקה", marketing: "מחלקת שיווק", creative: "סטודיו קריאייטיב", sites: "בונה דפי נחיתה",
     communications: "מרכז תקשורת", automations: "אוטומציות", agents: "סוכני AI", twin: "תאום דיגיטלי",
     approvals: "אישורים", tasks: "משימות", integrations: "מרכז חיבורים", settings: "הגדרות", audit: "יומן ביקורת",
@@ -70,7 +70,7 @@ export const he = {
     preview: "תצוגה מקדימה", importNow: "ייבוא", imported: "יובאו {n} תורים, דולגו {s}", file: "קובץ CSV",
   },
   academy: {
-    title: "CASTEL STUDIO ACADEMY", subtitle: "קורסים, מחזורים, תלמידים, נוכחות, תשלומים ותעודות",
+    title: "il.cutzz Academy", subtitle: "קורסים, מחזורים, תלמידים, נוכחות, תשלומים ותעודות",
     courses: "קורסים", cohorts: "מחזורים", students: "תלמידים", leads: "לידים", newCohort: "מחזור חדש",
     newStudent: "תלמיד חדש", lessons: "מפגשים", lessonsPerWeek: "מפגשים בשבוע", totalHours: "שעות הדרכה",
     maxStudents: "מקסימום תלמידים", seats: "מקומות", startDate: "תאריך פתיחה", weekdays: "ימי מפגש", time: "שעת התחלה",
@@ -91,7 +91,7 @@ export const he = {
   leadStatus: { NEW: "חדש", CONTACTED: "נוצר קשר", QUALIFIED: "מתאים", ENROLLED: "נרשם", LOST: "אבד" },
   paymentMethod: { CASH: "מזומן", CREDIT_CARD: "אשראי", BANK_TRANSFER: "העברה בנקאית", BIT: "ביט", PAYBOX: "פייבוקס", OTHER: "אחר" },
   landing: {
-    hero: "הפכו את התשוקה למקצוע", sub: "קורסי ספרות גברים מקצועיים באשקלון — בהדרכה אישית של צוות CASTEL STUDIO",
+    hero: "הפכו את התשוקה למקצוע", sub: "קורסי ספרות גברים מקצועיים באשקלון — בהדרכה אישית של צוות il.cutzz",
     formTitle: "השאירו פרטים ונחזור אליכם", consent: "אני מסכים/ה לקבל פניות בנוגע לקורס", send: "שליחה",
     thanks: "תודה! קיבלנו את הפרטים ונחזור אליך בהקדם.", interested: "מתעניין/ת ב", message: "הודעה (אופציונלי)",
     perCourse: "לקורס", hoursTotal: "שעות הדרכה", lessonsTotal: "מפגשים", maxStudentsShort: "עד {n} תלמידים",

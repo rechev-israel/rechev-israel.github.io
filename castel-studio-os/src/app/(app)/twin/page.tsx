@@ -27,8 +27,8 @@ export default async function TwinPage() {
   const edit = can(user.role, "marketing.edit");
   const chat = twinAllows(profile, "chat"), voice = twinAllows(profile, "voice"), avatar = twinAllows(profile, "avatar");
   const consentText = L(
-    "אני, בעל/ת CASTEL STUDIO, מאשר/ת במפורש יצירה ושימוש בעוזר AI המייצג אותי, בהיקף ההרשאות שסימנתי בלבד. ידוע לי ש: (1) העוזר יציג את עצמו תמיד כ-AI; (2) הוא ישתמש רק במידע שאישרתי; (3) קול ודמות שלי ישמשו רק מחומרי מקור שסיפקתי, ורק לתוכן שאאשר לפני פרסום; (4) אני רשאי/ת לבטל הסכמה זו בכל עת, ואז כל יכולות התאום ייעצרו מיד.",
-    "I, the owner of CASTEL STUDIO, explicitly authorise creating and using an AI assistant that represents me, limited to the scopes I selected. I understand that: (1) it always identifies itself as AI; (2) it uses only knowledge I approved; (3) my voice and likeness are used only from source media I supplied and only for content I approve before publishing; (4) I can revoke this consent at any time, which immediately stops all twin capabilities.",
+    "אני, בעל/ת il.cutzz, מאשר/ת במפורש יצירה ושימוש בעוזר AI המייצג אותי, בהיקף ההרשאות שסימנתי בלבד. ידוע לי ש: (1) העוזר יציג את עצמו תמיד כ-AI; (2) הוא ישתמש רק במידע שאישרתי; (3) קול ודמות שלי ישמשו רק מחומרי מקור שסיפקתי, ורק לתוכן שאאשר לפני פרסום; (4) אני רשאי/ת לבטל הסכמה זו בכל עת, ואז כל יכולות התאום ייעצרו מיד.",
+    "I, the owner of il.cutzz, explicitly authorise creating and using an AI assistant that represents me, limited to the scopes I selected. I understand that: (1) it always identifies itself as AI; (2) it uses only knowledge I approved; (3) my voice and likeness are used only from source media I supplied and only for content I approve before publishing; (4) I can revoke this consent at any time, which immediately stops all twin capabilities.",
   );
   return (
     <>

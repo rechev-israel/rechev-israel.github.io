@@ -1,3 +1,4 @@
+import { inboxWhere } from "@/server/notify/visibility";
 import Link from "next/link";
 import { AlertTriangle, Bell, CalendarClock, Cake, GraduationCap, Settings2, ShieldCheck, Sparkles, TrendingUp, UserX, Users, Wallet, MessageCircle, Workflow } from "lucide-react";
 import { pageGuard } from "@/server/auth/guard";
@@ -28,7 +29,7 @@ export default async function DashboardPage() {
 
   const [m, notes, lastInsight, pendingMsgs, autoFails, campaigns, enrollAgg] = await Promise.all([
     getDashboardMetrics(user.businessId),
-    on("notifications") ? db.notification.findMany({ where: { businessId: user.businessId, readAt: null, OR: [{ userId: null }, { userId: user.id }], kind: { not: "ai_insight" } }, orderBy: { createdAt: "desc" }, take: 5 }) : [],
+    on("notifications") ? db.notification.findMany({ where: inboxWhere(user, { readAt: null, kind: { not: "ai_insight" } }), orderBy: { createdAt: "desc" }, take: 5 }) : [],
     db.notification.findFirst({ where: { businessId: user.businessId, kind: "ai_insight" }, orderBy: { createdAt: "desc" } }),
     db.outboundMessage.count({ where: { businessId: user.businessId, status: "PENDING_APPROVAL" } }),
     db.automationRun.count({ where: { businessId: user.businessId, status: { in: ["failed", "retrying"] }, startedAt: { gte: new Date(Date.now() - 7 * 86400_000) } } }),

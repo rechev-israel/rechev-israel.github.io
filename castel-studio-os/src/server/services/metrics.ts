@@ -125,7 +125,7 @@ export function ruleInsights(m: DashboardMetrics) {
 export async function buildAiContext(businessId: string, scopes: string[], allowFinance: boolean) {
   const m = await getDashboardMetrics(businessId);
   const ctx: Record<string, unknown> = {
-    business: { name: "CASTEL STUDIO", category: "Premium men's barbershop & barber academy", city: "Ashkelon, Israel", currency: "ILS" },
+    business: { name: "il.cutzz", category: "Premium men's barbershop & barber academy", city: "Ashkelon, Israel", currency: "ILS" },
   };
   if (scopes.includes("overview") || scopes.includes("bookings")) {
     ctx.bookings = { appointmentsToday: m.apptsToday, appointmentsNext7Days: m.apptsWeek, noShowsLast30Days: m.alerts.noShows30 };

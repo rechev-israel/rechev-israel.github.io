@@ -358,7 +358,7 @@ export const INTEGRATIONS: IntegrationDef[] = [
   },
   {
     provider: "smtp", name: "Email (SMTP)", category: "communications", auth: "api_key",
-    fields: [F("SMTP_URL", "SMTP URL", "SMTP URL", { placeholder: "smtps://user:app-password@smtp.gmail.com:465" }), F("SMTP_FROM", "כתובת שולח", "From address", { secret: false, required: false, placeholder: "CASTEL STUDIO <info@…>" })],
+    fields: [F("SMTP_URL", "SMTP URL", "SMTP URL", { placeholder: "smtps://user:app-password@smtp.gmail.com:465" }), F("SMTP_FROM", "כתובת שולח", "From address", { secret: false, required: false, placeholder: "il.cutzz <info@…>" })],
     purpose: bi("שליחת אימיילים (אחרי אישור).", "Sending email (after approval)."),
     steps: [bi("Gmail: הפעילו אימות דו-שלבי → myaccount.google.com/apppasswords → צרו סיסמת אפליקציה.", "Gmail: enable 2-Step Verification → myaccount.google.com/apppasswords → create an App Password."), bi("פורמט: smtps://you%40gmail.com:APP_PASSWORD@smtp.gmail.com:465", "Format: smtps://you%40gmail.com:APP_PASSWORD@smtp.gmail.com:465"), bi("הבדיקה מתחברת ומאמתת בלבד — לא נשלח מייל.", "The test only connects and authenticates — no email is sent.")],
     links: [{ label: "Google App Passwords", href: "https://myaccount.google.com/apppasswords" }],

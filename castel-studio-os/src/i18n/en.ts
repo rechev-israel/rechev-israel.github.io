@@ -1,7 +1,7 @@
 import type { Dictionary } from "./he";
 
 export const en: Dictionary = {
-  app: { name: "CASTEL STUDIO", tagline: "AI Business Operating System", demo: "Demo", planned: "Planned", requiresKey: "Requires API key" },
+  app: { name: "il.cutzz", tagline: "AI Business Operating System", demo: "Demo", planned: "Planned", requiresKey: "Requires API key" },
   common: {
     save: "Save", cancel: "Cancel", create: "Create", edit: "Edit", delete: "Delete", archive: "Archive",
     search: "Search", filter: "Filter", all: "All", actions: "Actions", back: "Back", add: "Add", close: "Close",
@@ -14,7 +14,7 @@ export const en: Dictionary = {
   },
   nav: {
     groups: { core: "Operations", growth: "Growth & Marketing", ai: "Artificial Intelligence", system: "System" },
-    dashboard: "Command Center", crm: "Customers (CRM)", bookings: "Bookings", transfers: "Transfers", consultations: "Consultations", loyalty: "Loyalty", hours: "Working hours", models: "Hair models", reviews: "Reviews", experience: "Customer Experience", academy: "Academy", finance: "Finance & BI",
+    dashboard: "Command Center", crm: "Customers (CRM)", bookings: "Bookings", transfers: "Transfers", consultations: "Consultations", support: "Support", community: "Community", loyalty: "Loyalty", hours: "Working hours", models: "Hair models", reviews: "Reviews", experience: "Customer Experience", academy: "Academy", finance: "Finance & BI",
     analytics: "Analytics", marketing: "Marketing Dept.", creative: "Creative Studio", sites: "Landing Page Builder",
     communications: "Communications", automations: "Automations", agents: "AI Agents", twin: "Digital Twin",
     approvals: "Approvals", tasks: "Tasks", integrations: "Integration Center", settings: "Settings", audit: "Audit Log",
@@ -72,7 +72,7 @@ export const en: Dictionary = {
     preview: "Preview", importNow: "Import", imported: "Imported {n} appointments, skipped {s}", file: "CSV file",
   },
   academy: {
-    title: "CASTEL STUDIO ACADEMY", subtitle: "Courses, cohorts, students, attendance, payments and certificates",
+    title: "il.cutzz Academy", subtitle: "Courses, cohorts, students, attendance, payments and certificates",
     courses: "Courses", cohorts: "Cohorts", students: "Students", leads: "Leads", newCohort: "New cohort",
     newStudent: "New student", lessons: "Lessons", lessonsPerWeek: "Lessons per week", totalHours: "Instructional hours",
     maxStudents: "Max students", seats: "Seats", startDate: "Start date", weekdays: "Lesson days", time: "Start time",
@@ -93,7 +93,7 @@ export const en: Dictionary = {
   leadStatus: { NEW: "New", CONTACTED: "Contacted", QUALIFIED: "Qualified", ENROLLED: "Enrolled", LOST: "Lost" },
   paymentMethod: { CASH: "Cash", CREDIT_CARD: "Credit card", BANK_TRANSFER: "Bank transfer", BIT: "Bit", PAYBOX: "PayBox", OTHER: "Other" },
   landing: {
-    hero: "Turn your passion into a profession", sub: "Professional men's barbering courses in Ashkelon — personally taught by the CASTEL STUDIO team",
+    hero: "Turn your passion into a profession", sub: "Professional men's barbering courses in Ashkelon — personally taught by the il.cutzz team",
     formTitle: "Leave your details and we'll get back to you", consent: "I agree to be contacted about the course", send: "Send",
     thanks: "Thank you! We received your details and will be in touch soon.", interested: "Interested in", message: "Message (optional)",
     perCourse: "per course", hoursTotal: "instructional hours", lessonsTotal: "lessons", maxStudentsShort: "Up to {n} students",

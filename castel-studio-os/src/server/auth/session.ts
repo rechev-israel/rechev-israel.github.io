@@ -54,6 +54,7 @@ export type SessionUser = {
   role: import("@prisma/client").Role;
   businessId: string;
   locale: string;
+  notifMuted?: string[];
 };
 
 export async function getSessionUser(): Promise<SessionUser | null> {
@@ -71,7 +72,7 @@ export async function getSessionUser(): Promise<SessionUser | null> {
   }
   await hydrateSecrets();
   const u = session.user;
-  return { id: u.id, name: u.name, email: u.email, role: u.role, businessId: u.businessId, locale: u.locale };
+  return { id: u.id, name: u.name, email: u.email, role: u.role, businessId: u.businessId, locale: u.locale, notifMuted: u.notifMuted };
 }
 
 /** For pages & server actions: redirects to /login when anonymous. */

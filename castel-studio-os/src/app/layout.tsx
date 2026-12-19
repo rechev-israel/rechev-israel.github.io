@@ -19,11 +19,11 @@ import "./globals.css";
 
 
 export const metadata: Metadata = {
-  title: { default: "CASTEL STUDIO — AI Business OS", template: "%s · CASTEL STUDIO" },
-  description: "CASTEL STUDIO — premium men's barbershop & academy, Ashkelon",
+  title: { default: "il.cutzz — AI Business OS", template: "%s · il.cutzz" },
+  description: "il.cutzz — premium men's barbershop & academy, Ashkelon",
   robots: { index: false, follow: false },
-  applicationName: "CASTEL STUDIO",
-  appleWebApp: { capable: true, title: "CASTEL", statusBarStyle: "black-translucent" },
+  applicationName: "il.cutzz",
+  appleWebApp: { capable: true, title: "il.cutzz", statusBarStyle: "black-translucent" },
   formatDetection: { telephone: false, email: false, address: false },
   manifest: "/manifest.webmanifest",
 };

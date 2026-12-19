@@ -17,8 +17,8 @@ export default async function BirthdaysPage() {
     .filter((r) => r.days !== null)
     .sort((a, b) => a.days! - b.days!);
   const defaultMsg = locale === "he"
-    ? "מזל טוב מ-CASTEL STUDIO! 🎉 לכבוד יום ההולדת מחכה לך הטבה מיוחדת בתור הבא. להסרה השיבו \"הסר\"."
-    : "Happy birthday from CASTEL STUDIO! 🎉 A special gift awaits on your next visit. Reply STOP to opt out.";
+    ? "מזל טוב מ-il.cutzz! 🎉 לכבוד יום ההולדת מחכה לך הטבה מיוחדת בתור הבא. להסרה השיבו \"הסר\"."
+    : "Happy birthday from il.cutzz! 🎉 A special gift awaits on your next visit. Reply STOP to opt out.";
   return (
     <>
       <PageHeader title={t.crm.birthdayCampaign} subtitle={t.crm.birthdayHint} />

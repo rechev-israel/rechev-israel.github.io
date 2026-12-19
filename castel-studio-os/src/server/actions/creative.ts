@@ -118,7 +118,7 @@ export async function writePromptAction(_: ActionState, fd: FormData): Promise<A
     const kind = z.enum(KINDS).parse(fd.get("kind"));
     const idea = z.string().trim().min(3).max(1000).parse(fd.get("idea"));
     const kit = await db.brandKit.findUnique({ where: { businessId: user.businessId } });
-    const brand = kit ? `Brand: ${kit.displayName}; colours ${kit.primaryColor}/${kit.accentColor}; style: ${kit.visualStyle ?? "black & gold luxury"}; tone: ${kit.voiceTone ?? "premium, warm"}.` : "Brand: CASTEL STUDIO — black & gold luxury men's barbershop.";
+    const brand = kit ? `Brand: ${kit.displayName}; colours ${kit.primaryColor}/${kit.accentColor}; style: ${kit.visualStyle ?? "black & gold luxury"}; tone: ${kit.voiceTone ?? "premium, warm"}.` : "Brand: il.cutzz — black & gold luxury men's barbershop.";
     const task = kind === "voiceover"
       ? `Write a 20–30 second voice-over script in ${locale === "en" ? "English" : "Hebrew"} for: "${idea}". ${brand} Output only the script text.`
       : `Write ONE detailed English prompt for an AI ${kind === "model3d" ? "3D model" : kind === "video" || kind === "animation" ? "video" : "image"} generator for: "${idea}". ${brand} Include subject, composition, lighting, camera/lens, mood and style. No text/letters in the image. Output only the prompt.`;

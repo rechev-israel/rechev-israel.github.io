@@ -9,7 +9,7 @@ type Asset = { id: string; title: string };
 const NEW: Record<string, Block> = {
   hero: { type: "hero", title: "", subtitle: "", ctaText: "", ctaHref: "", imageAssetId: "" },
   services: { type: "services", title: "", showPrices: true },
-  academy: { type: "academy", title: "CASTEL STUDIO ACADEMY" },
+  academy: { type: "academy", title: "il.cutzz Academy" },
   gallery: { type: "gallery", title: "", assetIds: [] },
   text: { type: "text", title: "", body: "" },
   testimonials: { type: "testimonials", title: "", items: [{ quote: "", author: "" }] },

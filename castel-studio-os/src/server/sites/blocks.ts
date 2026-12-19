@@ -34,10 +34,10 @@ export const RESERVED_SLUGS = new Set(["admin", "api", "login", "setup", "join",
 
 export function defaultBlocks(he: boolean): Block[] {
   return [
-    { type: "hero", title: "CASTEL STUDIO", subtitle: he ? "ספרות גברים פרימיום ואקדמיה מקצועית באשקלון" : "Premium men's grooming & barber academy in Ashkelon", ctaText: he ? "קביעת תור" : "Book now", ctaHref: "/book", imageAssetId: "" },
+    { type: "hero", title: "il.cutzz", subtitle: he ? "ספרות גברים פרימיום ואקדמיה מקצועית באשקלון" : "Premium men's grooming & barber academy in Ashkelon", ctaText: he ? "קביעת תור" : "Book now", ctaHref: "/book", imageAssetId: "" },
     { type: "services", title: he ? "השירותים שלנו" : "Our services", showPrices: true },
     { type: "booking", title: he ? "קביעת תור אונליין" : "Book online", text: he ? "בוחרים שירות, ספר ושעה — והתור נקבע תוך דקה." : "Pick a service, barber and time — booked in a minute.", buttonText: he ? "לקביעת תור" : "Book now" },
-    { type: "academy", title: "CASTEL STUDIO ACADEMY" },
+    { type: "academy", title: "il.cutzz Academy" },
     { type: "leadForm", title: he ? "השאירו פרטים ונחזור אליכם" : "Leave your details", kind: "barbershop" },
     { type: "contact", title: he ? "צרו קשר" : "Contact", phone: "", address: he ? "אשקלון" : "Ashkelon", hours: "", instagram: "https://www.instagram.com/castel.cutzz", whatsapp: "" },
   ];

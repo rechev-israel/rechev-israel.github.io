@@ -90,7 +90,7 @@ export async function twinScriptAction(_: ActionState, fd: FormData): Promise<Ac
     const topic = z.string().trim().min(3).max(500).parse(fd.get("topic"));
     const profile = await db.twinProfile.findUnique({ where: { businessId: user.businessId } });
     if (!twinAllows(profile, "chat")) return { error: locale === "he" ? "נדרשת הסכמה פעילה." : "Active consent required." };
-    const r = await generateWithAgent({ user, agent: "creative", locale, title: `twin script: ${topic}`, task: `Write a 30–45 second first-person video script in ${locale === "en" ? "English" : "Hebrew"} for ${profile!.ownerName} of CASTEL STUDIO about: "${topic}". Style: ${profile!.persona ?? "warm, confident, premium"}. Natural spoken language, a hook in the first line, one clear call to action. Output only the script.` });
+    const r = await generateWithAgent({ user, agent: "creative", locale, title: `twin script: ${topic}`, task: `Write a 30–45 second first-person video script in ${locale === "en" ? "English" : "Hebrew"} for ${profile!.ownerName} of il.cutzz about: "${topic}". Style: ${profile!.persona ?? "warm, confident, premium"}. Natural spoken language, a hook in the first line, one clear call to action. Output only the script.` });
     if (!r.configured) return { error: locale === "he" ? "ספק AI לא מוגדר." : "No AI provider configured." };
     return r.text ? { ok: true, message: r.text } : { error: "provider error" };
   });

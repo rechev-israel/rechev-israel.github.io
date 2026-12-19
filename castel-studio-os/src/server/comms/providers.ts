@@ -62,9 +62,9 @@ const email: ChannelProvider = {
       const nodemailer = await import("nodemailer");
       const transport = nodemailer.createTransport(secret("SMTP_URL"));
       const info = await transport.sendMail({
-        from: secret("SMTP_FROM") || "CASTEL STUDIO <no-reply@castel.studio>",
+        from: secret("SMTP_FROM") || "il.cutzz <no-reply@castel.studio>",
         to,
-        subject: subject || "CASTEL STUDIO",
+        subject: subject || "il.cutzz",
         text: body,
       });
       return { ok: true, providerMessageId: info.messageId ?? null };

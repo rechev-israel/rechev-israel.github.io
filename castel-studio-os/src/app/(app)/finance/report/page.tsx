@@ -25,7 +25,7 @@ export default async function FinanceReportPage({ searchParams }: { searchParams
     <div className="mx-auto max-w-3xl space-y-5">
       <div className="no-print flex justify-end"><PrintButton label={`${t.common.print} / PDF`} /></div>
       <header>
-        <p className="text-xs tracking-[0.3em] text-gold">CASTEL STUDIO</p>
+        <p className="text-xs tracking-[0.3em] text-gold">il.cutzz</p>
         <h1 className="font-display text-3xl font-bold">{t.finance.monthly} — {toLocalInput(start, false).slice(0, 7)}</h1>
         <p className="mt-2 text-xs text-muted">{t.finance.disclaimer}</p>
       </header>

@@ -4,12 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CalendarDays, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe,
-  MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText, Menu, X, Clock, Star, Crown, Sparkles, ArrowLeftRight, MessageCircleQuestion, Award,
+  MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText, Menu, X, Clock, Star, Crown, Sparkles, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark, Wordmark } from "./brand";
 
-const ICONS = { LayoutDashboard, Users, CalendarDays, ArrowLeftRight, MessageCircleQuestion, Award, Clock, Star, Crown, Sparkles, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe, MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText };
+const ICONS = { LayoutDashboard, Users, CalendarDays, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Clock, Star, Crown, Sparkles, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe, MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText };
 
 export type SidebarItem = { href: string; label: string; icon: keyof typeof ICONS; state: "live" | "partial" | "planned"; badge?: number };
 export type SidebarGroup = { label: string; items: SidebarItem[] };
@@ -95,7 +95,7 @@ export function Sidebar({ groups, tagline, stateLabels, moreLabel, primary }: {
 
       {/* Tablet-portrait icon rail */}
       <aside className="no-print safe-top fixed inset-y-0 start-0 z-30 hidden w-[76px] flex-col items-center border-e border-border bg-surface md:flex lg:hidden" aria-label="Main">
-        <Link href="/dashboard" className="py-4" aria-label="CASTEL STUDIO"><BrandMark size={38} /></Link>
+        <Link href="/dashboard" className="py-4" aria-label="il.cutzz"><BrandMark size={38} /></Link>
         <div className="gold-rule w-10 opacity-40" />
         <ul className="flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto overscroll-contain py-3">
           {groups.map((g, gi) => (

@@ -27,7 +27,7 @@ export async function saveIntegrationAction(_: ActionState, fd: FormData): Promi
         if (!/^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i.test(addr)) return { error: L("כתובת Gmail לא תקינה", "Invalid Gmail address"), fieldErrors: { gmail_address: "✕" } };
         if (!/^[a-z]{16}$/i.test(pass)) return { error: L("סיסמת אפליקציה היא 16 אותיות (בלי רווחים). זו לא הסיסמה הרגילה של Gmail.", "An App Password is 16 letters (no spaces) — not your normal Gmail password."), fieldErrors: { gmail_app_password: "✕" } };
         await saveSecret(user.businessId, "SMTP_URL", `smtps://${encodeURIComponent(addr)}:${encodeURIComponent(pass)}@smtp.gmail.com:465`, user.id);
-        await saveSecret(user.businessId, "SMTP_FROM", `CASTEL STUDIO <${addr}>`, user.id);
+        await saveSecret(user.businessId, "SMTP_FROM", `il.cutzz <${addr}>`, user.id);
         changed.push("SMTP_URL", "SMTP_FROM");
       }
     }

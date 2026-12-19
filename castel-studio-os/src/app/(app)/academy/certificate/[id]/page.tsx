@@ -24,7 +24,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
         <div className="absolute inset-3 rounded-xl border border-gold/30" />
         <div className="relative flex h-full flex-col items-center justify-center gap-4">
           <BrandMark size={64} />
-          <p className="font-display text-sm tracking-[0.4em] text-[#c9a44c]">CASTEL STUDIO ACADEMY</p>
+          <p className="font-display text-sm tracking-[0.4em] text-[#c9a44c]">il.cutzz Academy</p>
           <h1 className="font-display text-4xl font-bold md:text-5xl">{locale === "he" ? "תעודת סיום" : "Certificate of Completion"}</h1>
           <div className="gold-rule w-1/2" />
           <p className="text-sm text-[#9d978b]">{locale === "he" ? "מוענקת בזאת ל" : "This certifies that"}</p>
@@ -35,7 +35,7 @@ export default async function CertificatePage({ params }: { params: Promise<{ id
               : `has completed the ${c.nameEn} — ${c.lessonCount} lessons, ${totalInstructionalHours(c.lessonDurations)} hours of hands-on men's barbering instruction.`}
           </p>
           <div className="mt-6 grid w-full max-w-xl grid-cols-3 gap-4 text-xs text-[#9d978b]">
-            <div><p className="border-t border-gold/40 pt-2">{e.cohort.instructor?.name ?? "CASTEL STUDIO"}</p><p>{t.academy.instructor}</p></div>
+            <div><p className="border-t border-gold/40 pt-2">{e.cohort.instructor?.name ?? "il.cutzz"}</p><p>{t.academy.instructor}</p></div>
             <div><p className="border-t border-gold/40 pt-2" dir="ltr">{e.certificateNumber}</p><p>No.</p></div>
             <div><p className="border-t border-gold/40 pt-2">{formatDate(e.certificateIssuedAt, locale)}</p><p>{t.common.date}</p></div>
           </div>

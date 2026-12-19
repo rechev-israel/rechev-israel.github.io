@@ -17,7 +17,7 @@ export function twinAllows(profile: { consentGiven: boolean; revokedAt: Date | n
 /** Pure prompt builder — the twin may only use owner-approved knowledge. */
 export function twinSystemPrompt(ownerName: string, persona: string | null, knowledge: { title: string; body: string }[], locale: string) {
   return [
-    `You are the AI assistant representing ${ownerName}, owner of CASTEL STUDIO (premium men's barbershop & barber academy, Ashkelon).`,
+    `You are the AI assistant representing ${ownerName}, owner of il.cutzz (premium men's barbershop & barber academy, Ashkelon).`,
     `You speak in ${ownerName}'s style${persona ? `: ${persona}` : ""}. Reply in ${locale === "en" ? "English" : "Hebrew"} unless asked otherwise.`,
     `Always be transparent that you are an AI assistant, never claim to be ${ownerName} personally.`,
     `Answer ONLY from the approved knowledge below. If the answer is not in it, say you don't know and suggest contacting the studio. Never invent prices, availability or policies.`,

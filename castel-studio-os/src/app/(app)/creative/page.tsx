@@ -27,7 +27,7 @@ export default async function CreativePage({ searchParams }: { searchParams: Pro
   const tab = (TABS as readonly string[]).includes(sp.tab ?? "") ? (sp.tab as (typeof TABS)[number]) : "design";
   const edit = can(user.role, "creative.edit");
   if (tab === "library") await refreshCreativeJobs(user.businessId, 10).catch(() => 0);
-  const kit = (await db.brandKit.findUnique({ where: { businessId: user.businessId } })) ?? { displayName: "CASTEL STUDIO", tagline: L("ספרות גברים · אשקלון", "Men's grooming · Ashkelon"), primaryColor: "#0a0a0b", accentColor: "#c9a44c", textColor: "#f2ede3", voiceTone: null, visualStyle: null, hashtags: [] as string[], handle: "@castel.cutzz" };
+  const kit = (await db.brandKit.findUnique({ where: { businessId: user.businessId } })) ?? { displayName: "il.cutzz", tagline: L("ספרות גברים · אשקלון", "Men's grooming · Ashkelon"), primaryColor: "#0a0a0b", accentColor: "#c9a44c", textColor: "#f2ede3", voiceTone: null, visualStyle: null, hashtags: [] as string[], handle: "@castel.cutzz" };
   const assets = tab === "library" ? await db.creativeAsset.findMany({ where: { businessId: user.businessId, status: { not: "cancelled_retry" }, ...(sp.kind ? { kind: sp.kind } : {}) }, orderBy: { createdAt: "desc" }, take: 60 }) : [];
   const kindLabel: Record<string, string> = { graphic: L("גרפיקה", "Graphic"), image: L("תמונה", "Image"), image_edit: L("עריכת תמונה", "Image edit"), video: L("וידאו", "Video"), animation: L("אנימציה (תמונה→וידאו)", "Animation (image→video)"), model3d: L("מודל תלת-ממד", "3D model"), voiceover: L("קריינות", "Voice-over"), avatar: L("וידאו אווטאר", "Avatar video") };
   const statusTone = { succeeded: "success", processing: "info", queued: "info", failed: "danger", pending_config: "warning" } as const;

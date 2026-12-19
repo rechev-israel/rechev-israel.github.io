@@ -4,7 +4,7 @@ import { LiveBell } from "@/components/shell/live-bell";
 import { AppFreshness } from "@/components/shell/app-freshness";
 import { PushKeeper } from "@/components/shell/push-keeper";
 import { vapidPublicKey } from "@/server/notify/push";
-import { notificationWhere } from "@/server/notify/visibility";
+import { inboxWhere } from "@/server/notify/visibility";
 import { requireUser } from "@/server/auth/session";
 import { can } from "@/server/auth/rbac";
 import { getI18n } from "@/i18n";
@@ -24,7 +24,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const { t, locale } = await getI18n();
   const [pendingApprovals, unread, pendingMessages] = await Promise.all([
     can(user.role, "approvals.view") ? db.approvalRequest.count({ where: { businessId: user.businessId, status: "PENDING" } }) : 0,
-    db.notification.count({ where: { ...notificationWhere(user), readAt: null } }),
+    db.notification.count({ where: inboxWhere(user, { readAt: null }) }),
     can(user.role, "comms.view") ? db.outboundMessage.count({ where: { businessId: user.businessId, status: "PENDING_APPROVAL" } }) : 0,
   ]);
 
@@ -57,9 +57,9 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       <div className="md:ps-[76px] lg:ps-64">
         <header className="no-print safe-top sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur">
           <div className="flex min-h-14 items-center gap-2 px-4 md:min-h-16 md:px-8">
-            <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="CASTEL STUDIO">
+            <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="il.cutzz">
               <BrandMark size={30} />
-              <span className="font-display text-xs font-bold tracking-[0.2em] gold-text">CASTEL</span>
+              <span className="font-display text-xs font-bold tracking-[0.2em] gold-text normal-case">il.cutzz</span>
             </Link>
             <div className="ms-auto flex items-center gap-2">
               <InstallButton label={locale === "he" ? "התקנת האפליקציה" : "Install app"} />

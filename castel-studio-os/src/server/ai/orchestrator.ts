@@ -13,7 +13,7 @@ import { secret } from "@/server/secrets/store";
 
 const CREATE_TASK_TOOL: Anthropic.Beta.BetaTool = {
   name: "create_task",
-  description: "Create an internal task in the CASTEL STUDIO task list (internal only, nothing is sent to customers). Use when the user asks to remember, schedule or assign follow-up work.",
+  description: "Create an internal task in the il.cutzz task list (internal only, nothing is sent to customers). Use when the user asks to remember, schedule or assign follow-up work.",
   strict: true,
   input_schema: {
     type: "object", additionalProperties: false, required: ["title", "due_in_days", "priority"],
@@ -49,7 +49,7 @@ export async function aiBudgetStatus(businessId: string) {
 function systemPrompt(agent: AgentId, locale: string, context: unknown) {
   const a = AGENTS[agent];
   return [
-    `You are the ${a.id.toUpperCase()} specialist in the AI team of CASTEL STUDIO — a premium men's barbershop and barber education academy in Ashkelon, Israel.`,
+    `You are the ${a.id.toUpperCase()} specialist in the AI team of il.cutzz — a premium men's barbershop and barber education academy in Ashkelon, Israel.`,
     `Your role: ${a.brief}`,
     `Brand voice: premium, confident, warm, masculine-luxury; black & gold aesthetic. Instagram: @castel.cutzz.`,
     `Reply in ${locale === "en" ? "English" : "Hebrew"} unless the user writes in another language.`,

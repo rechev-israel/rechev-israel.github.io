@@ -54,7 +54,7 @@ export default async function OnlineBookingPage() {
     <>
       <PageHeader
         title={L("קביעת תורים אונליין", "Online booking")}
-        subtitle={L("מערכת התורים של CASTEL STUDIO: הלקוחות קובעים לבד, הכל נכנס ישר ליומן, ללקוחות ולכספים.", "Customers book themselves; everything lands in the calendar, CRM and finance.")}
+        subtitle={L("מערכת התורים של il.cutzz: הלקוחות קובעים לבד, הכל נכנס ישר ליומן, ללקוחות ולכספים.", "Customers book themselves; everything lands in the calendar, CRM and finance.")}
         actions={<><Link href="/book" target="_blank" className={buttonClass("secondary")}><ExternalLink size={14} /> {L("צפייה בדף ההזמנה", "Open booking page")}</Link><Link href="/bookings/services" className={buttonClass("ghost")}>{L("שירותים ומחירים", "Services & prices")}</Link></>}
       />
       <Card className="mb-4 p-4">

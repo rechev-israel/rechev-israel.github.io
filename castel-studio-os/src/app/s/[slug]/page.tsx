@@ -53,7 +53,7 @@ export default async function PublicSitePage({ params, searchParams }: { params:
         <PreferenceToggles locale={locale} t={t} />
       </header>
       <SiteRenderer businessId={r.business.id} blocks={r.blocks} slug={slug} locale={locale} t={t} />
-      <footer className="safe-bottom border-t border-border py-6 text-center text-xs text-muted">© CASTEL STUDIO · <a href="/join" className="text-gold">Academy</a></footer>
+      <footer className="safe-bottom border-t border-border py-6 text-center text-xs text-muted">© il.cutzz · <a href="/join" className="text-gold">Academy</a></footer>
     </main>
   );
 }

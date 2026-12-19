@@ -3,9 +3,9 @@ import type { MetadataRoute } from "next";
 export default function manifest(): MetadataRoute.Manifest {
   return {
     id: "/",
-    name: "CASTEL STUDIO — AI Business OS",
-    short_name: "CASTEL",
-    description: "CASTEL STUDIO business operating system — CRM, bookings, academy, finance and AI agents.",
+    name: "il.cutzz — Business OS",
+    short_name: "il.cutzz",
+    description: "il.cutzz business operating system — CRM, bookings, academy, finance and AI agents.",
     start_url: "/dashboard",
     scope: "/",
     display: "standalone",

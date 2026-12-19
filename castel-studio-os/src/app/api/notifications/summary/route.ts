@@ -1,6 +1,6 @@
 import { db } from "@/lib/db";
 import { requireApiUser } from "@/server/auth/session";
-import { notificationWhere } from "@/server/notify/visibility";
+import { inboxWhere } from "@/server/notify/visibility";
 import { autoCompletePastAppointments } from "@/server/services/bookings";
 import { commsTick } from "@/server/comms/messages";
 
@@ -13,10 +13,10 @@ export async function GET(req: Request) {
   // While the app is open, past appointments complete themselves (throttled to once a minute).
   const completed = await autoCompletePastAppointments(r.user.businessId).catch(() => 0);
   await commsTick(r.user.businessId).catch(() => null);
-  const where = notificationWhere(r.user);
+  const where = inboxWhere(r.user);
   const [unread, latest] = await Promise.all([
-    db.notification.count({ where: { ...where, readAt: null } }),
-    db.notification.findFirst({ where: { ...where, readAt: null }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, body: true, createdAt: true, kind: true } }),
+    db.notification.count({ where: { AND: [where, { readAt: null }] } }),
+    db.notification.findFirst({ where: { AND: [where, { readAt: null }] }, orderBy: { createdAt: "desc" }, select: { id: true, title: true, body: true, createdAt: true, kind: true } }),
   ]);
   return Response.json({ unread, latest, completed }, { headers: { "Cache-Control": "no-store" } });
 }

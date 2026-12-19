@@ -129,8 +129,8 @@ export async function generateMarketingAction(_: ActionState, fd: FormData): Pro
     const platform = String(fd.get("platform") || "instagram").slice(0, 20);
     const lang = locale === "en" ? "English" : "Hebrew";
     const tasks: Record<typeof kind, string> = {
-      caption: `Write 3 alternative ${platform} captions in ${lang} for CASTEL STUDIO about: "${topic}". Premium, warm, short lines, 1–3 emojis, a clear call to action (book via link in bio / WhatsApp). Number them.`,
-      hashtags: `Suggest 25 ${platform} hashtags for CASTEL STUDIO (men's barbershop & barber academy in Ashkelon, Israel) about: "${topic}". Mix Hebrew and English, local (Ashkelon/Israel) and niche (barber/fade/academy). Output as one space-separated line, then a one-line note on which 5 to prioritise.`,
+      caption: `Write 3 alternative ${platform} captions in ${lang} for il.cutzz about: "${topic}". Premium, warm, short lines, 1–3 emojis, a clear call to action (book via link in bio / WhatsApp). Number them.`,
+      hashtags: `Suggest 25 ${platform} hashtags for il.cutzz (men's barbershop & barber academy in Ashkelon, Israel) about: "${topic}". Mix Hebrew and English, local (Ashkelon/Israel) and niche (barber/fade/academy). Output as one space-separated line, then a one-line note on which 5 to prioritise.`,
       strategy: `Create a practical campaign strategy in ${lang} for: "${topic}". Include: goal & KPI, target audience, offer, channels (Instagram/TikTok/WhatsApp/Meta Ads), 4-week timeline, content pillars, suggested budget split in ILS (label as a suggestion), and how to measure success. Base it on the business data provided; do not invent results.`,
       calendar: `Plan a 4-week ${platform} content calendar in ${lang} for: "${topic}". 3 posts per week. For each: day, format (reel/post/story/carousel), hook, short caption idea, and 5 hashtags. Use a table-like list.`,
       ad: `Write ad copy in ${lang} for a ${platform} ad about: "${topic}". Give 3 variants, each with: primary text (max 125 chars), headline (max 40 chars), description, and CTA. Do not promise results you cannot guarantee.`,

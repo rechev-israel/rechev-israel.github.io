@@ -76,7 +76,7 @@ export default async function StudentPortal({ params }: { params: Promise<{ toke
               {e.certificateNumber && (
                 <div className="print-plain rounded-2xl border-2 border-gold/60 bg-[#0a0a0b] p-8 text-center text-[#f2ede3] print:bg-white print:text-black">
                   <BrandMark size={52} />
-                  <p className="mt-3 text-sm tracking-[0.35em] text-[#c9a44c]">CASTEL STUDIO ACADEMY</p>
+                  <p className="mt-3 text-sm tracking-[0.35em] text-[#c9a44c]">il.cutzz Academy</p>
                   <p className="mt-2 font-display text-3xl font-bold">{L("תעודת סיום", "Certificate of Completion")}</p>
                   <p className="mt-3 font-display text-2xl text-[#e2c478]">{fullName(student)}</p>
                   <p className="mt-2 text-sm">{locale === "he" ? c.nameHe : c.nameEn} · {totalInstructionalHours(c.lessonDurations)} {t.landing.hoursTotal}</p>
@@ -87,7 +87,7 @@ export default async function StudentPortal({ params }: { params: Promise<{ toke
             </section>
           );
         })}
-        <p className="pt-6 text-center text-[11px] text-muted">{L("קישור אישי — אל תשתפו אותו.", "Personal link — please don't share it.")} · CASTEL STUDIO · {L("אשקלון", "Ashkelon")}</p>
+        <p className="pt-6 text-center text-[11px] text-muted">{L("קישור אישי — אל תשתפו אותו.", "Personal link — please don't share it.")} · il.cutzz · {L("אשקלון", "Ashkelon")}</p>
       </div>
     </main>
   );

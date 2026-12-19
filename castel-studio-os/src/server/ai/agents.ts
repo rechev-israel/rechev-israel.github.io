@@ -55,7 +55,7 @@ export const AGENTS: Record<AgentId, AgentDef> = {
     id: "creative",
     keywords: ["פוסט", "אינסטגרם", "טיקטוק", "כיתוב", "האשטאג", "רילס", "סרטון", "תסריט", "תמונה", "עיצוב", "מודעה", "מיתוג", "לוח תוכן", "caption", "hashtag", "instagram", "tiktok", "reel", "script", "image prompt", "video", "design", "brand", "content calendar", "post", "ad creative"],
     scopes: ["overview"],
-    brief: "Creative director: Instagram/TikTok content, captions, hashtags, reel and video concepts, image-generation prompts, ad creatives and branding in the CASTEL voice.",
+    brief: "Creative director: Instagram/TikTok content, captions, hashtags, reel and video concepts, image-generation prompts, ad creatives and branding in the il.cutzz voice.",
   },
   automation: {
     id: "automation",

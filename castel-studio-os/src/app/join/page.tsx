@@ -10,7 +10,7 @@ import { LeadForm } from "./lead-form";
 
 export const dynamic = "force-dynamic";
 export const metadata: Metadata = {
-  title: "CASTEL STUDIO ACADEMY — קורס ספרות גברים באשקלון",
+  title: "il.cutzz Academy — קורס ספרות גברים באשקלון",
   description: "קורסי ספרות גברים מקצועיים באשקלון: קורס קבוצתי (עד 5 תלמידים) וקורס VIP פרטי.",
   robots: { index: true, follow: true },
 };
@@ -27,7 +27,7 @@ export default async function JoinPage() {
         <PreferenceToggles locale={locale} t={t} />
       </header>
       <section className="relative mx-auto max-w-6xl px-4 pb-10 pt-10 text-center md:pt-16">
-        <p className="mb-3 text-xs tracking-[0.35em] text-gold">CASTEL STUDIO ACADEMY</p>
+        <p className="mb-3 text-xs tracking-[0.35em] text-gold">il.cutzz Academy</p>
         <h1 className="font-display text-4xl font-black leading-tight md:text-6xl">{t.landing.hero}</h1>
         <p className="mx-auto mt-4 max-w-2xl text-muted">{t.landing.sub}</p>
         <div className="gold-rule mx-auto mt-8 w-40" />
@@ -65,7 +65,7 @@ export default async function JoinPage() {
         </div>
       </section>
       <footer className="safe-bottom relative border-t border-border py-6 text-center text-xs text-muted">
-        CASTEL STUDIO · {locale === "he" ? "אשקלון" : "Ashkelon"} · <a className="text-gold" href="https://www.instagram.com/castel.cutzz" target="_blank" rel="noopener noreferrer">@castel.cutzz</a>
+        il.cutzz · {locale === "he" ? "אשקלון" : "Ashkelon"} · <a className="text-gold" href="https://www.instagram.com/castel.cutzz" target="_blank" rel="noopener noreferrer">@castel.cutzz</a>
       </footer>
     </main>
   );
