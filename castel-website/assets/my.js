@@ -296,15 +296,15 @@
   }
   function drawCard(a, name) {
     var l = L(), c = document.createElement("canvas"), W = 1080, H = 640; c.width = W; c.height = H;
-    var g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, "#1a160f"); grd.addColorStop(1, "#090807");
-    g.fillStyle = grd; g.fillRect(0, 0, W, H); g.strokeStyle = "rgba(198,164,119,.6)"; g.lineWidth = 3; g.strokeRect(18, 18, W - 36, H - 36);
+    var g = c.getContext("2d"), grd = g.createLinearGradient(0, 0, W, H); grd.addColorStop(0, "#1b1d21"); grd.addColorStop(1, "#060708");
+    g.fillStyle = grd; g.fillRect(0, 0, W, H); g.strokeStyle = "rgba(200,205,212,.6)"; g.lineWidth = 3; g.strokeRect(18, 18, W - 36, H - 36);
     var rtl = lang() === "he", x = rtl ? W - 70 : 70; g.textAlign = rtl ? "right" : "left"; try { g.direction = rtl ? "rtl" : "ltr"; } catch (e) { /* old browsers */ }
-    g.fillStyle = "#C6A477"; g.font = "600 26px Manrope, sans-serif"; g.fillText("il.cutzz", x, 90);
+    g.fillStyle = "#C8CDD4"; g.font = "600 26px Manrope, sans-serif"; g.fillText("il.cutzz", x, 90);
     g.fillStyle = "#F5F3EF"; g.font = "300 64px Heebo, sans-serif"; g.fillText(svcName(a.service), x, 230);
-    g.fillStyle = "#E2C99F"; g.font = "400 96px 'Cormorant Garamond', serif"; g.fillText(a.time, x, 360);
+    g.fillStyle = "#F2F4F7"; g.font = "400 96px 'Cormorant Garamond', serif"; g.fillText(a.time, x, 360);
     g.fillStyle = "#A6A29B"; g.font = "300 36px Heebo, sans-serif"; g.fillText(dLong(a.date), x, 420);
     g.fillStyle = "#EAE2D5"; g.font = "300 32px Heebo, sans-serif"; g.fillText(name, x, 545);
-    g.fillStyle = "#C6A477"; g.font = "500 24px Manrope, sans-serif"; g.textAlign = rtl ? "left" : "right"; g.fillText(l.apRef + " " + a.ref, rtl ? 70 : W - 70, 545);
+    g.fillStyle = "#C8CDD4"; g.font = "500 24px Manrope, sans-serif"; g.textAlign = rtl ? "left" : "right"; g.fillText(l.apRef + " " + a.ref, rtl ? 70 : W - 70, 545);
     c.toBlob(function (b) { var u = URL.createObjectURL(b), el = document.createElement("a"); el.href = u; el.download = "castel-appointment.png"; document.body.appendChild(el); el.click(); el.remove(); setTimeout(function () { URL.revokeObjectURL(u); }, 4000); }, "image/png");
   }
   function downloadIcs(id) {
@@ -756,10 +756,10 @@
   function shareWrapped(w) {
     var p = P(), c = document.createElement("canvas"); c.width = 1080; c.height = 1350;
     var x = c.getContext("2d"), rtl = lang() === "he";
-    var g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, "#14110d"); g.addColorStop(1, "#070605"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
-    x.strokeStyle = "rgba(198,164,119,.55)"; x.lineWidth = 3; x.strokeRect(48, 48, 984, 1254);
+    var g = x.createLinearGradient(0, 0, 0, 1350); g.addColorStop(0, "#16181b"); g.addColorStop(1, "#050506"); x.fillStyle = g; x.fillRect(0, 0, 1080, 1350);
+    x.strokeStyle = "rgba(200,205,212,.55)"; x.lineWidth = 3; x.strokeRect(48, 48, 984, 1254);
     x.textAlign = "center"; x.fillStyle = "#e9d8bd"; x.font = "300 96px Georgia, serif"; x.fillText("il.cutzz", 540, 220);
-    x.fillStyle = "#c6a477"; x.font = "500 40px sans-serif"; x.fillText("WRAPPED · " + (p.wPeriod[w.period] || w.period), 540, 300);
+    x.fillStyle = "#C8CDD4"; x.font = "500 40px sans-serif"; x.fillText("WRAPPED · " + (p.wPeriod[w.period] || w.period), 540, 300);
     var rows = [[String(w.visits), p.wVisits]];
     if (w.topService) rows.push([svcName(w.topService), p.wTop]);
     if (w.avgGapDays) rows.push([String(w.avgGapDays), p.wGap.replace("{n}", w.avgGapDays)]);
@@ -767,7 +767,7 @@
     if (w.rewards) rows.push([String(w.rewards), p.wRewards]);
     var y0 = 440; x.direction = rtl ? "rtl" : "ltr";
     rows.slice(0, 5).forEach(function (r, i) { var yy = y0 + i * 165; x.fillStyle = "#f3eadb"; x.font = (r[0].length > 12 ? "300 58px" : "300 92px") + " Georgia, serif"; x.fillText(r[0], 540, yy); x.fillStyle = "rgba(233,216,189,.7)"; x.font = "400 34px sans-serif"; x.fillText(r[1], 540, yy + 52); });
-    x.fillStyle = "rgba(198,164,119,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 11, אשקלון · @castel.cutzz", 540, 1250);
+    x.fillStyle = "rgba(200,205,212,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 11, אשקלון · @castel.cutzz", 540, 1250);
     c.toBlob(function (blob) {
       if (!blob) return;
       var file = typeof File === "function" ? new File([blob], "ilcutzz-wrapped.png", { type: "image/png" }) : null;

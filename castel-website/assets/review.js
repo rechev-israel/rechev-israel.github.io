@@ -32,26 +32,26 @@
 
   var css = '.crv-wrap{position:fixed;inset:0;z-index:2147483000;display:grid;align-items:end;justify-items:center;background:rgba(0,0,0,.66);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);animation:crvF .3s cubic-bezier(.2,.7,.1,1) both;overscroll-behavior:contain}' +
     '.crv-wrap.out{animation:crvO .25s both}@keyframes crvF{from{opacity:0}}@keyframes crvO{to{opacity:0}}' +
-    '.crv-card{position:relative;width:min(100%,460px);max-height:92vh;overflow-y:auto;padding:26px 20px calc(env(safe-area-inset-bottom) + 20px);color:#F5F3EF;background:radial-gradient(120% 70% at 50% 0%,rgba(198,164,119,.14),transparent 60%),#111110;border:1px solid rgba(198,164,119,.28);border-bottom:0;text-align:center;font-family:inherit;animation:crvU .45s cubic-bezier(.2,.7,.1,1) both}' +
-    '@keyframes crvU{from{transform:translateY(40px);opacity:0}}@media(min-width:560px){.crv-wrap{align-items:center}.crv-card{border-bottom:1px solid rgba(198,164,119,.28);padding-bottom:24px}}' +
+    '.crv-card{position:relative;width:min(100%,460px);max-height:92vh;overflow-y:auto;padding:26px 20px calc(env(safe-area-inset-bottom) + 20px);color:#F5F3EF;background:radial-gradient(120% 70% at 50% 0%,rgba(200,205,212,.14),transparent 60%),#111110;border:1px solid rgba(200,205,212,.28);border-bottom:0;text-align:center;font-family:inherit;animation:crvU .45s cubic-bezier(.2,.7,.1,1) both}' +
+    '@keyframes crvU{from{transform:translateY(40px);opacity:0}}@media(min-width:560px){.crv-wrap{align-items:center}.crv-card{border-bottom:1px solid rgba(200,205,212,.28);padding-bottom:24px}}' +
     '@media(prefers-reduced-motion:reduce){.crv-wrap,.crv-card,.crv-bn{animation:none!important;transition:none!important}}' +
     '.crv-x{position:absolute;top:10px;inset-inline-end:10px;width:36px;height:36px;background:none;border:0;color:#A6A29B;font-size:16px;cursor:pointer}' +
-    '.crv-eye{margin:0;font-family:Manrope,sans-serif;font-size:10.5px;letter-spacing:.34em;color:#C6A477}' +
+    '.crv-eye{margin:0;font-family:Manrope,sans-serif;font-size:10.5px;letter-spacing:.34em;color:#C8CDD4}' +
     '.crv-card h2{margin:6px 0 4px;font-weight:300;font-size:26px;line-height:1.2}.crv-sub{margin:0;color:#A6A29B;font-size:13.5px;line-height:1.5}' +
     '.crv-card form{display:grid;gap:12px;margin-top:14px;text-align:start}' +
     '.crv-rate{display:flex;justify-content:center;gap:6px}.crv-rate button{width:48px;height:48px;font-size:34px;line-height:1;background:none;border:0;color:#3a3833;cursor:pointer;transition:transform .25s,color .25s}' +
-    '.crv-rate button.on{color:#C6A477;text-shadow:0 0 18px rgba(198,164,119,.45)}.crv-rate button:active{transform:scale(.88)}' +
-    '.crv-lbl{margin:-4px 0 0;text-align:center;font-size:13px;color:#E2C99F;min-height:20px}' +
+    '.crv-rate button.on{color:#C8CDD4;text-shadow:0 0 18px rgba(200,205,212,.45)}.crv-rate button:active{transform:scale(.88)}' +
+    '.crv-lbl{margin:-4px 0 0;text-align:center;font-size:13px;color:#F2F4F7;min-height:20px}' +
     '.crv-f{display:grid;gap:6px;font-size:13px;color:#A6A29B}.crv-f input,.crv-f textarea{padding:12px 14px;background:#151514;border:1px solid rgba(245,243,239,.09);color:#F5F3EF;font:inherit;font-size:16px;border-radius:0;resize:vertical}' +
-    '.crv-f input:focus,.crv-f textarea:focus{outline:none;border-color:#C6A477}' +
+    '.crv-f input:focus,.crv-f textarea:focus{outline:none;border-color:#C8CDD4}' +
     '.crv-hp{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);opacity:0;pointer-events:none}' +
     '.crv-err{margin:0;padding:10px 12px;border:1px solid rgba(180,87,79,.5);background:rgba(180,87,79,.1);color:#f0c7c2;font-size:14px}' +
-    '.crv-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:0 20px;background:#C6A477;color:#0B0B0B;border:0;font:inherit;font-size:16px;font-weight:500;cursor:pointer}' +
+    '.crv-btn{display:inline-flex;align-items:center;justify-content:center;width:100%;min-height:54px;padding:0 20px;background:#C8CDD4;color:#0B0B0B;border:0;font:inherit;font-size:16px;font-weight:500;cursor:pointer}' +
     '.crv-btn:disabled{opacity:.55}.crv-ghost{background:none;color:#A6A29B;min-height:44px;font-size:14px}' +
-    '.crv-ok{width:70px;height:70px;margin:6px auto 12px;border-radius:50%;border:1px solid #C6A477;display:grid;place-items:center;color:#C6A477;font-size:30px}' +
+    '.crv-ok{width:70px;height:70px;margin:6px auto 12px;border-radius:50%;border:1px solid #C8CDD4;display:grid;place-items:center;color:#C8CDD4;font-size:30px}' +
     '.crv-bn{position:fixed;z-index:2147482000;inset-inline:12px;bottom:calc(env(safe-area-inset-bottom) + 12px);max-width:440px;margin-inline:auto;display:grid;grid-template-columns:auto 1fr;gap:4px 14px;align-items:center;padding:16px 16px 14px;color:#F5F3EF;' +
-    'background:radial-gradient(120% 120% at 100% 0%,rgba(198,164,119,.16),transparent 60%),#111110;border:1px solid rgba(198,164,119,.4);box-shadow:0 22px 60px -20px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.4);transform:translateY(130%);opacity:0;transition:transform .55s cubic-bezier(.2,.7,.1,1),opacity .4s}' +
-    '.crv-bn.show{transform:none;opacity:1}.crv-bn-st{grid-row:span 2;font-size:22px;letter-spacing:1px;color:#C6A477;line-height:1;writing-mode:horizontal-tb}' +
+    'background:radial-gradient(120% 120% at 100% 0%,rgba(200,205,212,.16),transparent 60%),#111110;border:1px solid rgba(200,205,212,.4);box-shadow:0 22px 60px -20px rgba(0,0,0,.9),0 0 0 1px rgba(0,0,0,.4);transform:translateY(130%);opacity:0;transition:transform .55s cubic-bezier(.2,.7,.1,1),opacity .4s}' +
+    '.crv-bn.show{transform:none;opacity:1}.crv-bn-st{grid-row:span 2;font-size:22px;letter-spacing:1px;color:#C8CDD4;line-height:1;writing-mode:horizontal-tb}' +
     '.crv-bn-t{margin:0;font-size:16px;font-weight:400;line-height:1.3;padding-inline-end:26px}.crv-bn-s{margin:0;font-size:12.5px;color:#A6A29B;line-height:1.45}' +
     '.crv-bn-row{grid-column:1/-1;display:flex;gap:8px;margin-top:10px}.crv-bn-row .crv-btn{min-height:44px;font-size:14.5px;flex:1}.crv-bn-row .crv-ghost{flex:0 0 auto;width:auto;padding:0 14px}' +
     '.crv-bn .crv-x{top:6px}';

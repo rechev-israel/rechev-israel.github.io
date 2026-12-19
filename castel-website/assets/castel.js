@@ -418,7 +418,7 @@ function paintStudio(c, seed, opts = {}) {
   x.fillStyle = "#0B0B0B"; x.fillRect(0, 0, w, h);
   const lx = w * (opts.lx ?? (.25 + rnd() * .5)), ly = h * (opts.ly ?? (.15 + rnd() * .3));
   let g = x.createRadialGradient(lx, ly, 0, lx, ly, Math.max(w, h) * (opts.spread ?? .75));
-  g.addColorStop(0, "rgba(198,164,119,.34)"); g.addColorStop(.35, "rgba(120,92,60,.14)"); g.addColorStop(1, "rgba(11,11,11,0)");
+  g.addColorStop(0, "rgba(200,205,212,.34)"); g.addColorStop(.35, "rgba(90,98,110,.14)"); g.addColorStop(1, "rgba(11,11,11,0)");
   x.fillStyle = g; x.fillRect(0, 0, w, h);
   const strands = Math.round((opts.strands ?? 260) * Math.min(1, (w * h) / 1.6e6 + .35));
   x.lineCap = "round";
@@ -429,7 +429,7 @@ function paintStudio(c, seed, opts = {}) {
     const ex = x0 + Math.cos(ang) * len, ey = y0 - Math.sin(ang) * len * .9;
     const a = Math.max(0, .22 - Math.hypot(cx - lx, cy - ly) / Math.max(w, h) * .25) * (.4 + rnd());
     if (a < .01) continue;
-    x.strokeStyle = rnd() > .82 ? `rgba(198,164,119,${a})` : `rgba(234,226,213,${a * .7})`;
+    x.strokeStyle = rnd() > .82 ? `rgba(200,205,212,${a})` : `rgba(232,236,241,${a * .7})`;
     x.lineWidth = (.4 + rnd() * 1.4) * dpr;
     x.beginPath(); x.moveTo(x0, y0); x.quadraticCurveTo(cx, cy, ex, ey); x.stroke();
   }
