@@ -18,6 +18,8 @@ import { ReviewError, saveReview, type ReviewInput } from "./reviews";
  * when the customer booked on this device (or opened their booking link), so a customer only ever
  * reaches their own records.
  */
+import { supportFor } from "./support";
+import { myPublished } from "./community";
 export class PortalError extends Error {}
 /** Owner-entered arrival text (empty fields are simply not shown). */
 export const arrivalInfo = (a: { entranceHe: string; entranceEn: string; parkingHe: string; parkingEn: string; notesHe: string; notesEn: string }) =>
@@ -45,7 +47,7 @@ export async function portalOverview(device: unknown) {
     exp.referral.enabled ? ensureReferralCode(c.businessId, c.id) : Promise.resolve(null),
     db.referral.findMany({ where: { referrerId: c.id }, select: { status: true, createdAt: true } }),
     db.haircutProfile.findUnique({ where: { customerId: c.id } }),
-    db.customerPhoto.findMany({ where: { customerId: c.id, OR: [{ kind: null }, { kind: { not: "consult" } }] }, orderBy: { createdAt: "desc" }, select: { id: true, note: true, favorite: true, sharedWithBarber: true, createdAt: true, kind: true, styleName: true, appointmentId: true } }),
+    db.customerPhoto.findMany({ where: { customerId: c.id, OR: [{ kind: null }, { kind: { not: "consult" } }] }, orderBy: { createdAt: "desc" }, select: { id: true, note: true, favorite: true, sharedWithBarber: true, createdAt: true, kind: true, styleName: true, appointmentId: true, publicConsent: true } }),
     db.waitlistEntry.findMany({ where: { customerId: c.id, status: { in: ["ACTIVE", "NOTIFIED"] } }, orderBy: { createdAt: "desc" } }),
     db.branch.findFirst({ where: { businessId: c.businessId, isActive: true }, orderBy: { createdAt: "asc" }, select: { address: true, phone: true } }),
     db.service.findMany({ where: { businessId: c.businessId, isActive: true, bookableOnline: true }, orderBy: [{ sortOrder: "asc" }, { price: "asc" }], select: { id: true, nameHe: true, nameEn: true, premiumOnly: true } }),
@@ -84,6 +86,12 @@ export async function portalOverview(device: unknown) {
     ...(loyalty.birthday?.inWindow ? [{ kind: "birthday", id: "birthday", today: loyalty.birthday.today, benefit: loyalty.birthday.benefit }] : []),
     ...personal.consultations.filter((x) => x.status === "ANSWERED").slice(0, 2).map((x) => ({ kind: "consult", id: x.id })),
   ];
+  const [support, published, seen] = await Promise.all([
+    supportFor(c.id),
+    myPublished(c.id),
+    db.customer.findUnique({ where: { id: c.id }, select: { notifSeenAt: true } }),
+  ]);
+  notifications.push(...support.filter((x) => x.status === "ANSWERED").slice(0, 3).map((x) => ({ kind: "support", id: x.id, at: x.answeredAt })) as never[]);
   const transfers = new Map(await Promise.all(base.upcoming.map(async (a) => [a.id, await transferStatus(a.id)] as const)));
   return {
     ...base,
@@ -106,7 +114,7 @@ export async function portalOverview(device: unknown) {
       invited: refs.length, qualified: refs.filter((r) => r.status === "QUALIFIED").length, pending: refs.filter((r) => r.status === "PENDING").length,
     } : null,
     haircut: profile ? { style: profile.style, fade: profile.fade, guards: profile.guards, topLength: profile.topLength, beard: profile.beard, styling: profile.styling, notes: profile.notes, photoId: profile.photoId, updatedAt: profile.updatedAt.toISOString().slice(0, 10) } : null,
-    photos: photos.map((p) => ({ id: p.id, note: p.note, favorite: p.favorite, shared: p.sharedWithBarber, date: p.createdAt.toISOString().slice(0, 10), kind: p.kind, styleName: p.styleName, appointmentId: p.appointmentId })),
+    photos: photos.map((p) => ({ id: p.id, note: p.note, favorite: p.favorite, shared: p.sharedWithBarber, date: p.createdAt.toISOString().slice(0, 10), kind: p.kind, styleName: p.styleName, appointmentId: p.appointmentId, publicConsent: p.publicConsent, published: published.has(p.id) })),
     waitlist: waitlist.filter((w) => !w.appointmentId).map((w) => ({ id: w.id, serviceId: w.serviceId, dates: w.dates, from: w.fromMin, to: w.toMin, notify: w.notify, status: w.status, match: w.status === "NOTIFIED" && w.matchDate ? { date: w.matchDate, time: `${pad(Math.floor(w.matchStart! / 60))}:${pad(w.matchStart! % 60)}` } : null })),
     services: services.map((s) => ({ id: s.id, he: s.nameHe, en: s.nameEn, premiumOnly: s.premiumOnly })),
     giftsEnabled: exp.gifts.enabled,
@@ -120,6 +128,8 @@ export async function portalOverview(device: unknown) {
     ...personal,
     loyalty,
     notifications,
+    support,
+    notifSeenAt: seen?.notifSeenAt?.toISOString() ?? null,
   };
 }
 

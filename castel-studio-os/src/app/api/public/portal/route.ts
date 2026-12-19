@@ -15,6 +15,8 @@ import { LoyaltyError, claimOffer, redeemShopItem, setBirthday } from "@/server/
 import { getExperience } from "@/server/services/experience";
 import { levelFor } from "@/domain/experience";
 import { PersonalError, addPreferredStyle, closeConsultationByCustomer, createConsultation, glance, goalAction, journey, rateHaircut, saveHair, saveReminder, setPhotoMeta, wrapped } from "@/server/services/personal";
+import { CommunityError, setPhotoConsent, vote } from "@/server/services/community";
+import { SupportError, closeSupportByCustomer, createSupport, markNotificationsSeen } from "@/server/services/support";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
 
@@ -125,9 +127,21 @@ export async function POST(req: Request) {
         if (!a) return json(req, { error: "not_found" }, 404);
         return json(req, await recordReferral(body.code, a));
       }
+      case "photo.consent": { const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await setPhotoConsent(c, body.id, body.consent)) }); }
+      case "support.create": {
+        if (!rateLimit(`support:${ip}`, 6, 60 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await createSupport(c, body as never)) });
+      }
+      case "support.close": { const c = await portalCustomer(body.device); await closeSupportByCustomer(c, body.id); return json(req, { ok: true }); }
+      case "notif.seen": { const c = await portalCustomer(body.device); return json(req, { ok: true, at: await markNotificationsSeen(c) }); }
+      case "poll.vote": {
+        if (!rateLimit(`vote:${ip}`, 30, 10 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);
+        const c = await portalCustomer(body.device); return json(req, { ok: true, poll: await vote(c.businessId, body.pollId, body.optionId, { customerId: c.id }) });
+      }
       default: return json(req, { error: "unknown_action" }, 400);
     }
   } catch (e) {
+    if (e instanceof CommunityError || e instanceof SupportError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PlusError) return json(req, { error: e.message }, e.message === "unauthorized" ? 401 : e.message === "not_found" ? 404 : 400);
     if (e instanceof LoyaltyError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);
     if (e instanceof PersonalError) return json(req, { error: e.message }, e.message === "not_found" ? 404 : 400);

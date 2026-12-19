@@ -119,6 +119,8 @@ model User {
   notifications      Notification[]
   outboundMessages   OutboundMessage[]  @relation("MessageCreator")
   availability       AvailabilityRule[]
+  /// Notification categories this user muted in the notification center (bookings | customers | community | money | marketing | system)
+  notifMuted String[] @default([])
 }
 
 /// Sessions are stored by SHA-256 hash of the token; the raw token only lives in an HttpOnly cookie.
@@ -174,6 +176,8 @@ model Customer {
   favorites                Json             @default("{}")
   /// Optional "time for a haircut" reminder preferences shown in MY il.cutzz: { enabled, weeks }.
   reminderPrefs Json?
+  /// When the customer last opened their notification center in MY il.cutzz (unread counter).
+  notifSeenAt   DateTime?
   devices                  CustomerDevice[]
   haircutProfile           HaircutProfile?
   photos                   CustomerPhoto[]
@@ -807,6 +811,8 @@ model Notification {
   body       String?
   link       String?
   readAt     DateTime?
+  /// Archived notifications leave the inbox but are kept (never deleted).
+  archivedAt DateTime?
   createdAt  DateTime  @default(now())
 
   @@index([businessId, readAt, createdAt])
@@ -1260,6 +1266,9 @@ model CustomerPhoto {
   styleName        String?
   /// Optional link to one of the customer's own appointments (journey / before & after).
   appointmentId    String?
+  /// The customer agreed this photo may be shown publicly (the owner still decides whether to publish it).
+  publicConsent    Boolean   @default(false)
+  publicConsentAt  DateTime?
   createdAt        DateTime @default(now())
 
   @@index([customerId, createdAt])
@@ -1636,4 +1645,95 @@ model CustomerMembership {
   updatedAt  DateTime  @updatedAt
 
   @@index([customerId, status])
+}
+
+/// Public community content managed by the owner: stories, community gallery, look of the week.
+model CommunityPost {
+  id          String   @id @default(cuid())
+  businessId  String
+  /// story | community
+  kind        String
+  /// DRAFT | PUBLISHED | HIDDEN
+  status      String   @default("DRAFT")
+  mime        String
+  data        Bytes
+  bytes       Int
+  captionHe   String   @default("")
+  captionEn   String   @default("")
+  styleName   String   @default("")
+  /// Shown as "look of the week" (at most one per business)
+  lookOfWeek  Boolean  @default(false)
+  /// Set when the post comes from a customer's photo (only with that customer's consent)
+  customerId  String?
+  photoId     String?
+  reports     Int      @default(0)
+  expiresAt   DateTime?
+  publishedAt DateTime?
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([businessId, kind, status, createdAt])
+  @@index([photoId])
+}
+
+model CommunityReport {
+  id         String   @id @default(cuid())
+  postId     String
+  reporter   String
+  reason     String   @default("")
+  createdAt  DateTime @default(now())
+
+  @@unique([postId, reporter])
+}
+
+/// "Which style is next?" polls the owner creates; options are fixed once votes exist.
+model StylePoll {
+  id          String      @id @default(cuid())
+  businessId  String
+  question    String
+  questionEn  String      @default("")
+  /// [{ id, he, en }]
+  options     Json
+  /// DRAFT | OPEN | CLOSED
+  status      String      @default("DRAFT")
+  closesAt    DateTime?
+  createdAt   DateTime    @default(now())
+  updatedAt   DateTime    @updatedAt
+  votes       StyleVote[]
+
+  @@index([businessId, status])
+}
+
+model StyleVote {
+  id         String    @id @default(cuid())
+  pollId     String
+  poll       StylePoll @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  optionId   String
+  /// sha256 of the poll + customer / anonymous client id — one vote per person, no PII stored
+  voterHash  String
+  createdAt  DateTime  @default(now())
+
+  @@unique([pollId, voterHash])
+}
+
+/// Private support / feedback requests from MY il.cutzz. Only the owner sees them.
+model SupportRequest {
+  id            String    @id @default(cuid())
+  businessId    String
+  customerId    String
+  /// question | problem | feedback | other
+  topic         String
+  message       String
+  appointmentId String?
+  photoId       String?
+  /// OPEN | ANSWERED | CLOSED
+  status        String    @default("OPEN")
+  answer        String?
+  answeredAt    DateTime?
+  closedAt      DateTime?
+  createdAt     DateTime  @default(now())
+  updatedAt     DateTime  @updatedAt
+
+  @@index([businessId, status, createdAt])
+  @@index([customerId, createdAt])
 }
