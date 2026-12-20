@@ -985,7 +985,10 @@
         var err = f.querySelector(".bp-err");
         if (!rating) { err.textContent = lang() === "he" ? "בחרו דירוג בכוכבים" : "Choose a star rating"; err.hidden = false; return; }
         api("review", { appointmentId: apptId, rating: rating, serviceRating: sr || null, text: f.text.value, suggestion: f.suggestion.value, publicConsent: f.pub.checked })
-          .then(function () { try { localStorage.setItem("castel.review.done", String(Date.now())); } catch (x) { /* ignore */ } close(); toast(l.fbThanks); load(); })
+          .then(function () { try { localStorage.setItem("castel.review.done", String(Date.now())); } catch (x) { /* ignore */ } close(); toast(l.fbThanks); load();
+            var he = lang() === "he";
+            sheet(sheetTitle(he ? "תודה על הביקורת! 🙏" : "Thanks for your review! 🙏") + '<p style="opacity:.75;margin:6px 0 16px">' + (he ? "אם בא לך לעזור לנו עוד – אפשר לכתוב אותה גם בגוגל. זה לוקח חצי דקה ועוזר ללקוחות חדשים למצוא אותנו." : "Want to help us even more? Post it on Google too – it takes half a minute and helps new customers find us.") + '</p><a class="bp-btn full" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" data-x style="text-decoration:none">★ ' + (he ? "ביקורת בגוגל" : "Review on Google") + "</a>");
+          })
           .catch(function () { err.textContent = l.err; err.hidden = false; });
       });
     });

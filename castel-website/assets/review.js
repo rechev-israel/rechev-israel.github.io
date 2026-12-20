@@ -93,7 +93,7 @@
         .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || "x"); return d; }); })
         .then(function () {
           box.dataset.sent = "1"; store(DONE, String(Date.now())); store(SNOOZE, null);
-          box.querySelector(".crv-card").innerHTML = '<div class="crv-ok" aria-hidden="true">✓</div><h2>' + l.thanks + '</h2><p class="crv-sub">' + l.thanksSub + '</p><button type="button" class="crv-btn" data-x style="margin-top:16px;width:auto;min-width:140px">' + l.close + "</button>";
+          box.querySelector(".crv-card").innerHTML = '<div class="crv-ok" aria-hidden="true">✓</div><h2>' + l.thanks + '</h2><p class="crv-sub">' + l.thanksSub + '</p><p class="crv-sub" style="margin-top:14px">' + (lang() === "he" ? "רוצים לעזור לנו עוד? אפשר לכתוב את הביקורת גם בגוגל 🙏" : "Want to help us even more? You can post your review on Google too 🙏") + '</p><a class="crv-btn" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" style="margin-top:12px;text-decoration:none">★ ' + (lang() === "he" ? "ביקורת בגוגל" : "Review on Google") + '</a><button type="button" class="crv-btn crv-ghost" data-x style="margin-top:6px">' + l.close + "</button>";
           window.dispatchEvent(new Event("castel:reviewed"));
           if (opts.onDone) opts.onDone(rating, f.text.value);
         }).catch(function (x) {

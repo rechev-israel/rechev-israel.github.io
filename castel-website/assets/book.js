@@ -269,7 +269,7 @@
     return '<section class="bp-rvs" aria-label="' + esc(L.rvTitle) + '"><div class="bp-rvs-head"><span class="bp-rvs-avg">' + reviews.average.toFixed(1) + '</span><span><b class="bp-stars-s" aria-hidden="true">' + stars(Math.round(reviews.average)) + '</b><small>' + L.rvTitle + " · " + L.rvCount.replace("{n}", reviews.count) + "</small></span></div>" +
       '<div class="bp-rvs-list">' + reviews.items.map(function (r) {
         return '<figure class="bp-rv"><b class="bp-stars-s" aria-label="' + r.rating + '/5">' + stars(r.rating) + "</b>" + (r.text ? "<blockquote>" + esc(r.text) + "</blockquote>" : "") + "<figcaption>" + esc(r.name) + "</figcaption></figure>";
-      }).join("") + "</div></section>";
+      }).join("") + "</div>" + '<a class="bp-link" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">★ ' + (lang() === "en" ? "Review us on Google" : "כתבו לנו ביקורת בגוגל") + "</a></section>";
   }
   function openReview() {
     var m0 = S.manage || {};
