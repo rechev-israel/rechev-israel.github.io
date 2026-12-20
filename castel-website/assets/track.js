@@ -2,7 +2,8 @@
    il.cutzz · סטטיסטיקה + עוגיות
    ספירה כללית: רק שם אירוע מרשימה סגורה + נתיב העמוד, בלי מזהה.
    עוגייה (castel_vid): רק אחרי "מאשר/ת" — מזהה אקראי שנשלח למערכת של il.cutzz בלבד (נשמר שם מוצפן).
-   בלי פרסום, בלי חברות חיצוניות, בלי פרטים אישיים.
+   Google Ads (רק אם הוגדר GADS_ID, ורק אחרי "מאשר/ת"): תג Google נטען כדי לספור תורים שהגיעו ממודעות.
+   בלי "מאשר/ת" — שום דבר של Google לא נטען. בלי פרטים אישיים (שם/טלפון לא נשלחים לאף אחד).
    ===================================================================== */
 (function () {
   "use strict";
@@ -10,6 +11,27 @@
   if (navigator.doNotTrack === "1") return;
   var LOCAL = /localhost|127\.0\.0\.1/.test(location.hostname);
   var sent = {};
+  // ── Google Ads (owner's account). Empty = off. The ID is public (it appears in every site using a Google tag). ──
+  var GADS_ID = "";          // e.g. "AW-123456789"
+  var GADS_LABEL = "";       // optional conversion label for "booked" (send_to = GADS_ID + "/" + GADS_LABEL)
+  var gOn = false;
+  function cleanUrl() { return location.origin + location.pathname; } // never send the private ?booking= token
+  function gads() {
+    if (gOn || !GADS_ID || consent() !== "yes" || LOCAL) return;
+    gOn = true;
+    window.dataLayer = window.dataLayer || [];
+    window.gtag = function () { window.dataLayer.push(arguments); };
+    window.gtag("js", new Date());
+    window.gtag("config", GADS_ID, { page_location: cleanUrl() });
+    var sc = document.createElement("script"); sc.async = true; sc.src = "https://www.googletagmanager.com/gtag/js?id=" + encodeURIComponent(GADS_ID);
+    document.head.appendChild(sc);
+  }
+  // A real booking just finished on this page: count it (URL rule "/book/?booking=" + optional labelled event).
+  window.addEventListener("castel:booked", function () {
+    if (!gOn) return;
+    window.gtag("config", GADS_ID, { page_location: cleanUrl() + "?booking=1" });
+    if (GADS_LABEL) window.gtag("event", "conversion", { send_to: GADS_ID + "/" + GADS_LABEL });
+  });
   // ── cookie consent ──
   function getC(k) { var m = document.cookie.match(new RegExp("(?:^|; )" + k + "=([^;]*)")); return m ? m[1] : ""; }
   function setC(k, v, days) { document.cookie = k + "=" + v + "; Max-Age=" + days * 86400 + "; Path=/; SameSite=Lax" + (location.protocol === "https:" ? "; Secure" : ""); }
@@ -40,10 +62,10 @@
     var d = document.createElement("div"); d.id = "ck-bar"; d.setAttribute("role", "dialog"); d.setAttribute("aria-live", "polite");
     d.setAttribute("aria-label", en ? "Cookies" : "עוגיות");
     d.innerHTML = "<p>" + (en
-      ? "🍪 We use our own cookie to see how many people visit and where they get stuck when booking — so we can improve. No ads, no outside companies. <a href=\"" + pre + "privacy/\">Privacy</a>"
-      : "🍪 אנחנו משתמשים בעוגייה שלנו כדי לראות כמה אנשים נכנסים ואיפה נתקעים בקביעת תור — כדי לשפר. בלי פרסומות ובלי חברות חיצוניות. <a href=\"" + pre + "privacy/\">פרטיות</a>") +
+      ? "🍪 We use our own cookie to see how many people visit and where they get stuck when booking — so we can improve." + (GADS_ID ? " With your OK we also use Google's measurement to know if our ads bring bookings." : " No ads, no outside companies.") + " <a href=\"" + pre + "privacy/\">Privacy</a>"
+      : "🍪 אנחנו משתמשים בעוגייה שלנו כדי לראות כמה אנשים נכנסים ואיפה נתקעים בקביעת תור — כדי לשפר." + (GADS_ID ? " באישור שלך נשתמש גם במדידה של Google כדי לדעת אם המודעות שלנו מביאות תורים." : " בלי פרסומות ובלי חברות חיצוניות.") + " <a href=\"" + pre + "privacy/\">פרטיות</a>") +
       "</p><div class=\"ck-row\"><button type=\"button\" class=\"ck-yes\">" + (en ? "Accept" : "מאשר/ת") + "</button><button type=\"button\" class=\"ck-no\">" + (en ? "Essential only" : "רק הכרחי") + "</button></div>";
-    d.querySelector(".ck-yes").onclick = function () { setC("castel_consent", "yes", 365); d.remove(); sent = {}; ev("page_view", true); };
+    d.querySelector(".ck-yes").onclick = function () { setC("castel_consent", "yes", 365); d.remove(); sent = {}; ev("page_view", true); gads(); };
     d.querySelector(".ck-no").onclick = function () { setC("castel_consent", "no", 365); setC("castel_vid", "", -1); d.remove(); };
     document.body.appendChild(d);
   }
@@ -51,6 +73,7 @@
   var showBanner = function () { if (!consent()) setTimeout(banner, 1200); };
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", showBanner); else showBanner();
   document.addEventListener("click", function (e) { var t = e.target.closest && e.target.closest("[data-cookie-settings]"); if (t) { e.preventDefault(); window.CastelCookies.open(); } });
+  gads();
   var path = location.pathname.replace(/index\.html$/, "") || "/";
   function ev(n, once) {
     if (once && sent[n]) return; sent[n] = 1;
