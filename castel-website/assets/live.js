@@ -4,8 +4,8 @@
 (function () {
   "use strict";
   var API = "https://castel-studio-delta.vercel.app/api/public/booking/status";
-  var box = document.getElementById("liveShop"), arr = document.getElementById("arrInfo");
-  if (!box && !arr) return;
+  var box = document.getElementById("liveShop"), arr = document.getElementById("arrInfo"), fn = document.getElementById("freeNow");
+  if (!box && !arr && !fn) return;
   var data = null, me = null, PORTAL = API.replace("/booking/status", "/portal");
   function device() { try { var d = localStorage.getItem("castel.booking.device"); return d && /^[A-Za-z0-9_-]{30,64}$/.test(d) ? d : ""; } catch (e) { return ""; } }
   function firstSeen() { try { return localStorage.getItem("castel.firstVisitHint") === "x"; } catch (e) { return true; } }
@@ -36,6 +36,16 @@
     if (!data && !me) return;
     var h = he(), b = data && data.business, out = personal();
     if (!data) { if (box) { box.innerHTML = out; box.hidden = !out; } return; }
+    // "פנוי היום": a real free time today (or tomorrow) for the service people book most, right under the hero.
+    if (fn) {
+      var x = data.popular || data.nearest, day = x && (x.date === today(0) ? 0 : x.date === today(1) ? 1 : -1);
+      if (x && day >= 0) {
+        fn.href = link(x);
+        fn.innerHTML = '<i aria-hidden="true"></i><span>' + (h ? "יש תור פנוי " + (day ? "מחר" : "היום") + " ב־" : "Free " + (day ? "tomorrow" : "today") + " at ") + '<b dir="ltr">' + esc(x.time) + "</b></span><em>" + (h ? "לקביעה ←" : "Book →") + "</em>";
+        fn.setAttribute("aria-label", (h ? "יש תור פנוי " + (day ? "מחר" : "היום") + " ב־" : "Free " + (day ? "tomorrow" : "today") + " at ") + x.time + (h ? ", לקביעת תור" : ", book now"));
+        fn.hidden = false;
+      } else fn.hidden = true;
+    }
     if (b) {
       var label = { open: h ? "פתוח עכשיו" : "Open now", closed: h ? "סגור כרגע" : "Closed now", vacation: h ? "בחופשה" : "On vacation", opening_soon: h ? "פתיחה בקרוב" : "Opening soon" }[b.status];
       var sub = b.status === "open" && b.until ? (h ? "עד " : "until ") + b.until.time

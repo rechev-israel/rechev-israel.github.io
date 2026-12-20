@@ -50,6 +50,14 @@ d("smart booking & arrival (PostgreSQL)", () => {
     expect(await ar.lastMinuteSlots(biz, mon)).toEqual([]);
   });
 
+  it("'free today' uses the service customers book most, not the first (shortest) one", async () => {
+    const trim = (await db.service.create({ data: { businessId: biz, nameHe: "סידור זקן", nameEn: "Beard", durationMin: 10, price: 20, sortOrder: -1 } })).id;
+    const pop = await ar.popularServiceId(biz, at(1, 6));
+    expect(pop).toBe(serviceId); // haircut was booked in the earlier test; the 10-min trim never
+    expect((await ar.nearestSlot(biz, at(1, 6), pop)).serviceId).toBe(serviceId);
+    await db.service.update({ where: { id: trim }, data: { isActive: false } });
+  });
+
   it("'on my way' and check-in: only near the appointment, once each, one owner notification each", async () => {
     const r = await book("0571000003", 3, 11);
     const device = await cp.ensureDevice(r.appointment.customerId);

@@ -71,6 +71,21 @@ async function defaultService(businessId: string) {
   return db.service.findFirst({ where: { businessId, isActive: true, bookableOnline: true, premiumOnly: false }, orderBy: [{ sortOrder: "asc" }, { price: "asc" }] });
 }
 
+/** The regular service customers book most (last 90 days); falls back to the first regular service. */
+export async function popularServiceId(businessId: string, now = new Date()) {
+  const rows = await db.appointment.groupBy({
+    by: ["serviceId"],
+    where: { businessId, serviceId: { not: null }, startsAt: { gte: new Date(now.getTime() - 90 * 86400_000) }, status: { in: ["SCHEDULED", "CONFIRMED", "COMPLETED"] } },
+    _count: { serviceId: true }, orderBy: { _count: { serviceId: "desc" } }, take: 8,
+  });
+  for (const r of rows) {
+    if (!r.serviceId) continue;
+    const s = await db.service.findFirst({ where: { id: r.serviceId, businessId, isActive: true, bookableOnline: true, premiumOnly: false }, select: { id: true, externalRef: true } });
+    if (s && s.externalRef !== "auto:model") return s.id;
+  }
+  return (await defaultService(businessId))?.id ?? null;
+}
+
 /** The nearest genuinely free appointment (first regular service, any barber). */
 export async function nearestSlot(businessId: string, now = new Date(), serviceId?: string) {
   const s = await getBookingSettings(businessId);
