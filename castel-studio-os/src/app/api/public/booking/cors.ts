@@ -1,5 +1,5 @@
 /** Cross-origin access for the business's own website(s) to the public booking API. Anything else gets no CORS headers. */
-const ORIGINS = new Set(["https://remarkable-sfogliatella-b3c7b4.netlify.app", ...(process.env.EMBED_ALLOWED_ORIGINS ?? "").split(/[\s,]+/).filter((o) => /^https:\/\/[a-z0-9.-]+$/i.test(o) || (!process.env.VERCEL && /^http:\/\/localhost:\d+$/.test(o)))]);
+const ORIGINS = new Set(["https://ilcutzz.com", "https://www.ilcutzz.com", "https://remarkable-sfogliatella-b3c7b4.netlify.app", ...(process.env.EMBED_ALLOWED_ORIGINS ?? "").split(/[\s,]+/).filter((o) => /^https:\/\/[a-z0-9.-]+$/i.test(o) || (!process.env.VERCEL && /^http:\/\/localhost:\d+$/.test(o)))]);
 
 /** Netlify deploy previews of the same site (unpublished drafts the owner reviews before going live). */
 const PREVIEW = /^https:\/\/[a-f0-9]{24}--remarkable-sfogliatella-b3c7b4\.netlify\.app$/;

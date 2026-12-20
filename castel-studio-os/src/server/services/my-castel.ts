@@ -25,7 +25,7 @@ export class PortalError extends Error {}
 export const arrivalInfo = (a: { entranceHe: string; entranceEn: string; parkingHe: string; parkingEn: string; notesHe: string; notesEn: string }) =>
   ({ entrance: { he: a.entranceHe, en: a.entranceEn || a.entranceHe }, parking: { he: a.parkingHe, en: a.parkingEn || a.parkingHe }, notes: { he: a.notesHe, en: a.notesEn || a.notesHe } });
 const pad = (n: number) => String(n).padStart(2, "0");
-const SITE = "https://remarkable-sfogliatella-b3c7b4.netlify.app";
+import { SITE_URL as SITE } from "@/lib/brand";
 
 export async function portalCustomer(device: unknown) {
   const c = await customerByDevice(device);

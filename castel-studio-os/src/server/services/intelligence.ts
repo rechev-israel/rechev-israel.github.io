@@ -1,5 +1,6 @@
 import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
+import { SITE_URL } from "@/lib/brand";
 import { addMonths, monthKey, startOfMonth, zonedDate, zonedParts } from "@/lib/dates";
 import { GOAL_METRICS, businessScore, dueCustomers, goalProgress, moneyLeaks, periodStats, radar, rootCause, weekdayLoad, type GoalMetric, type IAppt } from "@/domain/intelligence";
 
@@ -193,7 +194,7 @@ export async function visitorStats(businessId: string, days = 30, now = new Date
 
 // ───────── system health (live checks, nothing simulated) ─────────
 export async function healthChecks(businessId: string) {
-  const SITE = "https://remarkable-sfogliatella-b3c7b4.netlify.app";
+  const SITE = SITE_URL;
   const timed = async (fn: () => Promise<unknown>) => { const t = Date.now(); try { await fn(); return { ok: true, ms: Date.now() - t }; } catch (e) { return { ok: false, ms: Date.now() - t, err: String(e).slice(0, 120) }; } };
   const fetchOk = (u: string) => async () => { const r = await fetch(u, { cache: "no-store", signal: AbortSignal.timeout(6000) }); if (!r.ok) throw new Error(`HTTP ${r.status}`); return r; };
   const [dbc, site, siteVer, booking, push, lastNotif, lastBooking] = await Promise.all([
