@@ -39,6 +39,6 @@ export function defaultBlocks(he: boolean): Block[] {
     { type: "booking", title: he ? "קביעת תור אונליין" : "Book online", text: he ? "בוחרים שירות, ספר ושעה — והתור נקבע תוך דקה." : "Pick a service, barber and time — booked in a minute.", buttonText: he ? "לקביעת תור" : "Book now" },
     { type: "academy", title: "il.cutzz Academy" },
     { type: "leadForm", title: he ? "השאירו פרטים ונחזור אליכם" : "Leave your details", kind: "barbershop" },
-    { type: "contact", title: he ? "צרו קשר" : "Contact", phone: "", address: he ? "אשקלון" : "Ashkelon", hours: "", instagram: "https://www.instagram.com/castel.cutzz", whatsapp: "" },
+    { type: "contact", title: he ? "צרו קשר" : "Contact", phone: "", address: he ? "אשקלון" : "Ashkelon", hours: "", instagram: "https://www.instagram.com/il.cutzz/", whatsapp: "" },
   ];
 }

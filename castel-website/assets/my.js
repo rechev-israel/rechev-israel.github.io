@@ -770,7 +770,7 @@
     if (w.rewards) rows.push([String(w.rewards), p.wRewards]);
     var y0 = 440; x.direction = rtl ? "rtl" : "ltr";
     rows.slice(0, 5).forEach(function (r, i) { var yy = y0 + i * 165; x.fillStyle = "#f3eadb"; x.font = (r[0].length > 12 ? "300 58px" : "300 92px") + " Georgia, serif"; x.fillText(r[0], 540, yy); x.fillStyle = "rgba(233,216,189,.7)"; x.font = "400 34px sans-serif"; x.fillText(r[1], 540, yy + 52); });
-    x.fillStyle = "rgba(200,205,212,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 11, אשקלון · @castel.cutzz", 540, 1250);
+    x.fillStyle = "rgba(200,205,212,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 11, אשקלון · @il.cutzz", 540, 1250);
     c.toBlob(function (blob) {
       if (!blob) return;
       var file = typeof File === "function" ? new File([blob], "ilcutzz-wrapped.png", { type: "image/png" }) : null;

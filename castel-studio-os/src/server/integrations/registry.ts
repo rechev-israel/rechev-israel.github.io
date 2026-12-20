@@ -161,7 +161,7 @@ async function verifyMeta(): Promise<VerifyResult> {
   const list = ((pages.body.data as { name: string; instagram_business_account?: { username?: string } }[]) ?? []);
   const ig = list.map((p) => p.instagram_business_account?.username).filter(Boolean);
   const info: Record<string, string> = { user: String(me.body.name ?? ""), pages: list.map((p) => p.name).join(", ") || "—", instagram: ig.map((u) => `@${u}`).join(", ") || "—" };
-  if (!ig.length) return pending(bi("החיבור ל-Meta אומת, אבל לא נמצא חשבון Instagram Business המקושר לעמוד. קשרו את @castel.cutzz לעמוד הפייסבוק והתחברו מחדש.", "Meta connection verified, but no Instagram Business account is linked to a Page. Link the Instagram account to the Facebook Page and reconnect."), info);
+  if (!ig.length) return pending(bi("החיבור ל-Meta אומת, אבל לא נמצא חשבון Instagram Business המקושר לעמוד. קשרו את @il.cutzz לעמוד הפייסבוק והתחברו מחדש.", "Meta connection verified, but no Instagram Business account is linked to a Page. Link the Instagram account to the Facebook Page and reconnect."), info);
   return ok(bi("החיבור ל-Meta ול-Instagram אומת. פרסום יתבצע רק דרך מרכז האישורים.", "Meta and Instagram verified. Publishing only goes through Approvals."), info);
 }
 
@@ -336,7 +336,7 @@ export const INTEGRATIONS: IntegrationDef[] = [
     provider: "meta", name: "Meta — Instagram, Facebook, Ads", category: "social", auth: "oauth",
     fields: [F("META_APP_ID", "App ID", "App ID", { secret: false }), F("META_APP_SECRET", "App Secret", "App Secret")],
     purpose: bi("קריאת נתוני Instagram ועמוד הפייסבוק, ובהמשך פרסום דרך מרכז האישורים. כל הוצאה דורשת אישור.", "Read Instagram/Page data, later publishing via Approvals. Any spend needs approval."),
-    steps: [bi("developers.facebook.com → My Apps → Create App (סוג Business).", "developers.facebook.com → My Apps → Create App (Business type)."), bi("Facebook Login for Business → Settings → Valid OAuth Redirect URIs: הכתובת שמוצגת למטה.", "Facebook Login for Business → Settings → Valid OAuth Redirect URIs: the URL shown below."), bi("App settings → Basic: העתיקו App ID ו-App Secret לכאן.", "App settings → Basic: copy App ID and App Secret here."), bi("לחצו ״התחברות עם Facebook״ ואשרו את העמוד ואת חשבון @castel.cutzz.", "Click \"Connect with Facebook\" and approve the Page and @castel.cutzz.")],
+    steps: [bi("developers.facebook.com → My Apps → Create App (סוג Business).", "developers.facebook.com → My Apps → Create App (Business type)."), bi("Facebook Login for Business → Settings → Valid OAuth Redirect URIs: הכתובת שמוצגת למטה.", "Facebook Login for Business → Settings → Valid OAuth Redirect URIs: the URL shown below."), bi("App settings → Basic: העתיקו App ID ו-App Secret לכאן.", "App settings → Basic: copy App ID and App Secret here."), bi("לחצו ״התחברות עם Facebook״ ואשרו את העמוד ואת חשבון @il.cutzz.", "Click \"Connect with Facebook\" and approve the Page and @il.cutzz.")],
     links: [{ label: "developers.facebook.com", href: "https://developers.facebook.com/apps/" }],
     cost: bi("החיבור חינמי. פרסום ממומן — רק באישורכם.", "Connecting is free. Paid ads — only with your approval."),
     verify: verifyMeta,

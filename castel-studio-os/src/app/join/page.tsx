@@ -65,7 +65,7 @@ export default async function JoinPage() {
         </div>
       </section>
       <footer className="safe-bottom relative border-t border-border py-6 text-center text-xs text-muted">
-        il.cutzz · {locale === "he" ? "אשקלון" : "Ashkelon"} · <a className="text-gold" href="https://www.instagram.com/castel.cutzz" target="_blank" rel="noopener noreferrer">@castel.cutzz</a>
+        il.cutzz · {locale === "he" ? "אשקלון" : "Ashkelon"} · <a className="text-gold" href="https://www.instagram.com/il.cutzz/" target="_blank" rel="noopener noreferrer">@il.cutzz</a>
       </footer>
     </main>
   );

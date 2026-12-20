@@ -10,8 +10,8 @@ const CONFIG = {
   bookingUrl: "/book/",   // עמוד קביעת התור הייעודי (/book/)
   whatsappNumber: "972555711239",                           // מספר הוואטסאפ (בלי + ובלי 0). כל כפתור שולח הודעה מוכנה משלו
   whatsappUrl: "https://wa.me/message/UFGRSWV4FNL2M1",      // הקישור הקצר הישן (לא תומך בהודעה שונה לכל כפתור)
-  instagramUrl: "https://www.instagram.com/castel.cutzz?srtk=ZDBiYXB6MTQ5MjZo&utm_source=qr",
-  instagramHandle: "@castel.cutzz",
+  instagramUrl: "https://www.instagram.com/il.cutzz/",
+  instagramHandle: "@il.cutzz",
 
   // לא להמציא. ריק = לא מוצג באתר
   address: { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" },
@@ -58,7 +58,7 @@ const CONFIG = {
       dhe: "תספורת יחד עם סידור הזקן, למראה שלם ומדויק.", den: "A haircut together with a beard tidy-up, for a complete look." },
     { he: "סידור זקן", en: "Beard Tidy-Up", price: 20,
       dhe: "סידור קווים וניקוי הזקן לגימור חד.", den: "Clean lines and a tidy shape for a sharp finish." },
-    { he: "תספורת גזירות", en: "Scissor-Work Haircut", price: 100,
+    { he: "תספורת גזירות", en: "Scissor-Work Haircut", price: 90,
       dhe: "תספורת עם עבודת גזירות ומספריים מדויקת.", den: "A haircut with precise cutting and scissor work." },
     { he: "תספורת פנסים", en: "Hair Design Haircut", price: 120,
       dhe: "תספורת עם פנסים: קווים ועיצובים בשיער.", den: "A haircut with lines and designs cut into the hair." }

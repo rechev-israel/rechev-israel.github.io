@@ -18,7 +18,7 @@ export async function ensureBaseData(db: PrismaClient) {
         currency: "ILS",
         timezone: "Asia/Jerusalem",
         locale: "he",
-        instagram: "https://www.instagram.com/castel.cutzz",
+        instagram: "https://www.instagram.com/il.cutzz/",
         branches: { create: { name: "CASTEL STUDIO — אשקלון" } },
       },
     });

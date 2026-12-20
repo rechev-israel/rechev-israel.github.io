@@ -116,7 +116,7 @@
         g.font = "500 34px Heebo, Arial, sans-serif"; g.fillStyle = "#f2f4f7"; g.fillText(l.before, 297, 1500); g.fillText(l.after, 782, 1500);
       } else cover(g, ims[0], 90, 330, 900, 1200, 40);
       g.font = "300 58px Heebo, 'Cormorant Garamond', serif"; g.fillStyle = chrome; g.fillText(x.styleName || l.shareTitle, 540, ims.length === 2 ? 1620 : 1640);
-      g.font = "400 30px Manrope, Arial, sans-serif"; g.fillStyle = "rgba(242,244,247,.7)"; g.fillText("@castel.cutzz", 540, 1800);
+      g.font = "400 30px Manrope, Arial, sans-serif"; g.fillStyle = "rgba(242,244,247,.7)"; g.fillText("@il.cutzz", 540, 1800);
       c.toBlob(function (blob) {
         var file = new File([blob], "il-cutzz-look.png", { type: "image/png" });
         if (navigator.canShare && navigator.canShare({ files: [file] })) navigator.share({ files: [file], title: l.shareTitle }).catch(function () { /* cancelled */ });
