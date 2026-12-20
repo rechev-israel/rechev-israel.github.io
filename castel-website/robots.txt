@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://remarkable-sfogliatella-b3c7b4.netlify.app/sitemap.xml
+Sitemap: https://ilcutzz.com/sitemap.xml
