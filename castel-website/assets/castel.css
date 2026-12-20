@@ -262,6 +262,10 @@ html[dir="rtl"] .lb-prev svg, html[dir="rtl"] .lb-next svg { transform: scaleX(-
 .review footer span { color: var(--muted); }
 .tag { font-family: var(--sans-en); font-size: 9px; letter-spacing: .25em; text-transform: uppercase; color: var(--gold); border: 1px solid var(--hair); padding: 4px 8px; }
 .rv-ctrl { display: flex; gap: 8px; }
+.rv-g { display: flex; flex-wrap: wrap; gap: 10px 24px; margin-top: 26px; font-size: 14px; }
+.rv-g a { color: var(--gold); text-decoration: none; border-bottom: 1px solid var(--hair); padding-bottom: 2px; }
+.rv-g a b { font-weight: 500; }
+.review figcaption a { color: inherit; text-decoration: none; }
 .rv-ctrl button { width: 48px; height: 48px; border: 1px solid var(--line); display: grid; place-items: center; transition: border-color .3s, color .3s; }
 .rv-ctrl button:hover { border-color: var(--gold); color: var(--gold); }
 .rv-ctrl svg { width: 18px; height: 18px; }

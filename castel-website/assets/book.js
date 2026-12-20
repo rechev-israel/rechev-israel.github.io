@@ -263,13 +263,23 @@
   function stars(n) { var o = ""; for (var i = 1; i <= 5; i++) o += i <= n ? "★" : "☆"; return o; }
   var reviews = null;
   function loadReviews() { fetch(RV_API, { cache: "no-store" }).then(function (r) { return r.json(); }).then(function (d) { reviews = d; if (S.step === 1 && !S.manage) render(); }).catch(function () { /* optional */ }); }
+  // Google reviews first (from il.cutzz OS, key stays on the server); the site's own reviews stay after them.
+  var GRV_API = API.replace(/\/booking$/, "/google-reviews");
+  var greviews = null;
+  function loadGoogleReviews() { fetch(GRV_API).then(function (r) { return r.ok ? r.json() : null; }).then(function (d) { if (d && d.enabled && d.rating && d.count) { greviews = d; if (S.step === 1 && !S.manage) render(); } }).catch(function () { /* optional */ }); }
   function reviewsStrip() {
-    if (!reviews || !reviews.count) return "";
-    var L = t();
-    return '<section class="bp-rvs" aria-label="' + esc(L.rvTitle) + '"><div class="bp-rvs-head"><span class="bp-rvs-avg">' + reviews.average.toFixed(1) + '</span><span><b class="bp-stars-s" aria-hidden="true">' + stars(Math.round(reviews.average)) + '</b><small>' + L.rvTitle + " · " + L.rvCount.replace("{n}", reviews.count) + "</small></span></div>" +
-      '<div class="bp-rvs-list">' + reviews.items.map(function (r) {
+    var g = greviews, own = reviews && reviews.count ? reviews : null;
+    if (!g && !own) return "";
+    var L = t(), en = lang() === "en";
+    var avg = g ? g.rating : own.average, cnt = g ? (en ? g.count + " Google reviews" : g.count + " ביקורות ב־Google") : L.rvCount.replace("{n}", own.count);
+    var gItems = g ? g.items.filter(function (r) { return r.text; }).map(function (r) {
+      var nm = r.profile ? '<a href="' + esc(r.profile) + '" target="_blank" rel="noopener nofollow" style="color:inherit;text-decoration:none">' + esc(r.name) + "</a>" : esc(r.name);
+      return '<figure class="bp-rv"><b class="bp-stars-s" aria-label="' + r.rating + '/5">' + stars(r.rating) + "</b><blockquote>" + esc(r.text) + "</blockquote><figcaption>" + nm + " · Google" + (r.when ? " · " + esc(r.when) : "") + "</figcaption></figure>";
+    }) : [];
+    return '<section class="bp-rvs" aria-label="' + esc(L.rvTitle) + '"><div class="bp-rvs-head"><span class="bp-rvs-avg">' + avg.toFixed(1) + '</span><span><b class="bp-stars-s" aria-hidden="true">' + stars(Math.round(avg)) + '</b><small>' + (g ? '<a href="' + esc(g.url || "") + '" target="_blank" rel="noopener" style="color:inherit">' + L.rvTitle + " · " + cnt + "</a>" : L.rvTitle + " · " + cnt) + "</small></span></div>" +
+      '<div class="bp-rvs-list">' + gItems.join("") + (own ? own.items.map(function (r) {
         return '<figure class="bp-rv"><b class="bp-stars-s" aria-label="' + r.rating + '/5">' + stars(r.rating) + "</b>" + (r.text ? "<blockquote>" + esc(r.text) + "</blockquote>" : "") + "<figcaption>" + esc(r.name) + "</figcaption></figure>";
-      }).join("") + "</div>" + '<a class="bp-link" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">★ ' + (lang() === "en" ? "Review us on Google" : "כתבו לנו ביקורת בגוגל") + "</a></section>";
+      }).join("") : "") + "</div>" + '<a class="bp-link" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">★ ' + (lang() === "en" ? "Review us on Google" : "כתבו לנו ביקורת בגוגל") + "</a></section>";
   }
   // Right after booking, once per phone number (the server decides: S.manage.googleAsk): ask for a Google review.
   var GOOGLE_REVIEW = "https://g.page/r/CbJNoslLk_MiEBM/review";
@@ -548,7 +558,7 @@
   }
 
   applyLang(lang());
-  loadReviews();
+  loadReviews(); loadGoogleReviews();
   var tok = new URLSearchParams(location.search).get("booking");
   if (tok && /^[A-Za-z0-9_-]{20,64}$/.test(tok)) { openManage(tok); claimDevice(tok); } else init();
 })();

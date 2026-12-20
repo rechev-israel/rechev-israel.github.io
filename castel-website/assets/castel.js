@@ -590,17 +590,36 @@ function renderFAQ() {
   el.innerHTML = t("faq").map(([q, a], i) => `<details${open[i] ? " open" : ""}><summary>${esc(q)}</summary><div class="ans">${a.replace("{WA}", esc(waLink("ask")) + "\" data-wa=\"ask")}</div></details>`).join("");
 }
 
+/* Google reviews (via il.cutzz OS, which holds the Google key server-side). Shown only when Google returns some. */
+let GREV = null;
+function loadGoogleReviews() {
+  if (!$("#reviews") || CONFIG.reviews.length) return;
+  fetch("https://castel-studio-delta.vercel.app/api/public/google-reviews").then(r => r.ok ? r.json() : null).then(d => {
+    if (d && d.enabled && Array.isArray(d.items) && d.items.some(r => r.text)) { GREV = d; renderReviews(); }
+  }).catch(() => { /* optional */ });
+}
+function googleList() {
+  return GREV ? GREV.items.filter(r => r.text).map(r => ({ name: r.name, he: r.text, en: r.text, stars: r.rating, source: "Google" + (r.when ? " · " + r.when : ""), profile: r.profile })) : [];
+}
 function renderReviews() {
   const sec = $("#reviews"); if (!sec) return;
-  sec.hidden = !CONFIG.reviews.length;
-  if (!CONFIG.reviews.length) return;
+  const list = CONFIG.reviews.length ? CONFIG.reviews : googleList();
+  sec.hidden = !list.length;
+  if (!list.length) return;
   const star = '<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 2.5l2.9 6.2 6.6.7-4.9 4.5 1.4 6.6L12 17.2l-6 3.3 1.4-6.6-4.9-4.5 6.6-.7z"/></svg>';
-  $("#rvTrack").innerHTML = CONFIG.reviews.map(r => `
+  $("#rvTrack").innerHTML = list.map(r => `
     <figure class="review">
       <div class="stars" role="img" aria-label="${r.stars} / 5">${star.repeat(r.stars)}</div>
       <blockquote>${esc(LANG === "he" ? r.he : (r.en || r.he))}</blockquote>
-      <figcaption><b>${esc(r.name)}</b> <span>${esc(r.source || "")}</span></figcaption>
+      <figcaption><b>${r.profile ? `<a href="${esc(r.profile)}" target="_blank" rel="noopener nofollow">${esc(r.name)}</a>` : esc(r.name)}</b> <span>${esc(r.source || "")}</span></figcaption>
     </figure>`).join("");
+  let g = $("#rvGoogle");
+  if (GREV && !CONFIG.reviews.length) {
+    if (!g) { g = document.createElement("div"); g.id = "rvGoogle"; g.className = "rv-g"; $("#rvTrack").after(g); }
+    const he = LANG === "he";
+    g.innerHTML = (GREV.rating ? `<a href="${esc(GREV.url || "")}" target="_blank" rel="noopener"><b>★ ${GREV.rating.toFixed(1)}</b> · ${he ? GREV.count + " ביקורות ב־Google" : GREV.count + " Google reviews"}</a>` : "") +
+      `<a href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener">${esc(t("rev.google"))}</a>`;
+  } else if (g) g.remove();
 }
 
 function renderInstagram() {
@@ -846,6 +865,7 @@ addEventListener("resize", () => {
 /* ---------- boot ---------- */
 $$("img[data-fallback]").forEach(slotImage);
 renderAll();
+loadGoogleReviews();
 setupHero();
 setupVideo();
 scanArt();
