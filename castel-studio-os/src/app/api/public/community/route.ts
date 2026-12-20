@@ -2,7 +2,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { publicBusiness } from "@/server/services/online-booking";
 import { CommunityError, publicFeed, reportPost, vote } from "@/server/services/community";
 import { clientIp } from "../booking/errors";
-import { preflight, withCors } from "../booking/cors";
+import { edgeCached, preflight, withCors } from "../booking/cors";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
@@ -13,7 +13,7 @@ const empty = { stories: [], community: [], lookOfWeek: null, polls: [] };
 export async function GET(req: Request) {
   if (!rateLimit(`comm:${clientIp(req)}`, 60, 60_000).ok) return withCors(req, Response.json({ error: "rate_limited" }, { status: 429 }));
   const b = await publicBusiness();
-  return withCors(req, Response.json(b ? await publicFeed(b.id) : empty, { headers: { "Cache-Control": "public, max-age=30" } }));
+  return edgeCached(withCors(req, Response.json(b ? await publicFeed(b.id) : empty, { headers: { "Cache-Control": "public, max-age=30" } })), 30, 3600);
 }
 
 /** Anonymous vote (one per browser per poll) or report a post. */

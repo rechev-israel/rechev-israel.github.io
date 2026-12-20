@@ -18,3 +18,17 @@ export function withCors(req: Request, res: Response) {
   for (const [k, v] of Object.entries(cors(req))) h.set(k, v);
   return new Response(res.body, { status: res.status, headers: h });
 }
+
+/**
+ * Public, identical-for-everyone GET data (no cookies, no personal fields): let Vercel's edge cache serve it close to the
+ * visitor and refresh it in the background. Browsers keep their own Cache-Control. Only successful responses are cached.
+ * `Access-Control-Allow-Origin: *` is safe here (no credentials) and keeps one cached copy valid for every allowed site.
+ */
+export function edgeCached(res: Response, maxAge: number, stale: number) {
+  if (res.status !== 200) return res;
+  const h = new Headers(res.headers);
+  h.set("Access-Control-Allow-Origin", "*");
+  h.delete("Vary");
+  h.set("Vercel-CDN-Cache-Control", `max-age=${maxAge}, stale-while-revalidate=${stale}`);
+  return new Response(res.body, { status: res.status, headers: h });
+}

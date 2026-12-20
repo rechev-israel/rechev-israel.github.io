@@ -4,7 +4,7 @@ import { getExperience } from "@/server/services/experience";
 import { businessStatus, lastMinuteSlots, nearestSlot } from "@/server/services/arrival";
 import { arrivalInfo } from "@/server/services/my-castel";
 import { clientIp } from "../errors";
-import { preflight, withCors } from "../cors";
+import { edgeCached, preflight, withCors } from "../cors";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
@@ -25,5 +25,5 @@ export async function GET(req: Request) {
     lastMinuteSlots(b.id, now).catch(() => []),
     getExperience(b.id),
   ]);
-  return withCors(req, Response.json({ business, nearest, lastMinute, arrival: arrivalInfo(exp.arrival) }, { headers: { "Cache-Control": "public, max-age=30" } }));
+  return edgeCached(withCors(req, Response.json({ business, nearest, lastMinute, arrival: arrivalInfo(exp.arrival) }, { headers: { "Cache-Control": "public, max-age=30" } })), 20, 300);
 }

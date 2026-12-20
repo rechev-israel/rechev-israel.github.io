@@ -2,7 +2,7 @@ import { rateLimit } from "@/lib/rate-limit";
 import { publicBusiness } from "@/server/services/online-booking";
 import { ReviewError, publicReviews, submitReview, submitReviewByPhone } from "@/server/services/reviews";
 import { clientIp } from "../booking/errors";
-import { preflight, withCors } from "../booking/cors";
+import { edgeCached, preflight, withCors } from "../booking/cors";
 
 export const dynamic = "force-dynamic";
 export const OPTIONS = preflight;
@@ -12,7 +12,7 @@ export async function GET(req: Request) {
   if (!rateLimit(`rvlist:${clientIp(req)}`, 60, 60_000).ok) return withCors(req, Response.json({ error: "rate_limited" }, { status: 429 }));
   const b = await publicBusiness();
   if (!b) return withCors(req, Response.json({ count: 0, average: null, items: [] }));
-  return withCors(req, Response.json(await publicReviews(b.id), { headers: { "Cache-Control": "no-store" } }));
+  return edgeCached(withCors(req, Response.json(await publicReviews(b.id), { headers: { "Cache-Control": "no-store" } })), 120, 86400);
 }
 
 /** Leave or edit a review: with the private booking link token, or with the phone number this device already knows. */

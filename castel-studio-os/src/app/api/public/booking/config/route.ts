@@ -4,7 +4,7 @@ import { toNumber } from "@/lib/utils";
 import { rateLimit } from "@/lib/rate-limit";
 import { bookableDates, bookableStaff, getBookingSettings, publicBusiness, syncPremiumService } from "@/server/services/online-booking";
 import { clientIp } from "../errors";
-import { preflight, withCors } from "../cors";
+import { edgeCached, preflight, withCors } from "../cors";
 import { after } from "next/server";
 import { commsTick } from "@/server/comms/messages";
 import { autoCompletePastAppointments } from "@/server/services/bookings";
@@ -28,11 +28,11 @@ export async function GET(req: Request) {
     bookableStaff(b.id),
   ]);
   const reason = !services.length ? "no_services" : !staff.length ? "no_staff" : "";
-  return withCors(req, Response.json({
+  return edgeCached(withCors(req, Response.json({
     open: !reason, reason, ...base,
     services: services.map((x) => ({ id: x.id, he: x.nameHe, en: x.nameEn, durationMin: x.durationMin, price: toNumber(x.price), premiumOnly: x.premiumOnly })),
     premiumSurcharge: s.premiumSurcharge,
     model: (await getExperience(b.id)).model.enabled,
     staff, dates: bookableDates(s.maxDaysAhead),
-  }, { headers: { "Cache-Control": "no-store" } }));
+  }, { headers: { "Cache-Control": "no-store" } })), 60, 3600);
 }
