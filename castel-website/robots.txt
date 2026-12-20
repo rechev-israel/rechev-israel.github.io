@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
 
-# After the domain is known, uncomment and replace YOUR-DOMAIN:
-# Sitemap: https://YOUR-DOMAIN/sitemap.xml
+Sitemap: https://remarkable-sfogliatella-b3c7b4.netlify.app/sitemap.xml

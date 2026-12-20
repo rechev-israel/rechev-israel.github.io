@@ -159,7 +159,7 @@ const I18N = {
     "ch.bT": "תורים למספרה", "ch.bP": "קביעת תור לתספורת ישירות כאן באתר.", "bk.title": "קביעת תור", "bk.intro": "בוחרים שירות, יום ושעה. התור נקבע תוך דקה.",
     "ch.gT": "פניות כלליות", "ct.call": "חיוג", "ct.city": "יריחו 11, אשקלון", "ct.hours": "שעות פעילות", "ct.addr": "כתובת", "ct.nav": "ניווט",
     "foot.rights": "כל הזכויות שמורות", "foot.tag": "אקדמיה לספרות גברים ומספרה פרימיום באשקלון",
-    title: { home: "il.cutzz ACADEMY · קורס ספרות גברים למתחילים באשקלון", academy: "קורס ספרות גברים למתחילים · il.cutzz ACADEMY · אשקלון" }
+    title: { home: "il.cutzz · מספרת גברים באשקלון | קביעת תור אונליין", academy: "קורס ספרות גברים למתחילים · il.cutzz ACADEMY · אשקלון" }
   },
   en: {
     skip: "Skip to content",
@@ -233,7 +233,7 @@ const I18N = {
     "ch.bT": "Barbershop appointments", "ch.bP": "Book a haircut right here on the site.", "bk.title": "Book an appointment", "bk.intro": "Pick a service, day and time. Booked in a minute.",
     "ch.gT": "General contact", "ct.call": "Call", "ct.city": "Jericho Street 11, Ashkelon", "ct.hours": "Opening hours", "ct.addr": "Address", "ct.nav": "Directions",
     "foot.rights": "All rights reserved", "foot.tag": "Men's barbering academy and premium barbershop in Ashkelon",
-    title: { home: "il.cutzz ACADEMY · Men's Barbering Course for Beginners · Ashkelon", academy: "Men's Barbering Course for Beginners · il.cutzz ACADEMY · Ashkelon" }
+    title: { home: "il.cutzz · Men's Barbershop in Ashkelon | Book Online", academy: "Men's Barbering Course for Beginners · il.cutzz ACADEMY · Ashkelon" }
   }
 };
 
@@ -300,7 +300,7 @@ Object.assign(I18N.he, {
     ["האם מקבלים תעודה?", "כן, <b>תעודת סיום</b> במסגרת המפגש השישי."],
     ["יש לי שאלה אחרת", "נשמח לענות. <a href=\"{WA}\">כתבו לנו בוואטסאפ</a>."]
   ],
-  title: { home: "il.cutzz ACADEMY · קורס ספרות גברים למתחילים באשקלון", academy: "קורס ספרות גברים למתחילים · מסלול קבוצתי ואישי VIP · il.cutzz ACADEMY" }
+  title: { home: "il.cutzz · מספרת גברים באשקלון | קביעת תור אונליין", academy: "קורס ספרות גברים למתחילים · מסלול קבוצתי ואישי VIP · il.cutzz ACADEMY" }
 });
 Object.assign(I18N.en, {
   "h.s1": "6 sessions", "h.s2": "13 hours", "h.s3": "3 weeks", "h.s4": "2 programs",
@@ -363,7 +363,7 @@ Object.assign(I18N.en, {
     ["Do I get a certificate?", "Yes, a <b>certificate of completion</b> in the sixth session."],
     ["I have another question", "We're happy to help. <a href=\"{WA}\">Message us on WhatsApp</a>."]
   ],
-  title: { home: "il.cutzz ACADEMY · Men's Barbering Course for Beginners · Ashkelon", academy: "Men's Barbering Course · Group & Private VIP · il.cutzz ACADEMY" }
+  title: { home: "il.cutzz · Men's Barbershop in Ashkelon | Book Online", academy: "Men's Barbering Course · Group & Private VIP · il.cutzz ACADEMY" }
 });
 
 /* ---------- WhatsApp: ready-made message per button ---------- */
