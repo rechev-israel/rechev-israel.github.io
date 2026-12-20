@@ -3,7 +3,7 @@ import { pageGuard } from "@/server/auth/guard";
 import { db } from "@/lib/db";
 import { formatDate, formatDateTime } from "@/lib/utils";
 import { aiConfigured } from "@/server/ai/provider";
-import { compareMonths, healthChecks, intelligenceHub, recentMonths, siteFunnel, MARKET_KINDS } from "@/server/services/intelligence";
+import { compareMonths, healthChecks, intelligenceHub, recentMonths, siteFunnel, visitorStats, MARKET_KINDS } from "@/server/services/intelligence";
 import { dayName } from "@/domain/intelligence";
 import { addMarketAction, boardroomAction, deleteMarketAction, saveGoalsAction } from "@/server/actions/intelligence";
 import { ActionForm, SubmitButton } from "@/components/forms";
@@ -216,13 +216,28 @@ async function Market({ businessId, L, money, locale }: { businessId: string; L:
 }
 
 async function Website({ businessId, L }: { businessId: string; L: Lf }) {
-  const f = await siteFunnel(businessId, 30);
+  const [f, vs] = await Promise.all([siteFunnel(businessId, 30), visitorStats(businessId, 30)]);
   const STEP: Record<string, string> = { page_view: L("צפיות בעמודים", "Page views"), book_open: L("נכנסו לקביעת תור", "Opened booking"), book_service: L("בחרו שירות", "Chose a service"), book_time: L("בחרו שעה", "Chose a time"), book_details: L("הגיעו לפרטים", "Reached details"), book_done: L("קבעו תור", "Booked") };
   const OTHER: Record<string, string> = { my_open: L("כניסות ל־MY", "MY opens"), help_ask: L("שאלות לעוזר", "Assistant questions"), poll_vote: L("הצבעות בסקר", "Poll votes"), story_open: L("צפיות בסטוריז", "Story views"), wa_click: L("לחיצות WhatsApp", "WhatsApp clicks"), call_click: L("לחיצות חיוג", "Call clicks") };
   const top = f.funnel[1]?.count || 0;
   return (
     <div className="space-y-4">
-      <Notice tone="neutral">{L(`ספירה אנונימית מהאתר מאז ${f.since}: בלי עוגיות, בלי IP ובלי פרטים אישיים. הנתונים מתחילים להיאסף מרגע העלייה של הגרסה הזו.`, `Anonymous counts since ${f.since}: no cookies, no IP, no personal data. Collection starts from this release.`)}</Notice>
+      <Notice tone="neutral">{L(`ספירה מהאתר מאז ${f.since}. הספירה הכללית אנונימית לגמרי. "מבקרים" נספרים רק אצל מי שאישר עוגיות באתר — נשמר רק מזהה מוצפן, בלי IP, שם או טלפון.`, `Site counts since ${f.since}. General counts are fully anonymous. "Visitors" counts only people who accepted cookies — only a hashed id is stored, no IP, name or phone.`)}</Notice>
+      <Card className="p-4"><CardTitle>{L("מבקרים שאישרו עוגיות (30 יום)", "Visitors who accepted cookies (30d)")}</CardTitle>
+        {!vs.unique ? <p className="text-sm text-muted">{L("עוד אין מבקרים שאישרו עוגיות.", "No consenting visitors yet.")}</p> : (<>
+          <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
+            <Stat label={L("מבקרים שונים", "Unique visitors")} value={vs.unique} />
+            <Stat label={L("ב־7 ימים", "Last 7 days")} value={vs.week} />
+            <Stat label={L("חזרו שוב", "Came back")} value={vs.returning} hint={`${Math.round((vs.returning / vs.unique) * 100)}%`} />
+            <Stat label={L("התחילו להזמין", "Started booking")} value={vs.startedBooking} />
+            <Stat label={L("קבעו תור", "Booked")} value={vs.booked} hint={vs.startedBooking ? `${Math.round((vs.booked / vs.startedBooking) * 100)}% ${L("מהמתחילים", "of starters")}` : undefined} />
+          </div>
+          <p className="mt-4 mb-2 text-xs text-muted">{L("איפה כל מבקר עצר (השלב הכי רחוק שהגיע אליו)", "Where each visitor stopped (furthest step)")}</p>
+          <div className="space-y-2 text-sm">{vs.stoppedAt.map((s) => { const LBL = [L("רק גלש", "Only browsed"), L("פתח קביעת תור", "Opened booking"), L("בחר שירות", "Chose service"), L("בחר שעה", "Chose time"), L("מילא פרטים", "Entered details"), L("קבע תור", "Booked")]; return (
+            <div key={s.step} className="grid grid-cols-[9rem_1fr_4rem] items-center gap-2"><span>{LBL[s.step]}</span><div className="h-2 rounded bg-surface-2"><div className={`h-2 rounded ${s.step === 5 ? "bg-gold" : "bg-[#b5655f]"}`} style={{ width: `${(s.count / vs.unique) * 100}%` }} /></div><span className="text-end tabular-nums">{s.count}</span></div>
+          ); })}</div>
+        </>)}
+      </Card>
       {!f.total ? <EmptyState title={L("עוד אין נתונים מהאתר", "No website data yet")} /> : (
         <div className="grid gap-4 lg:grid-cols-2">
           <Card className="p-4"><CardTitle>{L("משפך קביעת תור (30 יום)", "Booking funnel (30d)")}</CardTitle><div className="space-y-2 text-sm">{f.funnel.map((s, i) => (

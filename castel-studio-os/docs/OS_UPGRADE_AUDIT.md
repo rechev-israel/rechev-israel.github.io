@@ -39,6 +39,11 @@ from a customer without their consent + owner approval.
   `/api/admin/export` (audit-logged; no password, token or gift-code hashes).
 - **Phase 7 — tests:** `tests/intelligence.test.ts` (12) — full suite 205 passing; local E2E of every tab.
 
+- **Cookies (owner request):** consent banner on every site page ("accept" / "essential only", changeable from the
+  privacy page). Only after "accept": first-party cookie `castel_vid` (random id) sent to our own API, stored as a
+  one-way hash. Migration `20261220090000_site_visitors` (`SiteVisitor`, `SiteVisit` — additive). Website tab shows
+  unique / returning visitors and where each one stopped on the way to booking. No ads, no third parties.
+
 ## Not implemented (deliberately)
 - Remote config / A-B tests / experiments engine, customer "view mode", voice, digital twin, AI self-review/missions:
   would change live behaviour or need paid services — need a separate go-ahead.

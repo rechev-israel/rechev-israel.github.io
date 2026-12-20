@@ -107,6 +107,24 @@ const url = process.env.TEST_DATABASE_URL;
     expect(f.funnel.find((x: any) => x.step === "book_done").count).toBe(1);
     expect(f.pages.map((p: any) => p.path).sort()).toEqual(["/book/", "/other"]);
   });
+  it("consenting visitors: hashed id, furthest step, returning", async () => {
+    const vid = "abcdefghij0123456789";
+    await expect(svc.recordVisitorEvent(biz, "bad id!", "page_view")).rejects.toThrow("bad_visitor");
+    const d1 = new Date("2026-12-10T10:00:00Z"), d2 = new Date("2026-12-12T10:00:00Z");
+    await svc.recordVisitorEvent(biz, vid, "page_view", d1);
+    await svc.recordVisitorEvent(biz, vid, "book_time", d1);
+    await svc.recordVisitorEvent(biz, vid, "book_open", d1);
+    await svc.recordVisitorEvent(biz, vid, "page_view", d2);
+    await svc.recordVisitorEvent(biz, "zzzzzzzzzzzzzzzzzzzz", "book_done", d2);
+    const raw = JSON.stringify(await db.siteVisit.findMany({ where: { businessId: biz } }));
+    expect(raw).not.toContain(vid);
+    const v = await svc.visitorStats(biz, 30, new Date("2026-12-13T10:00:00Z"));
+    expect(v.unique).toBe(2);
+    expect(v.returning).toBe(1);
+    expect(v.booked).toBe(1);
+    expect(v.stoppedAt[3].count).toBe(1);
+    expect((await db.siteVisitor.findFirst({ where: { businessId: biz, visitorHash: svc.visitorHash(biz, vid) } }))?.days).toBe(2);
+  });
   it("hub works on an empty business without inventing numbers", async () => {
     const h = await svc.intelligenceHub(biz);
     expect(h.cur.revenue).toBe(0);

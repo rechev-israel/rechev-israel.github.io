@@ -1,3 +1,4 @@
+import { createHash } from "node:crypto";
 import { db } from "@/lib/db";
 import { addMonths, monthKey, startOfMonth, zonedDate, zonedParts } from "@/lib/dates";
 import { GOAL_METRICS, businessScore, dueCustomers, goalProgress, moneyLeaks, periodStats, radar, rootCause, weekdayLoad, type GoalMetric, type IAppt } from "@/domain/intelligence";
@@ -146,6 +147,47 @@ export async function siteFunnel(businessId: string, days = 30, now = new Date()
     daily: [...daily.entries()].sort().map(([day, count]) => ({ day, count })),
     other: (["my_open", "help_ask", "poll_vote", "story_open", "wa_click", "call_click"] as const).map((k) => ({ name: k, count: by(k) })),
     total: rows.reduce((s, r) => s + r.count, 0),
+  };
+}
+
+// ───────── consenting visitors (site's own first-party cookie, only after "accept") ─────────
+/** Furthest booking step for each event (0 = browsing). */
+export const VISIT_STEP: Record<string, number> = { book_open: 1, book_service: 2, book_time: 3, book_details: 4, book_done: 5 };
+const VID = /^[a-z0-9]{16,40}$/;
+const dayKey = (d: Date) => { const z = zonedParts(d); return `${z.year}-${String(z.month).padStart(2, "0")}-${String(z.day).padStart(2, "0")}`; };
+/** The raw cookie id is never stored — only this one-way hash. */
+export const visitorHash = (businessId: string, vid: string) => createHash("sha256").update(`site|${businessId}|${vid}`).digest("hex");
+
+export async function recordVisitorEvent(businessId: string, vid: unknown, name: unknown, now = new Date()) {
+  if (typeof vid !== "string" || !VID.test(vid)) throw new IntelError("bad_visitor");
+  if (!SITE_EVENTS.includes(name as never)) throw new IntelError("bad_event");
+  const h = visitorHash(businessId, vid), day = dayKey(now), step = VISIT_STEP[name as string] ?? 0;
+  const prev = await db.siteVisitor.findUnique({ where: { businessId_visitorHash: { businessId, visitorHash: h } } });
+  const returning = !!prev && prev.firstDay < day;
+  if (!prev) await db.siteVisitor.create({ data: { businessId, visitorHash: h, firstDay: day, lastDay: day } }).catch(() => undefined);
+  else if (prev.lastDay !== day) await db.siteVisitor.update({ where: { id: prev.id }, data: { lastDay: day, days: { increment: 1 } } });
+  const visit = await db.siteVisit.upsert({ where: { businessId_day_visitorHash: { businessId, day, visitorHash: h } }, create: { businessId, day, visitorHash: h, step, events: 1, returning }, update: { events: { increment: 1 } } });
+  if (step > visit.step) await db.siteVisit.update({ where: { id: visit.id }, data: { step } });
+}
+
+/** Visitors who accepted cookies: unique people, new vs returning, and where each one stopped on the way to booking. */
+export async function visitorStats(businessId: string, days = 30, now = new Date()) {
+  const since = dayKey(new Date(now.getTime() - days * DAY)), weekAgo = dayKey(new Date(now.getTime() - 7 * DAY));
+  const visits = await db.siteVisit.findMany({ where: { businessId, day: { gte: since } }, select: { day: true, visitorHash: true, step: true, returning: true } });
+  const people = new Map<string, { step: number; days: number; returning: boolean; week: boolean }>();
+  for (const v of visits) {
+    const p = people.get(v.visitorHash) ?? { step: 0, days: 0, returning: false, week: false };
+    p.step = Math.max(p.step, v.step); p.days += 1; p.returning ||= v.returning; p.week ||= v.day >= weekAgo;
+    people.set(v.visitorHash, p);
+  }
+  const all = [...people.values()];
+  const stoppedAt = [0, 1, 2, 3, 4, 5].map((s) => ({ step: s, count: all.filter((p) => p.step === s).length }));
+  return {
+    since, unique: all.length, week: all.filter((p) => p.week).length,
+    returning: all.filter((p) => p.returning || p.days > 1).length,
+    booked: all.filter((p) => p.step === 5).length,
+    startedBooking: all.filter((p) => p.step >= 1).length,
+    stoppedAt,
   };
 }
 

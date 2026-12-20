@@ -1782,3 +1782,33 @@ model SiteEvent {
   @@unique([businessId, day, name, path])
   @@index([businessId, day])
 }
+
+/// Website visitor who accepted the site's own cookie (consent banner). Only a salted hash of the random
+/// cookie id is stored — never the raw id, IP, name or phone.
+model SiteVisitor {
+  id          String @id @default(cuid())
+  businessId  String
+  visitorHash String
+  /// YYYY-MM-DD (Asia/Jerusalem)
+  firstDay    String
+  lastDay     String
+  /// number of distinct days seen
+  days        Int    @default(1)
+
+  @@unique([businessId, visitorHash])
+  @@index([businessId, lastDay])
+}
+
+/// One row per consenting visitor per day: furthest booking step reached (0 = only viewed, 5 = booked).
+model SiteVisit {
+  id          String  @id @default(cuid())
+  businessId  String
+  day         String
+  visitorHash String
+  step        Int     @default(0)
+  events      Int     @default(0)
+  returning   Boolean @default(false)
+
+  @@unique([businessId, day, visitorHash])
+  @@index([businessId, day])
+}
