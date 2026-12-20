@@ -271,6 +271,23 @@
         return '<figure class="bp-rv"><b class="bp-stars-s" aria-label="' + r.rating + '/5">' + stars(r.rating) + "</b>" + (r.text ? "<blockquote>" + esc(r.text) + "</blockquote>" : "") + "<figcaption>" + esc(r.name) + "</figcaption></figure>";
       }).join("") + "</div>" + '<a class="bp-link" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" style="display:inline-block;margin-top:10px">★ ' + (lang() === "en" ? "Review us on Google" : "כתבו לנו ביקורת בגוגל") + "</a></section>";
   }
+  // Right after booking, once per phone number (the server decides: S.manage.googleAsk): ask for a Google review.
+  var GOOGLE_REVIEW = "https://g.page/r/CbJNoslLk_MiEBM/review";
+  function openGoogleAsk() {
+    var he = lang() !== "en", first = (S.manage && S.manage.firstName) || "";
+    var box = document.createElement("div");
+    box.className = "bp-modal"; box.setAttribute("role", "dialog"); box.setAttribute("aria-modal", "true"); box.setAttribute("aria-labelledby", "gaT");
+    box.innerHTML = '<div class="bp-modal-card"><button type="button" class="bp-modal-x" data-x aria-label="' + t().close + '">✕</button>' +
+      '<p class="bp-modal-eye">il.cutzz</p><h2 id="gaT">' + (he ? "התור נקבע" + (first ? ", " + esc(first) : "") + "! ⭐" : "You're booked" + (first ? ", " + esc(first) : "") + "! ⭐") + "</h2>" +
+      '<p class="bp-muted bp-small">' + (he ? "נשמח מאוד אם תכתוב לנו ביקורת בגוגל – זה לוקח חצי דקה ועוזר ללקוחות חדשים למצוא אותנו 🙏" : "We'd love a Google review – it takes half a minute and helps new customers find us 🙏") + "</p>" +
+      '<a class="bp-btn" href="' + GOOGLE_REVIEW + '" target="_blank" rel="noopener" data-x style="text-decoration:none;margin-top:14px">★ ' + (he ? "כתיבת ביקורת בגוגל" : "Review us on Google") + "</a>" +
+      '<button type="button" class="bp-btn ghost sm bp-later" data-x>' + (he ? "אולי אחר כך" : "Maybe later") + "</button></div>";
+    document.body.appendChild(box); document.body.style.overflow = "hidden";
+    function close() { box.classList.add("out"); document.body.style.overflow = ""; setTimeout(function () { box.remove(); }, 250); document.removeEventListener("keydown", onKey); }
+    function onKey(e) { if (e.key === "Escape") close(); }
+    document.addEventListener("keydown", onKey);
+    box.addEventListener("click", function (e) { if (e.target === box || e.target.closest("[data-x]")) close(); });
+  }
   function openReview() {
     var m0 = S.manage || {};
     if (window.CastelReview) return window.CastelReview.open({ token: S.token, name: (S.form && S.form.name) || m0.name || "", current: m0.review, onDone: function (rating, text) { if (S.manage) { S.manage.review = { rating: rating, text: text }; renderManage(); } } });
@@ -355,7 +372,7 @@
     }
     if (S.error) h += '<p class="bp-err" role="alert" style="margin-top:12px">' + esc(S.error) + "</p>";
     if (!cancelled) h += m.review ? '<div class="bp-rv-mine"><span>' + L.rvYours + ' <b class="bp-stars-s">' + stars(m.review.rating) + '</b></span><button type="button" class="bp-link" data-review>' + L.rvEdit + "</button></div>"
-      : '<div class="bp-row"><button type="button" class="bp-btn ghost sm" data-review>★ ' + L.rvLeave + "</button></div>";
+      : '<div class="bp-row"><a class="bp-btn ghost sm" href="' + GOOGLE_REVIEW + '" target="_blank" rel="noopener" style="text-decoration:none">★ ' + (lang() === "en" ? "Review us on Google" : "ביקורת בגוגל") + "</a></div>";
     h += '<div class="bp-row"><button type="button" class="bp-btn sm" data-again>' + L.again + '</button><a class="bp-btn ghost sm" href="/">' + L.home + "</a></div></div>";
     root.innerHTML = h;
   }
@@ -476,7 +493,7 @@
           window.dispatchEvent(new Event("castel:booked"));
           cache = {};
           history.replaceState(null, "", location.pathname + "?booking=" + encodeURIComponent(d.token));
-          return openManage(d.token).then(function () { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); setTimeout(function () { if (S.manage && !S.manage.error && !S.manage.review) openReview(); }, 1400); });
+          return openManage(d.token).then(function () { window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); });
         }
         S.error = L.e[d.error] || L.err;
         if (d.error === "slot_taken") {
@@ -491,7 +508,7 @@
 
   function openManage(token) {
     S.token = token;
-    return get("/manage?t=" + encodeURIComponent(token)).then(function (d) { S.manage = d._status === 200 ? d : { error: true }; render(); })
+    return get("/manage?t=" + encodeURIComponent(token)).then(function (d) { S.manage = d._status === 200 ? d : { error: true }; render(); if (S.manage.googleAsk) setTimeout(openGoogleAsk, 1400); })
       .catch(function () { S.manage = { error: true }; render(); });
   }
 

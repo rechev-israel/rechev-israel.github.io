@@ -132,3 +132,16 @@ const url = process.env.TEST_DATABASE_URL;
     expect(h.radar).toEqual([]);
   });
 });
+
+describe("google review ask", () => {
+  it("is offered only once per customer", async () => {
+    const { claimGoogleReviewAsk } = await import("@/server/services/reviews");
+    const { db } = await import("@/lib/db");
+    const b = await db.business.create({ data: { name: "G", category: "x", city: "Ashkelon" } });
+    const c = await db.customer.create({ data: { businessId: b.id, firstName: "א", phone: `+9725${Date.now() % 100000000}` } });
+    expect(await claimGoogleReviewAsk(null)).toBe(false);
+    const [x, y] = await Promise.all([claimGoogleReviewAsk(c.id), claimGoogleReviewAsk(c.id)]);
+    expect([x, y].filter(Boolean).length).toBe(1);
+    expect(await claimGoogleReviewAsk(c.id)).toBe(false);
+  });
+});

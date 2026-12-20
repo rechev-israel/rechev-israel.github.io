@@ -16,13 +16,13 @@
 
   var T = {
     he: {
-      bnTitle: "איך היה אצלנו{n}? ✂️", bnSub: "הביקורת שלך עוזרת ללקוחות חדשים לבחור, ולוקחת 10 שניות.", bnBtn: "השארת ביקורת", later: "אחר כך", close: "סגירה",
+      bnTitle: "איך היה אצלנו{n}? ✂️", bnSub: "הביקורת שלך עוזרת ללקוחות חדשים לבחור, ולוקחת 10 שניות.", bnBtn: "ביקורת בגוגל", later: "אחר כך", close: "סגירה",
       ask: "נשמח לשמוע ממך ✨", askSub: "כמה כוכבים ומילים על החוויה ב־il.cutzz.", text: "מה תרצה לספר? (לא חובה)", name: "השם שיופיע", send: "פרסום הביקורת", sending: "שולח…",
       thanks: "תודה רבה! 🙏", thanksSub: "הביקורת שלך פורסמה באתר.", pick: "בחרו דירוג בכוכבים", stars: ["גרוע", "לא משהו", "בסדר", "טוב מאוד", "מושלם"],
       err: "משהו השתבש. נסו שוב.", notFound: "לא מצאנו תור על המספר השמור במכשיר. אפשר להשאיר ביקורת אחרי שקובעים תור.", rate: "יותר מדי ניסיונות. נסו שוב בעוד כמה דקות."
     },
     en: {
-      bnTitle: "How was your visit{n}? ✂️", bnSub: "Your review helps new clients choose, and takes 10 seconds.", bnBtn: "Leave a review", later: "Later", close: "Close",
+      bnTitle: "How was your visit{n}? ✂️", bnSub: "Your review helps new clients choose, and takes 10 seconds.", bnBtn: "Review on Google", later: "Later", close: "Close",
       ask: "We'd love your feedback ✨", askSub: "A few stars and words about your il.cutzz experience.", text: "Anything to share? (optional)", name: "Name to show", send: "Post review", sending: "Sending…",
       thanks: "Thank you! 🙏", thanksSub: "Your review is now live on the website.", pick: "Choose a star rating", stars: ["Poor", "Meh", "OK", "Very good", "Perfect"],
       err: "Something went wrong. Please try again.", notFound: "We couldn't find a booking for the phone saved on this device. You can review after booking.", rate: "Too many attempts. Try again in a few minutes."
@@ -94,6 +94,12 @@
         .then(function () {
           box.dataset.sent = "1"; store(DONE, String(Date.now())); store(SNOOZE, null);
           box.querySelector(".crv-card").innerHTML = '<div class="crv-ok" aria-hidden="true">✓</div><h2>' + l.thanks + '</h2><p class="crv-sub">' + l.thanksSub + '</p><p class="crv-sub" style="margin-top:14px">' + (lang() === "he" ? "רוצים לעזור לנו עוד? אפשר לכתוב את הביקורת גם בגוגל 🙏" : "Want to help us even more? You can post your review on Google too 🙏") + '</p><a class="crv-btn" href="https://g.page/r/CbJNoslLk_MiEBM/review" target="_blank" rel="noopener" style="margin-top:12px;text-decoration:none">★ ' + (lang() === "he" ? "ביקורת בגוגל" : "Review on Google") + '</a><button type="button" class="crv-btn crv-ghost" data-x style="margin-top:6px">' + l.close + "</button>";
+          // Google does not let websites post reviews for people: copy their text so they only need to paste it there.
+          var said = (f.text.value || "").trim(), ga = box.querySelector('.crv-card a[href*="g.page"]');
+          if (ga && said) {
+            var hint = ga.previousElementSibling; if (hint) hint.textContent = lang() === "he" ? "לחיצה על הכפתור תעתיק את הביקורת שלך – רק להדביק אותה בגוגל ולפרסם 🙏" : "The button copies your review – just paste it on Google and post 🙏";
+            ga.addEventListener("click", function () { try { navigator.clipboard.writeText(said); } catch (x) { /* ignore */ } });
+          }
           window.dispatchEvent(new Event("castel:reviewed"));
           if (opts.onDone) opts.onDone(rating, f.text.value);
         }).catch(function (x) {
@@ -104,6 +110,7 @@
     setTimeout(function () { var first = box.querySelector("[data-r]"); try { first.focus({ preventScroll: true }); } catch (e) { /* ignore */ } }, 60);
   }
 
+  var GOOGLE = "https://g.page/r/CbJNoslLk_MiEBM/review";
   // ── Entry banner: known customers (phone saved on this device), not reviewed yet, not snoozed ──
   var banner = null;
   function hideBanner() { if (!banner) return; var b = banner; banner = null; b.classList.remove("show"); setTimeout(function () { b.remove(); }, 500); }
@@ -130,7 +137,7 @@
     requestAnimationFrame(function () { requestAnimationFrame(function () { if (banner) banner.classList.add("show"); }); });
     banner.addEventListener("click", function (e) {
       if (e.target.closest("[data-bx]")) { store(SNOOZE, String(Date.now() + 3 * 864e5)); hideBanner(); }
-      else if (e.target.closest("[data-bgo]")) { var who = me(); open({ phone: who && who.phone, name: who && who.name }); }
+      else if (e.target.closest("[data-bgo]")) { store(DONE, String(Date.now())); hideBanner(); window.open(GOOGLE, "_blank", "noopener"); }
     });
   }
 

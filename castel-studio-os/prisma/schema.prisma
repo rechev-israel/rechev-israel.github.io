@@ -178,6 +178,8 @@ model Customer {
   reminderPrefs Json?
   /// When the customer last opened their notification center in MY il.cutzz (unread counter).
   notifSeenAt   DateTime?
+  /// When this customer (one phone number) was asked once, right after booking, to review on Google.
+  googleReviewAskedAt DateTime?
   devices                  CustomerDevice[]
   haircutProfile           HaircutProfile?
   photos                   CustomerPhoto[]

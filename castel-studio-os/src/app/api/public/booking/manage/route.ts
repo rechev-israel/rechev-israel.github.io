@@ -4,7 +4,7 @@ import { toNumber } from "@/lib/utils";
 import { zonedParts } from "@/lib/dates";
 import { canCustomerCancel } from "@/domain/booking";
 import { findByToken, getBookingSettings } from "@/server/services/online-booking";
-import { reviewForAppointment } from "@/server/services/reviews";
+import { claimGoogleReviewAsk, reviewForAppointment } from "@/server/services/reviews";
 import { db } from "@/lib/db";
 import { bookingRef, googleCalendarUrl, liveState } from "@/domain/experience";
 import { clientIp } from "../errors";
@@ -37,5 +37,7 @@ export async function GET(req: Request) {
     forSomeone: Boolean(a.bookedByName),
     canReschedule: active && a.startsAt.getTime() > Date.now() && canCustomerCancel(a.startsAt.getTime(), Date.now(), s.cancelNoticeMin),
     hasRequest: Boolean(await db.appointmentRequest.findUnique({ where: { appointmentId: a.id }, select: { id: true } })),
+    // Once per phone number: ask for a Google review right after booking (first open of an active, upcoming booking).
+    googleAsk: active && a.startsAt.getTime() > Date.now() ? await claimGoogleReviewAsk(a.customerId).catch(() => false) : false,
   }, { headers: { "Cache-Control": "no-store", "Referrer-Policy": "no-referrer" } }));
 }

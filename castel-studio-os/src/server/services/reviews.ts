@@ -88,3 +88,13 @@ export async function publicReviews(businessId: string, limit = 20) {
     items: unique.slice(0, limit).map((r) => ({ name: publicName(r.name), rating: r.rating, text: r.text ?? "", date: r.createdAt.toISOString().slice(0, 10) })),
   };
 }
+
+/**
+ * "Review us on Google" is offered once per customer (= one phone number), right after a booking.
+ * Atomic: only the first caller gets `true`; every later call (any device, any booking) gets `false`.
+ */
+export async function claimGoogleReviewAsk(customerId: string | null | undefined, now = new Date()): Promise<boolean> {
+  if (!customerId) return false;
+  const r = await db.customer.updateMany({ where: { id: customerId, googleReviewAskedAt: null }, data: { googleReviewAskedAt: now } });
+  return r.count === 1;
+}
