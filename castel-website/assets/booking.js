@@ -5,6 +5,27 @@
    ===================================================================== */
 (function () {
   "use strict";
+  // Clear yes/no window for cancelling. The phone's own confirm() shows "ביטול / אישור", and customers who want
+  // to cancel naturally tap "ביטול" — which closes the question and cancels nothing.
+  function askYesNo(q, yes, no) {
+    var en = document.documentElement.lang === "en";
+    yes = yes || (en ? "Yes, cancel the booking" : "כן, לבטל את התור"); no = no || (en ? "No, keep it" : "לא, להשאיר את התור");
+    return new Promise(function (res) {
+      var d = document.createElement("div"), prev = document.activeElement;
+      d.setAttribute("role", "alertdialog"); d.setAttribute("aria-modal", "true");
+      d.style.cssText = "position:fixed;inset:0;z-index:400;display:grid;place-items:center;padding:16px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)";
+      d.innerHTML = '<div style="width:100%;max-width:380px;padding:24px 20px 20px;border-radius:22px;border:1px solid rgba(255,255,255,.14);background:#141416;color:#f3efe8;text-align:center;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)">' +
+        '<p data-q style="margin:0 0 18px;font-size:17px;font-weight:600;line-height:1.5"></p><div style="display:flex;flex-direction:column;gap:10px">' +
+        '<button type="button" data-yes style="min-height:50px;border-radius:999px;border:0;font:inherit;font-size:16px;font-weight:700;cursor:pointer;background:#c0392b;color:#fff"></button>' +
+        '<button type="button" data-no style="min-height:50px;border-radius:999px;font:inherit;font-size:16px;font-weight:600;cursor:pointer;background:transparent;color:inherit;border:1px solid rgba(255,255,255,.25)"></button></div></div>';
+      d.querySelector("[data-q]").textContent = q; d.querySelector("[data-yes]").textContent = yes; d.querySelector("[data-no]").textContent = no;
+      d.setAttribute("aria-label", q);
+      function done(v) { d.remove(); document.removeEventListener("keydown", key); try { prev && prev.focus && prev.focus(); } catch (e) { /* ignore */ } res(v); }
+      function key(e) { if (e.key === "Escape") done(false); }
+      d.addEventListener("click", function (e) { if (e.target === d || e.target.closest("[data-no]")) done(false); else if (e.target.closest("[data-yes]")) done(true); });
+      document.addEventListener("keydown", key); document.body.appendChild(d); d.querySelector("[data-no]").focus();
+    });
+  }
   var API = "https://castel-studio-delta.vercel.app/api/public/booking";
   var root = document.querySelector("[data-castel-booking]");
   if (!root) return;
@@ -268,10 +289,13 @@
       render(); var nf2 = document.getElementById("bkForm"); if (nf2) { nf2.notes.value = notes; nf2.name.focus(); }
     }
     else if (b.hasAttribute("data-cancel")) {
-      if (!confirm(t().cancelQ)) return;
-      post("/cancel", { token: S.token }).then(function (d) {
-        if (d._ok) return openManage(S.token);
-        S.error = d.error === "too_late" ? t().tooLate : t().err; render();
+      askYesNo(t().cancelQ).then(function (ok) {
+        if (!ok) return;
+        b.disabled = true;
+        post("/cancel", { token: S.token }).then(function (d) {
+          if (d._ok) return openManage(S.token);
+          S.error = d.error === "too_late" ? t().tooLate : t().err; render();
+        }).catch(function () { b.disabled = false; S.error = t().err; render(); });
       });
     } else if (b.hasAttribute("data-copy")) {
       var inp = root.querySelector(".bk-link"); inp.select();
