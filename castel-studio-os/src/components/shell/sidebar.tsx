@@ -4,12 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CalendarDays, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe,
-  MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText, Menu, X, Clock, Star, Crown, Sparkles, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar,
+  MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText, Menu, X, Clock, Star, Crown, Sparkles, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Contact,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark, Wordmark } from "./brand";
 
-const ICONS = { LayoutDashboard, Users, CalendarDays, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Clock, Star, Crown, Sparkles, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe, MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText };
+const ICONS = { LayoutDashboard, Users, CalendarDays, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Contact, Clock, Star, Crown, Sparkles, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe, MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText };
 
 export type SidebarItem = { href: string; label: string; icon: keyof typeof ICONS; state: "live" | "partial" | "planned"; badge?: number };
 export type SidebarGroup = { label: string; items: SidebarItem[] };
@@ -22,7 +22,8 @@ const isActive = (pathname: string, href: string) => pathname === href || pathna
  *  • 768–1023px (tablet portrait): compact icon rail with tooltips.
  *  • <768px (phone): bottom tab bar with the 4 most-used modules + "More" drawer containing everything.
  */
-export function Sidebar({ groups, tagline, stateLabels, moreLabel, primary }: {
+export function Sidebar({ groups, tagline, stateLabels, moreLabel, primary, home = "/dashboard" }: {
+  home?: string;
   groups: SidebarGroup[];
   tagline: string;
   stateLabels: { partial: string; planned: string };
@@ -46,7 +47,7 @@ export function Sidebar({ groups, tagline, stateLabels, moreLabel, primary }: {
 
   const fullNav = (
     <nav className="flex h-full flex-col" aria-label="Main">
-      <Link href="/dashboard" className="flex items-center gap-3 px-5 py-5">
+      <Link href={home} className="flex items-center gap-3 px-5 py-5">
         <BrandMark />
         <Wordmark sub={tagline} />
       </Link>
@@ -95,7 +96,7 @@ export function Sidebar({ groups, tagline, stateLabels, moreLabel, primary }: {
 
       {/* Tablet-portrait icon rail */}
       <aside className="no-print safe-top fixed inset-y-0 start-0 z-30 hidden w-[76px] flex-col items-center border-e border-border bg-surface md:flex lg:hidden" aria-label="Main">
-        <Link href="/dashboard" className="py-4" aria-label="il.cutzz"><BrandMark size={38} /></Link>
+        <Link href={home} className="py-4" aria-label="il.cutzz"><BrandMark size={38} /></Link>
         <div className="gold-rule w-10 opacity-40" />
         <ul className="flex w-full flex-1 flex-col items-center gap-1 overflow-y-auto overscroll-contain py-3">
           {groups.map((g, gi) => (

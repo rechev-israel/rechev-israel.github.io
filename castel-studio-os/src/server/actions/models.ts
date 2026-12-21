@@ -19,6 +19,7 @@ const done = () => { revalidatePath("/models"); revalidatePath("/bookings"); };
 export async function approveModelAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser("bookings.edit");
+    if (user.role === "BARBER") throw new (await import("@/server/auth/rbac")).ForbiddenError("models");
     try { await approveModel(user, String(fd.get("id") ?? "")); } catch (e) { if (e instanceof ModelError) return { error: MSG[e.message] ?? e.message }; throw e; }
     done();
     return { ok: true, message: "הבקשה אושרה ✓ נוצר תור של שעתיים ביומן." };
@@ -28,6 +29,7 @@ export async function approveModelAction(_: ActionState, fd: FormData): Promise<
 export async function rejectModelAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser("bookings.edit");
+    if (user.role === "BARBER") throw new (await import("@/server/auth/rbac")).ForbiddenError("models");
     const alt = String(fd.get("alt") ?? "");
     try { await rejectModel(user, String(fd.get("id") ?? ""), { reason: String(fd.get("reason") ?? ""), altStartsAt: alt ? parseLocalDateTime(alt) : null }); }
     catch (e) { if (e instanceof ModelError) return { error: MSG[e.message] ?? e.message }; throw e; }
@@ -84,6 +86,7 @@ export async function castingStatusAction(fd: FormData) {
 export async function decideTransferAction(_: ActionState, fd: FormData): Promise<ActionState> {
   return runAction(async () => {
     const user = await requireUser("bookings.edit");
+    if (user.role === "BARBER") throw new (await import("@/server/auth/rbac")).ForbiddenError("models");
     const approve = fd.get("approve") === "1";
     try { await decideTransfer(user, String(fd.get("id") ?? ""), approve); }
     catch (e) { if (e instanceof PlusError) return { error: ({ forbidden: "רק בעל העסק או מנהל יכולים להחליט.", not_pending: "הבקשה כבר טופלה.", not_active: "התור כבר לא פעיל.", blocked: "הלקוח החדש חסום." } as Record<string, string>)[e.message] ?? e.message }; throw e; }

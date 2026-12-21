@@ -24,7 +24,7 @@ function ServiceForm({ s, t, disabled }: { s?: Service; t: Dictionary; disabled:
 
 export default async function ServicesPage() {
   const { user, t, allowed } = await pageGuard("bookings.view");
-  if (!allowed) return <Forbidden message={t.errors.forbidden} />;
+  if (!allowed || user.role === "BARBER") return <Forbidden message={t.errors.forbidden} />;
   const services = await db.service.findMany({ where: { businessId: user.businessId }, orderBy: [{ sortOrder: "asc" }, { createdAt: "asc" }] });
   const edit = can(user.role, "services.edit");
   return (

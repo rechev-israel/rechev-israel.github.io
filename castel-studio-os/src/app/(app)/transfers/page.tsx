@@ -15,7 +15,7 @@ const pad = (n: number) => String(n).padStart(2, "0");
 /** Customers asking to hand their appointment to someone else. The appointment stays as it is until you decide. */
 export default async function TransfersPage() {
   const { user, t, locale, allowed } = await pageGuard("bookings.view");
-  if (!allowed) return <Forbidden message={t.errors.forbidden} />;
+  if (!allowed || user.role === "BARBER") return <Forbidden message={t.errors.forbidden} />;
   const he = locale === "he", L = (h: string, e: string) => (he ? h : e);
   const canDecide = user.role === "OWNER" || user.role === "MANAGER";
   const rows = await db.appointmentTransfer.findMany({ where: { businessId: user.businessId }, orderBy: [{ status: "desc" }, { createdAt: "desc" }], take: 60 });

@@ -65,6 +65,8 @@ export function ScheduleCalendar(props: {
   services: { id: string; name: string; durationMin: number; price: number }[]; staff: { id: string; name: string }[];
   /** Full-screen calendar (the bookings page): the app shell is hidden and a side menu holds the page's options. */
   fullscreen?: boolean; menu?: { key: string; href: string; label: string }[]; stats?: { label: string; value: string }[];
+  /** Owner / manager: show one barber's calendar at a time (?staff=). */
+  staffFilter?: { options: { id: string; name: string }[]; current: string | null };
 }) {
   const { view, days, appts, blocks, range, edit, locale } = props;
   const he = locale === "he";
@@ -145,6 +147,14 @@ export function ScheduleCalendar(props: {
         const chip = "inline-flex items-center gap-1.5 rounded-full border border-border bg-surface-2 px-3 py-1 text-xs";
         return (
           <div className="flex flex-wrap gap-2 border-b border-border px-3 py-2.5">
+            {props.staffFilter && props.staffFilter.options.length > 1 && (
+              <span className="flex w-full flex-wrap gap-1.5" role="group" aria-label={L("יומן לפי ספר", "Calendar by barber")}>
+                {[{ id: "", name: L("כל הספרים", "All barbers") }, ...props.staffFilter.options].map((o) => {
+                  const on = (props.staffFilter!.current ?? "") === o.id;
+                  return <button key={o.id || "all"} type="button" aria-pressed={on} onClick={() => go({ staff: o.id || null, appt: null })} className={`${chip} ${on ? "border-gold bg-gold/15 font-semibold text-gold" : "hover:border-gold/60"}`}>{o.name}</button>;
+                })}
+              </span>
+            )}
             <span className={chip}><b className="font-display text-sm text-gold">{live.length}</b> {L("תורים בתצוגה", "in view")}</span>
             {days.some((d) => d.key === now.key) && <span className={chip}><b className="font-display text-sm text-gold">{todays.length}</b> {L("היום", "today")}</span>}
             <span className={chip}>{L("הכנסה צפויה", "Expected")} <b className="font-display text-sm text-gold" dir="ltr">₪{revenue.toLocaleString("he-IL")}</b></span>
@@ -369,7 +379,7 @@ function AppointmentPanel({ a, he, edit, services, staff, onClose }: { a: CalApp
   const row = (k: string, v: React.ReactNode) => <div className="flex justify-between gap-3 border-b border-border py-2 text-sm"><dt className="text-muted">{k}</dt><dd className="text-end">{v}</dd></div>;
   return (
     <Sheet onClose={onClose} title={<>
-      <p className="font-display text-xl font-bold">{a.customer ? <Link href={`/crm/${a.customer.id}`} className="hover:text-gold">{a.customer.name}</Link> : L("ללא לקוח", "Walk-in")}</p>
+      <p className="font-display text-xl font-bold">{a.customer ? (a.customer.id ? <Link href={`/crm/${a.customer.id}`} className="hover:text-gold">{a.customer.name}</Link> : a.customer.name) : L("ללא לקוח", "Walk-in")}</p>
       <div className="mt-1 flex flex-wrap gap-1.5"><Badge tone={TONE[a.status]}>{statusLabel}</Badge><Badge tone={a.paymentStatus === "PAID" ? "success" : "neutral"}>{a.paymentStatus === "PAID" ? L("שולם", "Paid") : L("לא שולם", "Unpaid")}</Badge>{a.source === "online" && <Badge tone="info">{L("נקבע באתר", "Booked online")}</Badge>}</div>
     </>}>
       <dl className="mb-4">

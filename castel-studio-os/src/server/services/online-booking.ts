@@ -137,7 +137,7 @@ export async function availableDays(businessId: string, q: { serviceId: string; 
     const slots = computeSlots({ staff: daySchedule(day, ids, r), durationMin: service.durationMin, stepMin: settings.slotStepMin, bufferMin: settings.bufferMin, now: now.getTime(), minNoticeMin: settings.minNoticeMin, premiumOnly: service.premiumOnly });
     if (!q.withSlots) return { date: dates[i], free: slots.length };
     // Times for every day in one response, so the website can show them instantly (re-validated on booking).
-    return { date: dates[i], free: slots.length, slots: slots.map((x) => { const p = zonedParts(new Date(x.start)); return { start: x.start, label: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`, premium: x.premium, surcharge: 0 }; }) };
+    return { date: dates[i], free: slots.length, slots: slots.map((x) => { const p = zonedParts(new Date(x.start)); return { start: x.start, label: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`, premium: x.premium, surcharge: 0, staff: x.staffIds }; }) };
   });
 }
 

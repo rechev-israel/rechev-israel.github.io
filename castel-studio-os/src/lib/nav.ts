@@ -11,6 +11,7 @@ export const NAV: NavGroup[] = [
       { key: "dashboard", href: "/dashboard", icon: "LayoutDashboard", state: "live", permission: "dashboard.view" },
       { key: "crm", href: "/crm", icon: "Users", state: "live", permission: "crm.view" },
       { key: "bookings", href: "/bookings", icon: "CalendarDays", state: "live", permission: "bookings.view" },
+      { key: "team", href: "/team", icon: "Contact", state: "live", permission: "team.view" },
       { key: "transfers", href: "/transfers", icon: "ArrowLeftRight", state: "live", permission: "bookings.view" },
       { key: "consultations", href: "/consultations", icon: "MessageCircleQuestion", state: "live", permission: "crm.view" },
       { key: "support", href: "/support", icon: "LifeBuoy", state: "live", permission: "crm.view" },
@@ -54,3 +55,6 @@ export const NAV: NavGroup[] = [
     ],
   },
 ];
+
+/** A barber's own space: their calendar, their numbers and customers, and their account settings — nothing else. */
+export const BARBER_HREFS = new Set(["/bookings", "/team", "/settings"]);

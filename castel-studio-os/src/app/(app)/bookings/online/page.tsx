@@ -23,7 +23,7 @@ const DAYS_EN = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 
 export default async function OnlineBookingPage() {
   const { user, t, locale, allowed } = await pageGuard("bookings.view");
-  if (!allowed) return <Forbidden message={t.errors.forbidden} />;
+  if (!allowed || user.role === "BARBER") return <Forbidden message={t.errors.forbidden} />;
   const he = locale === "he";
   const L = (h: string, e: string) => (he ? h : e);
   const edit = can(user.role, "services.edit");

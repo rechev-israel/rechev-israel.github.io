@@ -100,9 +100,9 @@ export async function emitAppointment(businessId: string, trigger: "appointment.
   });
 }
 
-export async function bookingAnalytics(businessId: string, days = 30) {
+export async function bookingAnalytics(businessId: string, days = 30, staffId?: string) {
   const since = new Date(Date.now() - days * 86400_000);
-  const rows = await db.appointment.groupBy({ by: ["status"], where: { businessId, startsAt: { gte: since, lte: new Date() } }, _count: true, _sum: { price: true } });
+  const rows = await db.appointment.groupBy({ by: ["status"], where: { businessId, startsAt: { gte: since, lte: new Date() }, ...(staffId ? { staffId } : {}) }, _count: true, _sum: { price: true } });
   const count = (s: AppointmentStatus) => rows.find((r) => r.status === s)?._count ?? 0;
   const total = rows.reduce((s, r) => s + r._count, 0);
   const completedRevenue = toNumber(rows.find((r) => r.status === "COMPLETED")?._sum.price);

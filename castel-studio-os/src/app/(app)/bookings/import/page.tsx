@@ -11,7 +11,7 @@ export const dynamic = "force-dynamic";
 
 export default async function ImportPage() {
   const { user, t, locale, allowed } = await pageGuard("bookings.edit");
-  if (!allowed) return <Forbidden message={t.errors.forbidden} />;
+  if (!allowed || user.role === "BARBER") return <Forbidden message={t.errors.forbidden} />;
   const L = (he: string, en: string) => (locale === "he" ? he : en);
   const [logs, synced] = await Promise.all([
     db.syncLog.findMany({ where: { businessId: user.businessId, source: "cali" }, orderBy: { createdAt: "desc" }, take: 20 }),

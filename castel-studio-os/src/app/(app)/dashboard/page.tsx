@@ -20,6 +20,8 @@ export const dynamic = "force-dynamic";
 
 export default async function DashboardPage() {
   const { user, t, locale, allowed } = await pageGuard("dashboard.view");
+  // A barber's home is their own calendar.
+  if (user.role === "BARBER") (await import("next/navigation")).redirect("/bookings");
   if (allowed) await (await import("@/server/services/bookings")).autoCompletePastAppointments(user.businessId).catch(() => 0);
   if (!allowed) return <Forbidden message={t.errors.forbidden} />;
   const L = (he: string, en: string) => (locale === "he" ? he : en);

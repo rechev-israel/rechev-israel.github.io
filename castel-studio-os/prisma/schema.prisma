@@ -89,6 +89,10 @@ model User {
   pushSubscriptions PushSubscription[]
   /// Shown as a bookable barber on the public booking page.
   acceptsBookings   Boolean            @default(false)
+  /// The barber's own profile photo, shown to customers when they choose a barber (public).
+  photoMime         String?
+  photoData         Bytes?
+  photoUpdatedAt    DateTime?
   timeOff           TimeOff[]          @relation("StaffTimeOff")
   id                String             @id @default(cuid())
   businessId        String

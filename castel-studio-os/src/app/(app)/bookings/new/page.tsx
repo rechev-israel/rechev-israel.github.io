@@ -12,9 +12,10 @@ export default async function NewAppointmentPage({ searchParams }: { searchParam
   if (!allowed) return <Forbidden message={t.errors.forbidden} />;
   const sp = await searchParams;
   const [customers, services, staff] = await Promise.all([
-    db.customer.findMany({ where: { businessId: user.businessId, archivedAt: null }, orderBy: { firstName: "asc" }, select: { id: true, firstName: true, lastName: true, phone: true }, take: 1000 }),
+    // A barber picks only from their own customers (anyone new is added as a walk-in / by name).
+    db.customer.findMany({ where: { businessId: user.businessId, archivedAt: null, ...(user.role === "BARBER" ? { appointments: { some: { staffId: user.id } } } : {}) }, orderBy: { firstName: "asc" }, select: { id: true, firstName: true, lastName: true, phone: true }, take: 1000 }),
     db.service.findMany({ where: { businessId: user.businessId, isActive: true }, orderBy: { sortOrder: "asc" } }),
-    db.user.findMany({ where: { businessId: user.businessId, isActive: true, role: { in: ["OWNER", "MANAGER", "BARBER"] } }, select: { id: true, name: true } }),
+    db.user.findMany({ where: { businessId: user.businessId, isActive: true, role: { in: ["OWNER", "MANAGER", "BARBER"] }, ...(user.role === "BARBER" ? { id: user.id } : {}) }, select: { id: true, name: true } }),
   ]);
   const next = new Date(Math.ceil(Date.now() / 1800_000) * 1800_000);
   return (

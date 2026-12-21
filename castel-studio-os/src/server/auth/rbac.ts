@@ -6,8 +6,8 @@ import type { Role } from "@prisma/client";
  */
 export const PERMISSIONS = {
   "dashboard.view": ["OWNER", "MANAGER", "ACCOUNTANT", "VIEWER"],
-  "crm.view": ["OWNER", "MANAGER", "BARBER", "MARKETING", "VIEWER"],
-  "crm.edit": ["OWNER", "MANAGER", "BARBER"],
+  "crm.view": ["OWNER", "MANAGER", "MARKETING", "VIEWER"],
+  "crm.edit": ["OWNER", "MANAGER"],
   "crm.delete": ["OWNER", "MANAGER"],
   "crm.export": ["OWNER", "MANAGER"],
   "bookings.view": ["OWNER", "MANAGER", "BARBER", "VIEWER"],
@@ -27,19 +27,27 @@ export const PERMISSIONS = {
   "settings.users": ["OWNER"],
   "settings.business": ["OWNER", "MANAGER"],
   "audit.view": ["OWNER"],
-  "tasks.edit": ["OWNER", "MANAGER", "BARBER", "INSTRUCTOR", "MARKETING", "ACCOUNTANT"],
+  "tasks.edit": ["OWNER", "MANAGER", "INSTRUCTOR", "MARKETING", "ACCOUNTANT"],
   "marketing.edit": ["OWNER", "MANAGER", "MARKETING"],
   "marketing.view": ["OWNER", "MANAGER", "MARKETING", "VIEWER"],
   "automations.view": ["OWNER", "MANAGER"],
   "automations.edit": ["OWNER", "MANAGER"],
   "comms.view": ["OWNER", "MANAGER", "MARKETING"],
-  "comms.draft": ["OWNER", "MANAGER", "MARKETING", "BARBER"],
+  "comms.draft": ["OWNER", "MANAGER", "MARKETING"],
   "comms.approve": ["OWNER"],
   "creative.view": ["OWNER", "MANAGER", "MARKETING"],
   "creative.edit": ["OWNER", "MANAGER", "MARKETING"],
+  /** Per-barber numbers: a barber sees only their own; owner / manager see every barber separately. */
+  "team.view": ["OWNER", "MANAGER", "BARBER"],
 } as const satisfies Record<string, readonly Role[]>;
 
 export type Permission = keyof typeof PERMISSIONS;
+
+/**
+ * Barbers work in their own space: their own calendar, their own customers and their own numbers only.
+ * Every query a barber can reach is scoped with `staffId = their id` (see server/auth/scope.ts).
+ */
+export const isBarber = (role: Role) => role === "BARBER";
 
 export function can(role: Role, permission: Permission): boolean {
   return (PERMISSIONS[permission] as readonly Role[]).includes(role);

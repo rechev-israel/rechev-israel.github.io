@@ -6,9 +6,9 @@ import { PushKeeper } from "@/components/shell/push-keeper";
 import { vapidPublicKey } from "@/server/notify/push";
 import { inboxWhere } from "@/server/notify/visibility";
 import { requireUser } from "@/server/auth/session";
-import { can } from "@/server/auth/rbac";
+import { can, isBarber } from "@/server/auth/rbac";
 import { getI18n } from "@/i18n";
-import { NAV } from "@/lib/nav";
+import { BARBER_HREFS, NAV } from "@/lib/nav";
 import { db } from "@/lib/db";
 import { Sidebar, type SidebarGroup } from "@/components/shell/sidebar";
 import { PreferenceToggles } from "@/components/shell/preferences";
@@ -17,7 +17,7 @@ import { BrandMark } from "@/components/shell/brand";
 import { logoutAction } from "@/server/actions/auth";
 
 /** Modules shown in the phone tab bar, in priority order (first 4 the user can access). */
-const PHONE_TABS = ["/dashboard", "/crm", "/bookings", "/academy", "/finance", "/agents", "/tasks"];
+const PHONE_TABS = ["/dashboard", "/crm", "/bookings", "/academy", "/finance", "/agents", "/tasks", "/team", "/settings"];
 
 export default async function AppLayout({ children }: { children: React.ReactNode }) {
   const user = await requireUser();
@@ -31,10 +31,10 @@ export default async function AppLayout({ children }: { children: React.ReactNod
   const groups: SidebarGroup[] = NAV.map((g) => ({
     label: t.nav.groups[g.key],
     items: g.items
-      .filter((i) => !i.permission || can(user.role, i.permission))
+      .filter((i) => (!i.permission || can(user.role, i.permission)) && (!isBarber(user.role) || BARBER_HREFS.has(i.href)))
       .map((i) => ({
         href: i.href,
-        label: t.nav[i.key as keyof typeof t.nav] as string,
+        label: isBarber(user.role) && i.key === "bookings" ? (locale === "he" ? "היומן שלי" : "My calendar") : isBarber(user.role) && i.key === "team" ? (locale === "he" ? "הנתונים שלי" : "My numbers") : (t.nav[i.key as keyof typeof t.nav] as string),
         icon: i.icon as SidebarGroup["items"][number]["icon"],
         state: i.state,
         badge: i.key === "approvals" ? pendingApprovals : i.key === "communications" ? pendingMessages : undefined,
@@ -53,11 +53,12 @@ export default async function AppLayout({ children }: { children: React.ReactNod
         stateLabels={{ partial: locale === "he" ? "חלקי" : "Partial", planned: t.app.planned }}
         moreLabel={locale === "he" ? "עוד" : "More"}
         primary={primary}
+        home={isBarber(user.role) ? "/bookings" : "/dashboard"}
       />
       <div className="md:ps-[76px] lg:ps-64">
         <header className="no-print safe-top sticky top-0 z-20 border-b border-border bg-bg/85 backdrop-blur">
           <div className="flex min-h-14 items-center gap-2 px-4 md:min-h-16 md:px-8">
-            <Link href="/dashboard" className="flex items-center gap-2 md:hidden" aria-label="il.cutzz">
+            <Link href={isBarber(user.role) ? "/bookings" : "/dashboard"} className="flex items-center gap-2 md:hidden" aria-label="il.cutzz">
               <BrandMark size={30} />
               <span className="font-display text-xs font-bold tracking-[0.2em] gold-text normal-case">il.cutzz</span>
             </Link>

@@ -20,7 +20,7 @@ const when = (d: Date) => { const p = zonedParts(d); return { date: `${pad(p.day
 /** il.cutzz MODEL — review hair-model applications. Nothing is confirmed until the owner approves. */
 export default async function ModelsPage({ searchParams }: { searchParams: Promise<{ tab?: string; app?: string }> }) {
   const { user, t, locale, allowed } = await pageGuard("bookings.view");
-  if (!allowed) return <Forbidden message={t.errors.forbidden} />;
+  if (!allowed || user.role === "BARBER") return <Forbidden message={t.errors.forbidden} />;
   const he = locale === "he";
   const L = (h: string, e: string) => (he ? h : e);
   const isOwner = user.role === "OWNER";

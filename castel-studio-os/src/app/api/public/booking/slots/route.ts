@@ -25,7 +25,7 @@ async function handle(req: Request) {
     const { vipExtraDays } = await import("@/server/services/booking-plus");
     const extraDays = await vipExtraDays(b.id, req.headers.get("x-device")).catch(() => 0);
     const { slots, surcharge } = await getSlots(b.id, { serviceId, staffId, date }, new Date(), { extraDays });
-    return Response.json({ slots: slots.map((s) => { const p = zonedParts(new Date(s.start)); return { start: s.start, label: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`, premium: s.premium, surcharge: s.premium ? surcharge : 0 }; }) }, { headers: { "Cache-Control": "no-store" } });
+    return Response.json({ slots: slots.map((s) => { const p = zonedParts(new Date(s.start)); return { start: s.start, label: `${String(p.hour).padStart(2, "0")}:${String(p.minute).padStart(2, "0")}`, premium: s.premium, surcharge: s.premium ? surcharge : 0, staff: s.staffIds }; }) }, { headers: { "Cache-Control": "no-store" } });
   } catch (e) {
     return bookingErrorResponse(e);
   }

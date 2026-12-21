@@ -13,6 +13,8 @@ export async function setLiveStatusAction(fd: FormData) {
   const status = String(fd.get("status") ?? "");
   if (!["delay", "ready", "clear"].includes(status)) return;
   const id = String(fd.get("id") ?? "");
+  const { assertAppointmentAccess } = await import("@/server/auth/scope");
+  await assertAppointmentAccess(user, id);
   if (await setLiveStatus(user, id, status as "delay" | "ready" | "clear", Number(fd.get("delay") ?? 10))) {
     await audit({ businessId: user.businessId, userId: user.id, action: `appointment.live_${status}`, entityType: "Appointment", entityId: id });
   }

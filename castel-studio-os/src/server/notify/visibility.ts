@@ -5,6 +5,8 @@ import { excludeCategories } from "@/domain/notification-center";
 export const canSeeBookingNotifications = (role: Role) => role === "OWNER" || role === "MANAGER";
 
 export function notificationWhere(user: { id: string; businessId: string; role: Role }, extra: Prisma.NotificationWhereInput = {}): Prisma.NotificationWhereInput {
+  // A barber sees only what was sent to them personally — never business-wide notices.
+  if (user.role === "BARBER") return { businessId: user.businessId, userId: user.id, ...extra };
   return {
     businessId: user.businessId,
     OR: [{ userId: null }, { userId: user.id }],

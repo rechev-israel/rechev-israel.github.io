@@ -86,6 +86,7 @@ export async function rejectReferralAction(fd: FormData) {
 /** Owner: end a customer's recurring appointment (future visits are cancelled). */
 export async function endSeriesAction(fd: FormData) {
   const user = await requireUser("bookings.edit");
+  if (user.role === "BARBER") return; // ending a regular appointment is the owner's decision
   const { endSeries } = await import("@/server/services/recurring");
   await endSeries({ businessId: user.businessId, userId: user.id }, String(fd.get("id") ?? "")).catch(() => null);
   done(); revalidatePath("/bookings");

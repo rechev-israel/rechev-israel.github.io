@@ -11,7 +11,7 @@ export const metadata = { title: "Tasks" };
 export default async function TasksPage() {
   const { user, t, locale } = await pageGuard();
   const [tasks, users] = await Promise.all([
-    db.task.findMany({ where: { businessId: user.businessId }, orderBy: [{ status: "asc" }, { priority: "asc" }, { dueAt: "asc" }], include: { assignee: { select: { name: true } } }, take: 200 }),
+    db.task.findMany({ where: { businessId: user.businessId, ...(user.role === "BARBER" ? { assigneeId: user.id } : {}) }, orderBy: [{ status: "asc" }, { priority: "asc" }, { dueAt: "asc" }], include: { assignee: { select: { name: true } } }, take: 200 }),
     db.user.findMany({ where: { businessId: user.businessId, isActive: true }, select: { id: true, name: true } }),
   ]);
   const pr = (p: number) => (p === 1 ? t.tasks.high : p === 2 ? t.tasks.normal : t.tasks.low);

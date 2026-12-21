@@ -33,6 +33,13 @@ export async function GET(req: Request) {
     services: services.map((x) => ({ id: x.id, he: x.nameHe, en: x.nameEn, durationMin: x.durationMin, price: toNumber(x.price), premiumOnly: x.premiumOnly })),
     premiumSurcharge: s.premiumSurcharge,
     model: (await getExperience(b.id)).model.enabled,
-    staff, dates: bookableDates(s.maxDaysAhead),
+    staff: await withPhotos(staff), dates: bookableDates(s.maxDaysAhead),
   }, { headers: { "Cache-Control": "no-store" } })), 60, 3600);
+}
+
+/** Adds the public photo URL (only when the barber uploaded one). */
+async function withPhotos(staff: { id: string; name: string }[]) {
+  const rows = await db.user.findMany({ where: { id: { in: staff.map((x) => x.id) }, photoMime: { not: null } }, select: { id: true, photoUpdatedAt: true } });
+  const v = new Map(rows.map((r) => [r.id, r.photoUpdatedAt?.getTime() ?? 0]));
+  return staff.map((x) => ({ ...x, photo: v.has(x.id) ? `/api/public/booking/staff/${x.id}/photo?v=${v.get(x.id)}` : null }));
 }

@@ -18,7 +18,7 @@ export const dynamic = "force-dynamic";
 /** One place for the owner to control when appointments can be booked: weekly hours, breaks, premium, dates, holidays. */
 export default async function HoursPage() {
   const { user, t, locale, allowed } = await pageGuard("bookings.view");
-  if (!allowed) return <Forbidden message={t.errors.forbidden} />;
+  if (!allowed || user.role === "BARBER") return <Forbidden message={t.errors.forbidden} />;
   const he = locale === "he";
   const L = (h: string, e: string) => (he ? h : e);
   const edit = can(user.role, "services.edit");

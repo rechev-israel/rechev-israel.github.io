@@ -35,7 +35,7 @@
       title: "קביעת תור", intro: "בוחרים שירות, יום ושעה. התור נקבע תוך דקה.", privacy: "מדיניות פרטיות", a11y: "הצהרת נגישות", backSite: "חזרה לאתר",
       steps: ["שירות", "יום", "שעה", "פרטים", "אישור"], stepOf: "שלב {n} מתוך 5", back: "חזרה",
       h1: "בחירת שירות", h1s: "בחרו את הטיפול שמתאים לכם", h2: "בחירת יום", h2s: "הימים המסומנים פנויים לקביעה", h3: "בחירת שעה", h4: "הפרטים שלך", h4s: "כדי שנוכל לשמור לך את התור", h5: "אישור קביעת התור", h5s: "בדקו שהכול נכון ואשרו",
-      barber: "ספר", any: "כל ספר פנוי", min: "דק׳", loading: "טוען…",
+      barber: "ספר", any: "כל ספר פנוי", pickB: "מי יספר אותך?", pickBs: "הספרים הפנויים ב־{t}", anyB: "לא משנה לי", anyBs: "הספר הפנוי הראשון", changeB: "החלפת ספר", min: "דק׳", loading: "טוען…",
       prevM: "החודש הקודם", nextM: "החודש הבא", wd: ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"], legendFree: "יש שעות פנויות", legendNone: "סגור / מלא", free: "פנוי", full: "אין שעות פנויות",
       noDays: "אין כרגע ימים פנויים לשירות הזה. נסו שירות אחר או צרו קשר.", noTimes: "אין שעות פנויות ביום הזה. חזרו ובחרו יום אחר.",
       morning: "בוקר", noon: "צהריים", evening: "ערב", premNote: "★ שעות פרימיום, שמורות לתור פרימיום.",
@@ -60,7 +60,7 @@
       title: "Book an appointment", intro: "Pick a service, a day and a time. Done in a minute.", privacy: "Privacy policy", a11y: "Accessibility", backSite: "Back to site",
       steps: ["Service", "Day", "Time", "Details", "Confirm"], stepOf: "Step {n} of 5", back: "Back",
       h1: "Choose a service", h1s: "Select the treatment that suits you", h2: "Choose a day", h2s: "Marked days have free times", h3: "Choose a time", h4: "Your details", h4s: "So we can hold your appointment", h5: "Confirm your booking", h5s: "Check everything and confirm",
-      barber: "Barber", any: "Any available", min: "min", loading: "Loading…",
+      barber: "Barber", any: "Any available", pickB: "Who will cut your hair?", pickBs: "Barbers free at {t}", anyB: "No preference", anyBs: "First available barber", changeB: "Change barber", min: "min", loading: "Loading…",
       prevM: "Previous month", nextM: "Next month", wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], legendFree: "Available", legendNone: "Closed / full", free: "free", full: "No free times",
       noDays: "No available days for this service right now. Try another service or contact us.", noTimes: "No free times on this day. Go back and pick another day.",
       morning: "Morning", noon: "Afternoon", evening: "Evening", premNote: "★ Premium hours, reserved for the premium appointment.",
@@ -129,7 +129,7 @@
   function saveMe(v) { try { localStorage.setItem(MEM, JSON.stringify({ name: v.name.trim().slice(0, 80), phone: v.phone.trim().slice(0, 20) })); } catch (e) { /* private mode */ } }
   function forgetMe() { try { localStorage.removeItem(MEM); } catch (e) { /* ignore */ } }
 
-  var S = { step: 1, dir: "fwd", cfg: null, service: "", staff: "any", date: "", month: "", days: null, slots: null, start: null,
+  var S = { step: 1, dir: "fwd", cfg: null, service: "", staff: "any", barber: "", date: "", month: "", days: null, slots: null, start: null,
     me: readMe(), form: { name: "", phone: "", notes: "", terms: false, mkt: false, remember: true }, error: "", busy: false, manage: null, token: "" };
   if (S.me) { S.form.name = S.me.name; S.form.phone = S.me.phone; S.form.terms = true; }
 
@@ -182,6 +182,7 @@
     if (S.step > 1 && s) out.push(esc(svcName(s)));
     if (S.step > 2 && S.date) out.push(esc(fmt(S.date, { weekday: "short", day: "numeric", month: "numeric" })));
     if (S.step > 3 && sl) out.push('<bdi dir="ltr">' + sl.label + "</bdi>");
+    var bp = S.step > 3 && S.barber && S.barber !== "any" && staffById(S.barber); if (bp) out.push(esc(bp.name));
     return out.length ? '<div class="bp-picked">' + out.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" : "";
   }
   function head(h, sub) { return '<h2 class="bp-h" tabindex="-1">' + h + (sub ? "<small>" + sub + "</small>" : "") + "</h2>"; }
@@ -232,6 +233,50 @@
     }
     return h + '</div><div class="bp-legend"><span><i></i>' + L.legendFree + '</span><span><i class="x"></i>' + L.legendNone + "</span></div></div>";
   }
+  // ── Choose a barber (after the time): only barbers free at that exact time, with the photo each one chose ──
+  var ORIGIN = API.replace(/\/api\/public\/booking$/, "");
+  function chosenStaff() { return S.barber && S.barber !== "any" ? S.barber : S.staff; }
+  function staffById(id) { return ((S.cfg && S.cfg.staff) || []).filter(function (p) { return p.id === id; })[0]; }
+  function freeBarbers(sl) { var c = (S.cfg && S.cfg.staff) || []; if (!sl || !sl.staff) return c; return c.filter(function (p) { return sl.staff.indexOf(p.id) >= 0; }); }
+  function avatar(p, size) {
+    var st = "width:" + size + "px;height:" + size + "px;border-radius:50%;flex:none;object-fit:cover;border:1px solid rgba(var(--gold-rgb),.45)";
+    return p.photo ? '<img src="' + esc(ORIGIN + p.photo) + '" alt="" loading="lazy" style="' + st + '">' : '<span aria-hidden="true" style="' + st + ';display:grid;place-items:center;background:rgba(var(--gold-rgb),.1);color:var(--gold2);font-weight:700;font-size:' + Math.round(size * 0.42) + 'px">' + esc(p.name.slice(0, 1)) + "</span>";
+  }
+  function askBarber(sl) {
+    var L = t(), list = freeBarbers(sl);
+    return new Promise(function (res) {
+      var d = document.createElement("div"), prev = document.activeElement;
+      d.className = "bp-bsheet"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", L.pickB);
+      d.style.cssText = "position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)";
+      var row = "display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:start;cursor:pointer";
+      d.innerHTML = '<div style="width:100%;max-width:440px;max-height:86vh;overflow:auto;padding:22px 16px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:#141416;color:#f3efe8;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)">' +
+        '<h3 style="margin:0 0 4px;font-size:19px;text-align:center">' + esc(L.pickB) + '</h3><p style="margin:0 0 16px;text-align:center;opacity:.7;font-size:14px">' + esc(L.pickBs.replace("{t}", sl.label)) + "</p>" +
+        '<div style="display:flex;flex-direction:column;gap:10px">' + list.map(function (p) {
+          return '<button type="button" data-b="' + esc(p.id) + '" style="' + row + '">' + avatar(p, 54) + '<b style="font-size:17px">' + esc(p.name) + "</b></button>";
+        }).join("") +
+        '<button type="button" data-b="any" style="' + row + ';border-style:dashed"><span aria-hidden="true" style="width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;border:1px dashed rgba(255,255,255,.3);font-size:22px">✂</span><span><b style="display:block;font-size:16px">' + esc(L.anyB) + '</b><small style="opacity:.65">' + esc(L.anyBs) + "</small></span></button>" +
+        '<button type="button" data-x style="min-height:46px;border-radius:999px;background:transparent;color:inherit;border:0;font:inherit;opacity:.75;cursor:pointer">' + esc(L.back) + "</button></div></div>";
+      function done(v) { d.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", key); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (e) { /* ignore */ } res(v); }
+      function key(e) { if (e.key === "Escape") done(null); }
+      d.addEventListener("click", function (e) { var b = e.target.closest("[data-b]"); if (b) done(b.getAttribute("data-b")); else if (e.target === d || e.target.closest("[data-x]")) done(null); });
+      document.addEventListener("keydown", key); document.body.style.overflow = "hidden"; document.body.appendChild(d);
+      var f = d.querySelector("[data-b]"); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
+    });
+  }
+  function pickTime(start) {
+    S.start = start; S.barber = "";
+    var sl = slotObj(), many = S.cfg && S.cfg.staff && S.cfg.staff.length > 1, next = function () { go(S.me && !S.editing ? 5 : 4, "fwd"); };
+    if (!many) return next();
+    if (S.staff !== "any") { S.barber = S.staff; return next(); }
+    var free = freeBarbers(sl);
+    if (free.length === 1) { S.barber = free[0].id; return next(); }
+    askBarber(sl).then(function (v) { if (v === null) { S.start = null; render(); return; } S.barber = v; next(); });
+  }
+  function barberRow() {
+    var p = S.barber && S.barber !== "any" ? staffById(S.barber) : null, L = t();
+    if (!p) return "";
+    return "<dt>" + L.barber + '</dt><dd><span style="display:inline-flex;align-items:center;gap:8px">' + avatar(p, 28) + esc(p.name) + "</span></dd>";
+  }
   function stepTime() {
     var L = t(), h = head(L.h3, esc(longDay(S.date))) + picked();
     if (S.slots === null) return h + '<div class="bp-skel" style="height:200px"></div>';
@@ -266,7 +311,7 @@
     var L = t(), lk = look(s);
     return '<div class="bp-sum"><div class="bp-sum-head"><img src="' + lk.img + '" alt=""><div><b>' + esc(svcName(s)) + (premium ? ' <span class="bp-badge" style="vertical-align:middle">★</span>' : "") + "</b><span>" + esc(lk[lang()] || "") + "</span></div></div>" +
       '<dl class="bp-dl"><dt>' + L.date + "</dt><dd>" + esc(longDay(date)) + "</dd><dt>" + L.timeL + '</dt><dd><bdi dir="ltr">' + esc(label) + "</bdi></dd><dt>" + L.duration + "</dt><dd>" + s.durationMin + " " + L.min + "</dd>" +
-      (extra || "") + "<dt>" + L.price + '</dt><dd class="price"><span class="bp-cur">₪</span>' + s.price + "</dd></dl>";
+      barberRow() + (extra || "") + "<dt>" + L.price + '</dt><dd class="price"><span class="bp-cur">₪</span>' + s.price + "</dd></dl>";
   }
   function stepConfirm() {
     var L = t(), s = svcObj(), sl = slotObj() || { label: "" }, f = S.form;
@@ -445,7 +490,7 @@
     } else if (b.dataset.staff) { S.staff = b.dataset.staff; loadDays(); render(); }
     else if (b.classList.contains("bp-mnav")) { if (b.dataset.month) { S.month = b.dataset.month; render(); } }
     else if (b.dataset.date) { if (S.date !== b.dataset.date) { S.date = b.dataset.date; loadSlots(); } go(3, "fwd"); }
-    else if (b.dataset.start) { S.start = Number(b.dataset.start); go(S.me && !S.editing ? 5 : 4, "fwd"); }
+    else if (b.dataset.start) pickTime(Number(b.dataset.start));
     else if (b.hasAttribute("data-back")) { if (S.step === 4) readForm(); go(S.step === 5 && S.me && !S.editing ? 3 : S.step - 1, "back"); }
     else if (b.hasAttribute("data-edit")) { S.editing = true; go(4, "back"); }
     else if (b.hasAttribute("data-forget")) { forgetMe(); S.me = null; S.editing = true; S.form = { name: "", phone: "", notes: "", terms: false, mkt: false, remember: true }; go(4, "back"); }
@@ -479,7 +524,7 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = L.copied; });
     } else if (b.hasAttribute("data-review")) { openReview();
     } else if (b.hasAttribute("data-again")) {
-      S.manage = null; S.token = ""; S.service = ""; S.date = ""; S.days = null; S.slots = null; S.start = null; S.error = ""; S.editing = false; S.me = readMe();
+      S.manage = null; S.token = ""; S.service = ""; S.date = ""; S.days = null; S.slots = null; S.start = null; S.barber = ""; S.error = ""; S.editing = false; S.me = readMe();
       if (S.me) S.form = { name: S.me.name, phone: S.me.phone, notes: "", terms: true, mkt: false, remember: true };
       history.replaceState(null, "", location.pathname); S.step = 1; init();
     }
@@ -512,7 +557,7 @@
     if (sending) return; // one tap = one booking request
     var L = t(), f = S.form;
     sending = true; S.busy = true; S.error = ""; render();
-    post("", { serviceId: S.service, staffId: S.staff, date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
+    post("", { serviceId: S.service, staffId: chosenStaff(), date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
       forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, website: f.website || "", deviceToken: readDev() || undefined })
       .then(function (d) {
         sending = false; S.busy = false;
