@@ -106,6 +106,7 @@ html[dir="ltr"] .bp-back svg { transform: scaleX(-1); }
 .bp-chip { min-height: 40px; padding: 0 14px; border: 1px solid var(--line); background: var(--card); font-size: 14px; transition: all .3s var(--ease); }
 .bp-chip.on { border-color: var(--gold); color: var(--gold2); background: rgba(var(--gold-rgb),.08); }
 .bp-barbers { display: grid; gap: 12px; margin-top: 18px; }
+@media (min-width: 720px) { .bp-barbers { grid-template-columns: 1fr 1fr; } }
 .bp-barber { display: flex; align-items: center; gap: 16px; min-height: 92px; padding: 14px 16px; text-align: start; color: inherit; background: linear-gradient(180deg, var(--card2), var(--card)); border: 1px solid var(--line); transition: border-color .4s var(--ease), transform .4s var(--ease); }
 .bp-barber:hover, .bp-barber:focus-visible { border-color: var(--gold); transform: translateY(-2px); }
 .bp-barber b { flex: 1; font-size: 18px; font-weight: 600; }

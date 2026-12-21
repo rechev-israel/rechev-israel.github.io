@@ -250,7 +250,7 @@
     var st = "width:" + size + "px;height:" + size + "px;border-radius:50%;flex:none;object-fit:cover;border:1px solid rgba(var(--gold-rgb),.45)";
     return p.photo ? '<img src="' + esc(ORIGIN + p.photo) + '" alt="" loading="lazy" style="' + st + '">' : '<span aria-hidden="true" style="' + st + ';display:grid;place-items:center;background:rgba(var(--gold-rgb),.1);color:var(--gold2);font-weight:700;font-size:' + Math.round(size * 0.42) + 'px">' + esc(p.name.slice(0, 1)) + "</span>";
   }
-  function manyBarbers() { return !!(S.cfg && S.cfg.staff && S.cfg.staff.length > 1); }
+  function manyBarbers() { return !!(S.cfg && S.cfg.staff && S.cfg.staff.length >= 1); } // the customer always picks the barber (even when there is only one)
   function pickTime(start) { S.start = start; go(S.me && !S.editing ? 5 : 4, "fwd"); }
   function barberRow() {
     var p = !S.manage && manyBarbers() && S.staff !== "any" ? staffById(S.staff) : null, L = t();
@@ -467,7 +467,15 @@
       if (S.service !== b.dataset.svc) { S.service = b.dataset.svc; if (!manyBarbers() || S.staff !== "any") loadDays(); }
       b.classList.add("on"); // instant feedback, then glide on
       setTimeout(function () { go(2, "fwd"); }, reduce ? 0 : 180);
-    } else if (b.dataset.staff) { S.staff = b.dataset.staff; if (S.staff !== "any") loadDays(); render(true); }
+    } else if (b.dataset.staff) {
+      S.staff = b.dataset.staff; if (S.staff !== "any") loadDays(); render(true);
+      var wd = S.wantDate, sv = S.service, st = S.staff; S.wantDate = "";
+      if (wd && st !== "any") fetchDays(sv, st).then(function (days) {
+        if (S.service !== sv || S.staff !== st || S.step !== 2) return;
+        applyDays(days);
+        if (days.some(function (x) { return x.date === wd && x.free > 0; })) { S.date = wd; S.month = wd.slice(0, 7); loadSlots(); go(3, "fwd"); } else render();
+      });
+    }
     else if (b.classList.contains("bp-mnav")) { if (b.dataset.month) { S.month = b.dataset.month; render(); } }
     else if (b.dataset.date) { if (S.date !== b.dataset.date) { S.date = b.dataset.date; loadSlots(); } go(3, "fwd"); }
     else if (b.dataset.start) pickTime(Number(b.dataset.start));
@@ -505,7 +513,7 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = L.copied; });
     } else if (b.hasAttribute("data-review")) { openReview();
     } else if (b.hasAttribute("data-again")) {
-      S.manage = null; S.token = ""; S.service = ""; S.date = ""; S.days = null; S.slots = null; S.start = null; S.staff = S.cfg && S.cfg.staff && S.cfg.staff.length === 1 ? S.cfg.staff[0].id : "any"; S.error = ""; S.editing = false; S.me = readMe();
+      S.manage = null; S.token = ""; S.service = ""; S.date = ""; S.days = null; S.slots = null; S.start = null; S.staff = "any"; S.error = ""; S.editing = false; S.me = readMe();
       if (S.me) S.form = { name: S.me.name, phone: S.me.phone, notes: "", terms: true, mkt: false, remember: true };
       history.replaceState(null, "", location.pathname); S.step = 1; init();
     }
@@ -590,20 +598,15 @@
     S.cfg = null; render();
     get("/config").then(function (d) {
       S.cfg = d;
-      if (d.open && d.staff.length === 1) S.staff = d.staff[0].id;
       render(true);
-      if (d.open && d.staff.length === 1) d.services.forEach(function (sv) { fetchDays(sv.id, S.staff); }); // prefetch: days and times are ready before the customer taps
+      if (d.open && d.staff.length === 1) d.services.forEach(function (sv) { fetchDays(sv.id, d.staff[0].id); }); // one barber: his days are ready before the tap // prefetch: days and times are ready before the customer taps
       // "Book again" / waitlist from MY il.cutzz: the service (and maybe the day) is already chosen — the customer still picks and confirms.
       var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date"), qr = qp.get("replay");
       // "Same cut again" (haircut replay): a ready note for the barber — the customer can edit or delete it
       if (qr && /^\d{4}-\d{2}-\d{2}$/.test(qr) && !S.form.notes) S.form.notes = (lang() === "he" ? "אותה תספורת כמו בתור מ־" : "Same cut as my visit on ") + fmt(qr, { day: "numeric", month: "numeric", year: "numeric" });
       if (d.open && qs && d.services.some(function (sv) { return sv.id === qs; })) {
-        S.service = qs; if (d.staff.length === 1) loadDays(); go(2, "fwd");
-        if (d.staff.length === 1 && qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) fetchDays(S.service, S.staff).then(function (days) {
-          if (S.service !== qs || S.step !== 2) return;
-          applyDays(days);
-          if (days.some(function (x) { return x.date === qd && x.free > 0; })) { S.date = qd; S.month = qd.slice(0, 7); loadSlots(); go(3, "fwd"); } else render();
-        });
+        S.service = qs; go(2, "fwd");
+        if (qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) S.wantDate = qd; // opened on that day once the customer picks the barber
       }
     }).catch(function () { S.cfg = { open: false }; render(); });
   }
