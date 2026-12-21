@@ -12,8 +12,6 @@ export async function GET(req: Request, { params }: { params: Promise<{ id: stri
   if (!barber && !can(auth.user.role, "crm.edit")) return new Response(null, { status: 403 });
   const { id } = await params;
   const p = await db.customerPhoto.findFirst({ where: { id, businessId: auth.user.businessId }, select: { mime: true, data: true, sharedWithBarber: true, customerId: true, publicConsent: true } });
-  // A barber sees a shared photo only of a customer who books with them.
-  if (p && barber && !(await db.appointment.findFirst({ where: { businessId: auth.user.businessId, customerId: p.customerId, staffId: auth.user.id }, select: { id: true } }))) return new Response(null, { status: 404 });
   const reference = p && !p.sharedWithBarber ? await db.haircutProfile.findFirst({ where: { customerId: p.customerId, photoId: id } }) : null;
   // Hair-model application photos: reviewed by the owner / manager only.
   const modelPhoto = p && !p.sharedWithBarber && !reference && (auth.user.role === "OWNER" || auth.user.role === "MANAGER")

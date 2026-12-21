@@ -23,9 +23,8 @@ export async function createAppointmentAction(_: ActionState, fd: FormData): Pro
     const user = await requireUser("bookings.edit");
     const input = appointmentSchema.parse(formToObject(fd));
     if (user.role === "BARBER") {
-      // A barber books only into their own calendar, and only their own customers (or a new walk-in).
+      // A barber books only into their own calendar (any of the shop's customers, or a new walk-in).
       input.staffId = user.id;
-      if (input.customerId && !(await db.customer.findFirst({ where: { id: input.customerId, businessId: user.businessId, appointments: { some: { staffId: user.id } } }, select: { id: true } }))) throw new ForbiddenError("customer");
     }
     await createAppointment(user, input, { allowOverlap: fd.get("allowOverlap") === "on" });
     ok = true;

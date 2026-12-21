@@ -35,7 +35,7 @@
       title: "קביעת תור", intro: "בוחרים שירות, יום ושעה. התור נקבע תוך דקה.", privacy: "מדיניות פרטיות", a11y: "הצהרת נגישות", backSite: "חזרה לאתר",
       steps: ["שירות", "יום", "שעה", "פרטים", "אישור"], stepOf: "שלב {n} מתוך 5", back: "חזרה",
       h1: "בחירת שירות", h1s: "בחרו את הטיפול שמתאים לכם", h2: "בחירת יום", h2s: "הימים המסומנים פנויים לקביעה", h3: "בחירת שעה", h4: "הפרטים שלך", h4s: "כדי שנוכל לשמור לך את התור", h5: "אישור קביעת התור", h5s: "בדקו שהכול נכון ואשרו",
-      barber: "ספר", any: "כל ספר פנוי", pickB: "מי יספר אותך?", pickBs: "הספרים הפנויים ב־{t}", anyB: "לא משנה לי", anyBs: "הספר הפנוי הראשון", changeB: "החלפת ספר", min: "דק׳", loading: "טוען…",
+      barber: "ספר", any: "כל ספר פנוי", pickB: "בחירת ספר", pickBs: "לוחצים על הספר ורואים את הימים והשעות הפנויים ביומן שלו", changeB: "החלפת ספר", stepB: "ספר ויום", min: "דק׳", loading: "טוען…",
       prevM: "החודש הקודם", nextM: "החודש הבא", wd: ["א׳", "ב׳", "ג׳", "ד׳", "ה׳", "ו׳", "ש׳"], legendFree: "יש שעות פנויות", legendNone: "סגור / מלא", free: "פנוי", full: "אין שעות פנויות",
       noDays: "אין כרגע ימים פנויים לשירות הזה. נסו שירות אחר או צרו קשר.", noTimes: "אין שעות פנויות ביום הזה. חזרו ובחרו יום אחר.",
       morning: "בוקר", noon: "צהריים", evening: "ערב", premNote: "★ שעות פרימיום, שמורות לתור פרימיום.",
@@ -60,7 +60,7 @@
       title: "Book an appointment", intro: "Pick a service, a day and a time. Done in a minute.", privacy: "Privacy policy", a11y: "Accessibility", backSite: "Back to site",
       steps: ["Service", "Day", "Time", "Details", "Confirm"], stepOf: "Step {n} of 5", back: "Back",
       h1: "Choose a service", h1s: "Select the treatment that suits you", h2: "Choose a day", h2s: "Marked days have free times", h3: "Choose a time", h4: "Your details", h4s: "So we can hold your appointment", h5: "Confirm your booking", h5s: "Check everything and confirm",
-      barber: "Barber", any: "Any available", pickB: "Who will cut your hair?", pickBs: "Barbers free at {t}", anyB: "No preference", anyBs: "First available barber", changeB: "Change barber", min: "min", loading: "Loading…",
+      barber: "Barber", any: "Any available", pickB: "Choose your barber", pickBs: "Tap a barber to see the free days and times in his calendar", changeB: "Change barber", stepB: "Barber & day", min: "min", loading: "Loading…",
       prevM: "Previous month", nextM: "Next month", wd: ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"], legendFree: "Available", legendNone: "Closed / full", free: "free", full: "No free times",
       noDays: "No available days for this service right now. Try another service or contact us.", noTimes: "No free times on this day. Go back and pick another day.",
       morning: "Morning", noon: "Afternoon", evening: "Evening", premNote: "★ Premium hours, reserved for the premium appointment.",
@@ -129,7 +129,7 @@
   function saveMe(v) { try { localStorage.setItem(MEM, JSON.stringify({ name: v.name.trim().slice(0, 80), phone: v.phone.trim().slice(0, 20) })); } catch (e) { /* private mode */ } }
   function forgetMe() { try { localStorage.removeItem(MEM); } catch (e) { /* ignore */ } }
 
-  var S = { step: 1, dir: "fwd", cfg: null, service: "", staff: "any", barber: "", date: "", month: "", days: null, slots: null, start: null,
+  var S = { step: 1, dir: "fwd", cfg: null, service: "", staff: "any", date: "", month: "", days: null, slots: null, start: null,
     me: readMe(), form: { name: "", phone: "", notes: "", terms: false, mkt: false, remember: true }, error: "", busy: false, manage: null, token: "" };
   if (S.me) { S.form.name = S.me.name; S.form.phone = S.me.phone; S.form.terms = true; }
 
@@ -168,7 +168,8 @@
   function slotObj() { return (S.slots || []).filter(function (x) { return x.start === S.start; })[0]; }
   function progress() {
     var L = t();
-    return '<ol class="bp-prog" aria-label="' + esc(L.stepOf.replace("{n}", S.step)) + '">' + L.steps.map(function (s, i) {
+    var steps = L.steps.slice(); if (manyBarbers()) steps[1] = L.stepB;
+    return '<ol class="bp-prog" aria-label="' + esc(L.stepOf.replace("{n}", S.step)) + '">' + steps.map(function (s, i) {
       var n = i + 1; return '<li class="' + (n < S.step ? "done" : n === S.step ? "cur" : "") + '"' + (n === S.step ? ' aria-current="step"' : "") + ">" + s + "</li>";
     }).join("") + "</ol>";
   }
@@ -180,9 +181,9 @@
   function picked() {
     var L = t(), out = [], s = svcObj(), sl = slotObj();
     if (S.step > 1 && s) out.push(esc(svcName(s)));
+    var bp = S.step > 2 && manyBarbers() && staffById(S.staff); if (bp) out.push(esc(bp.name));
     if (S.step > 2 && S.date) out.push(esc(fmt(S.date, { weekday: "short", day: "numeric", month: "numeric" })));
     if (S.step > 3 && sl) out.push('<bdi dir="ltr">' + sl.label + "</bdi>");
-    var bp = S.step > 3 && S.barber && S.barber !== "any" && staffById(S.barber); if (bp) out.push(esc(bp.name));
     return out.length ? '<div class="bp-picked">' + out.map(function (x) { return "<span>" + x + "</span>"; }).join("") + "</div>" : "";
   }
   function head(h, sub) { return '<h2 class="bp-h" tabindex="-1">' + h + (sub ? "<small>" + sub + "</small>" : "") + "</h2>"; }
@@ -208,9 +209,18 @@
       (he ? "חוויית ספרות יצירתית: הספר בוחר את התספורת. בקשה באישור אישי." : "A creative session: the barber chooses the cut. By personal approval.") +
       '</span><span class="bp-svc-meta"><span class="dur">' + (he ? "כשעתיים" : "About 2 h") + '</span><span class="price">' + (he ? "ללא עלות" : "Free") + "</span></span></span></a>";
   }
+  function stepBarber() {
+    var L = t();
+    return head(L.pickB, L.pickBs) + picked() + '<div class="bp-barbers">' + S.cfg.staff.map(function (p) {
+      return '<button type="button" class="bp-barber" data-staff="' + esc(p.id) + '">' + avatar(p, 64) + '<b>' + esc(p.name) + '</b><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg></button>';
+    }).join("") + "</div>";
+  }
   function stepDay() {
-    var L = t(), h = head(L.h2, L.h2s) + picked();
-    if (S.cfg.staff.length > 1) h += '<div class="bp-staff">' + [{ id: "any", name: L.any }].concat(S.cfg.staff).map(function (p) { return '<button type="button" class="bp-chip' + (S.staff === p.id ? " on" : "") + '" data-staff="' + esc(p.id) + '" aria-pressed="' + (S.staff === p.id) + '">' + esc(p.name) + "</button>"; }).join("") + "</div>";
+    var L = t(), h;
+    if (manyBarbers() && S.staff === "any") return stepBarber();
+    h = head(L.h2, L.h2s) + picked();
+    var me = manyBarbers() && staffById(S.staff);
+    if (me) h += '<div class="bp-barber-on">' + avatar(me, 44) + '<b>' + esc(me.name) + '</b><button type="button" class="bp-link" data-staff="any">' + esc(L.changeB) + "</button></div>";
     if (S.days === null) return h + '<div class="bp-skel" style="height:330px"></div>';
     if (!S.days.some(function (d) { return d.free > 0; })) return h + '<p class="bp-note">' + L.noDays + "</p>";
     var map = {}, months = [];
@@ -233,47 +243,17 @@
     }
     return h + '</div><div class="bp-legend"><span><i></i>' + L.legendFree + '</span><span><i class="x"></i>' + L.legendNone + "</span></div></div>";
   }
-  // ── Choose a barber (after the time): only barbers free at that exact time, with the photo each one chose ──
+  // ── Choose a barber (before the days/times): each barber's own calendar, with the photo he chose ──
   var ORIGIN = API.replace(/\/api\/public\/booking$/, "");
-  function chosenStaff() { return S.barber && S.barber !== "any" ? S.barber : S.staff; }
   function staffById(id) { return ((S.cfg && S.cfg.staff) || []).filter(function (p) { return p.id === id; })[0]; }
-  function freeBarbers(sl) { var c = (S.cfg && S.cfg.staff) || []; if (!sl || !sl.staff) return c; return c.filter(function (p) { return sl.staff.indexOf(p.id) >= 0; }); }
   function avatar(p, size) {
     var st = "width:" + size + "px;height:" + size + "px;border-radius:50%;flex:none;object-fit:cover;border:1px solid rgba(var(--gold-rgb),.45)";
     return p.photo ? '<img src="' + esc(ORIGIN + p.photo) + '" alt="" loading="lazy" style="' + st + '">' : '<span aria-hidden="true" style="' + st + ';display:grid;place-items:center;background:rgba(var(--gold-rgb),.1);color:var(--gold2);font-weight:700;font-size:' + Math.round(size * 0.42) + 'px">' + esc(p.name.slice(0, 1)) + "</span>";
   }
-  function askBarber(sl) {
-    var L = t(), list = freeBarbers(sl);
-    return new Promise(function (res) {
-      var d = document.createElement("div"), prev = document.activeElement;
-      d.className = "bp-bsheet"; d.setAttribute("role", "dialog"); d.setAttribute("aria-modal", "true"); d.setAttribute("aria-label", L.pickB);
-      d.style.cssText = "position:fixed;inset:0;z-index:400;display:flex;align-items:flex-end;justify-content:center;padding:12px;background:rgba(0,0,0,.62);-webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px)";
-      var row = "display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:10px 14px;border-radius:16px;border:1px solid rgba(255,255,255,.14);background:rgba(255,255,255,.03);color:inherit;font:inherit;text-align:start;cursor:pointer";
-      d.innerHTML = '<div style="width:100%;max-width:440px;max-height:86vh;overflow:auto;padding:22px 16px 16px;border-radius:24px;border:1px solid rgba(255,255,255,.14);background:#141416;color:#f3efe8;box-shadow:0 30px 60px -20px rgba(0,0,0,.8)">' +
-        '<h3 style="margin:0 0 4px;font-size:19px;text-align:center">' + esc(L.pickB) + '</h3><p style="margin:0 0 16px;text-align:center;opacity:.7;font-size:14px">' + esc(L.pickBs.replace("{t}", sl.label)) + "</p>" +
-        '<div style="display:flex;flex-direction:column;gap:10px">' + list.map(function (p) {
-          return '<button type="button" data-b="' + esc(p.id) + '" style="' + row + '">' + avatar(p, 54) + '<b style="font-size:17px">' + esc(p.name) + "</b></button>";
-        }).join("") +
-        '<button type="button" data-b="any" style="' + row + ';border-style:dashed"><span aria-hidden="true" style="width:54px;height:54px;border-radius:50%;flex:none;display:grid;place-items:center;border:1px dashed rgba(255,255,255,.3);font-size:22px">✂</span><span><b style="display:block;font-size:16px">' + esc(L.anyB) + '</b><small style="opacity:.65">' + esc(L.anyBs) + "</small></span></button>" +
-        '<button type="button" data-x style="min-height:46px;border-radius:999px;background:transparent;color:inherit;border:0;font:inherit;opacity:.75;cursor:pointer">' + esc(L.back) + "</button></div></div>";
-      function done(v) { d.remove(); document.body.style.overflow = ""; document.removeEventListener("keydown", key); try { prev && prev.focus && prev.focus({ preventScroll: true }); } catch (e) { /* ignore */ } res(v); }
-      function key(e) { if (e.key === "Escape") done(null); }
-      d.addEventListener("click", function (e) { var b = e.target.closest("[data-b]"); if (b) done(b.getAttribute("data-b")); else if (e.target === d || e.target.closest("[data-x]")) done(null); });
-      document.addEventListener("keydown", key); document.body.style.overflow = "hidden"; document.body.appendChild(d);
-      var f = d.querySelector("[data-b]"); if (f) try { f.focus({ preventScroll: true }); } catch (e) { /* ignore */ }
-    });
-  }
-  function pickTime(start) {
-    S.start = start; S.barber = "";
-    var sl = slotObj(), many = S.cfg && S.cfg.staff && S.cfg.staff.length > 1, next = function () { go(S.me && !S.editing ? 5 : 4, "fwd"); };
-    if (!many) return next();
-    if (S.staff !== "any") { S.barber = S.staff; return next(); }
-    var free = freeBarbers(sl);
-    if (free.length === 1) { S.barber = free[0].id; return next(); }
-    askBarber(sl).then(function (v) { if (v === null) { S.start = null; render(); return; } S.barber = v; next(); });
-  }
+  function manyBarbers() { return !!(S.cfg && S.cfg.staff && S.cfg.staff.length > 1); }
+  function pickTime(start) { S.start = start; go(S.me && !S.editing ? 5 : 4, "fwd"); }
   function barberRow() {
-    var p = S.barber && S.barber !== "any" ? staffById(S.barber) : null, L = t();
+    var p = !S.manage && manyBarbers() && S.staff !== "any" ? staffById(S.staff) : null, L = t();
     if (!p) return "";
     return "<dt>" + L.barber + '</dt><dd><span style="display:inline-flex;align-items:center;gap:8px">' + avatar(p, 28) + esc(p.name) + "</span></dd>";
   }
@@ -484,13 +464,14 @@
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     var L = t();
     if (b.dataset.svc) {
-      if (S.service !== b.dataset.svc) { S.service = b.dataset.svc; loadDays(); }
+      if (S.service !== b.dataset.svc) { S.service = b.dataset.svc; if (!manyBarbers() || S.staff !== "any") loadDays(); }
       b.classList.add("on"); // instant feedback, then glide on
       setTimeout(function () { go(2, "fwd"); }, reduce ? 0 : 180);
-    } else if (b.dataset.staff) { S.staff = b.dataset.staff; loadDays(); render(); }
+    } else if (b.dataset.staff) { S.staff = b.dataset.staff; if (S.staff !== "any") loadDays(); render(true); }
     else if (b.classList.contains("bp-mnav")) { if (b.dataset.month) { S.month = b.dataset.month; render(); } }
     else if (b.dataset.date) { if (S.date !== b.dataset.date) { S.date = b.dataset.date; loadSlots(); } go(3, "fwd"); }
     else if (b.dataset.start) pickTime(Number(b.dataset.start));
+    else if (b.hasAttribute("data-back") && S.step === 2 && manyBarbers() && S.staff !== "any") { S.staff = "any"; S.days = null; render(true); }
     else if (b.hasAttribute("data-back")) { if (S.step === 4) readForm(); go(S.step === 5 && S.me && !S.editing ? 3 : S.step - 1, "back"); }
     else if (b.hasAttribute("data-edit")) { S.editing = true; go(4, "back"); }
     else if (b.hasAttribute("data-forget")) { forgetMe(); S.me = null; S.editing = true; S.form = { name: "", phone: "", notes: "", terms: false, mkt: false, remember: true }; go(4, "back"); }
@@ -524,7 +505,7 @@
       else if (navigator.clipboard) navigator.clipboard.writeText(txt).then(function () { b.textContent = L.copied; });
     } else if (b.hasAttribute("data-review")) { openReview();
     } else if (b.hasAttribute("data-again")) {
-      S.manage = null; S.token = ""; S.service = ""; S.date = ""; S.days = null; S.slots = null; S.start = null; S.barber = ""; S.error = ""; S.editing = false; S.me = readMe();
+      S.manage = null; S.token = ""; S.service = ""; S.date = ""; S.days = null; S.slots = null; S.start = null; S.staff = S.cfg && S.cfg.staff && S.cfg.staff.length === 1 ? S.cfg.staff[0].id : "any"; S.error = ""; S.editing = false; S.me = readMe();
       if (S.me) S.form = { name: S.me.name, phone: S.me.phone, notes: "", terms: true, mkt: false, remember: true };
       history.replaceState(null, "", location.pathname); S.step = 1; init();
     }
@@ -557,7 +538,7 @@
     if (sending) return; // one tap = one booking request
     var L = t(), f = S.form;
     sending = true; S.busy = true; S.error = ""; render();
-    post("", { serviceId: S.service, staffId: chosenStaff(), date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
+    post("", { serviceId: S.service, staffId: S.staff, date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
       forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, website: f.website || "", deviceToken: readDev() || undefined })
       .then(function (d) {
         sending = false; S.busy = false;
@@ -611,14 +592,14 @@
       S.cfg = d;
       if (d.open && d.staff.length === 1) S.staff = d.staff[0].id;
       render(true);
-      if (d.open) d.services.forEach(function (sv) { fetchDays(sv.id, S.staff); }); // prefetch: days and times are ready before the customer taps
+      if (d.open && d.staff.length === 1) d.services.forEach(function (sv) { fetchDays(sv.id, S.staff); }); // prefetch: days and times are ready before the customer taps
       // "Book again" / waitlist from MY il.cutzz: the service (and maybe the day) is already chosen — the customer still picks and confirms.
       var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date"), qr = qp.get("replay");
       // "Same cut again" (haircut replay): a ready note for the barber — the customer can edit or delete it
       if (qr && /^\d{4}-\d{2}-\d{2}$/.test(qr) && !S.form.notes) S.form.notes = (lang() === "he" ? "אותה תספורת כמו בתור מ־" : "Same cut as my visit on ") + fmt(qr, { day: "numeric", month: "numeric", year: "numeric" });
       if (d.open && qs && d.services.some(function (sv) { return sv.id === qs; })) {
-        S.service = qs; loadDays(); go(2, "fwd");
-        if (qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) fetchDays(S.service, S.staff).then(function (days) {
+        S.service = qs; if (d.staff.length === 1) loadDays(); go(2, "fwd");
+        if (d.staff.length === 1 && qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) fetchDays(S.service, S.staff).then(function (days) {
           if (S.service !== qs || S.step !== 2) return;
           applyDays(days);
           if (days.some(function (x) { return x.date === qd && x.free > 0; })) { S.date = qd; S.month = qd.slice(0, 7); loadSlots(); go(3, "fwd"); } else render();

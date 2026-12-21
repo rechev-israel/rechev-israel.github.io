@@ -69,9 +69,9 @@ d("per-barber isolation + choosing a barber online (PostgreSQL)", () => {
     expect((await bk.bookingAnalytics(biz, 30, yarinId)).completed).toBe(1);
   });
 
-  it("RBAC: a barber has no CRM / finance / tasks-edit, but has his calendar and his numbers", () => {
-    for (const p of ["crm.view", "crm.edit", "finance.view", "tasks.edit", "comms.draft"]) expect(rbac.can("BARBER", p)).toBe(false);
-    for (const p of ["bookings.view", "bookings.edit", "team.view"]) expect(rbac.can("BARBER", p)).toBe(true);
+  it("RBAC: a barber sees the shop's customers (read-only) but has no finance / tasks-edit; has his calendar and numbers", () => {
+    for (const p of ["crm.edit", "finance.view", "tasks.edit", "comms.draft"]) expect(rbac.can("BARBER", p)).toBe(false);
+    for (const p of ["crm.view", "bookings.view", "bookings.edit", "team.view"]) expect(rbac.can("BARBER", p)).toBe(true);
   });
 
   it("staff photo: only real images within the size limit", () => {

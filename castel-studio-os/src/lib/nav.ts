@@ -57,4 +57,4 @@ export const NAV: NavGroup[] = [
 ];
 
 /** A barber's own space: their calendar, their numbers and customers, and their account settings — nothing else. */
-export const BARBER_HREFS = new Set(["/bookings", "/team", "/settings"]);
+export const BARBER_HREFS = new Set(["/bookings", "/crm", "/team", "/settings"]);

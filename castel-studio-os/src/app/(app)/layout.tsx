@@ -41,7 +41,7 @@ export default async function AppLayout({ children }: { children: React.ReactNod
       })),
   })).filter((g) => g.items.length);
   const allowed = new Set(groups.flatMap((g) => g.items.map((i) => i.href)));
-  const primary = PHONE_TABS.filter((h) => allowed.has(h)).slice(0, 4);
+  const primary = (isBarber(user.role) ? ["/bookings", "/crm", "/team", "/settings"] : PHONE_TABS).filter((h) => allowed.has(h)).slice(0, 4);
 
   return (
     <div className="min-h-dvh safe-x">

@@ -81,7 +81,7 @@ export default async function BookingsPage({ searchParams }: { searchParams: Pro
     const em = Math.min(24 * 60, sm + dur);
     return {
       id: a.id, dayKey: keyOf(a.startsAt), startMin: sm, endMin: em, start: hmOf(sm), end: hmOf(em % (24 * 60)), status: a.status,
-      customer: a.customer ? { id: barber ? "" : a.customer.id, name: fullName(a.customer), phone: a.customer.phone } : null,
+      customer: a.customer ? { id: a.customer.id, name: fullName(a.customer), phone: a.customer.phone } : null,
       serviceId: a.serviceId, service: a.service ? (he ? a.service.nameHe : a.service.nameEn) : "", staffId: a.staffId, staff: a.staff?.name ?? null,
       price: a.price == null ? null : toNumber(a.price), paymentStatus: a.paymentStatus, source: a.source, notes: a.notes, startsAtLocal: toLocalInput(a.startsAt), durationMin: dur, cancelReason: a.cancelReason,
       live: liveState(a), liveDelayMin: a.liveDelayMin, model: a.service?.externalRef === "auto:model", recurring: Boolean(a.seriesId), onTheWay: Boolean(a.onTheWayAt) && !a.arrivedAt, arrived: Boolean(a.arrivedAt),

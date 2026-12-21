@@ -6,7 +6,7 @@ import type { Role } from "@prisma/client";
  */
 export const PERMISSIONS = {
   "dashboard.view": ["OWNER", "MANAGER", "ACCOUNTANT", "VIEWER"],
-  "crm.view": ["OWNER", "MANAGER", "MARKETING", "VIEWER"],
+  "crm.view": ["OWNER", "MANAGER", "BARBER", "MARKETING", "VIEWER"],
   "crm.edit": ["OWNER", "MANAGER"],
   "crm.delete": ["OWNER", "MANAGER"],
   "crm.export": ["OWNER", "MANAGER"],
