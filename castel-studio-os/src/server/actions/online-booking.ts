@@ -13,7 +13,7 @@ import { runAction } from "./util";
 const PERM = "services.edit" as const;
 const bool = z.preprocess((v) => v === "on" || v === "true" || v === true, z.boolean());
 const int = (min: number, max: number) => z.coerce.number().int().min(min).max(max);
-const done = () => { revalidatePath("/bookings/online"); revalidatePath("/hours"); revalidatePath("/bookings"); revalidatePath("/bookings/services"); revalidatePath("/book"); };
+const done = () => { revalidatePath("/bookings/online"); revalidatePath("/hours"); revalidatePath("/bookings"); revalidatePath("/bookings/services"); revalidatePath("/book"); revalidatePath("/team"); };
 const syncPremium = async (businessId: string) => { const { syncPremiumService } = await import("@/server/services/online-booking"); await syncPremiumService(businessId).catch(() => null); };
 
 export async function saveBookingSettingsAction(_: ActionState, fd: FormData): Promise<ActionState> {

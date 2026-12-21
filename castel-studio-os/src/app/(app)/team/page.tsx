@@ -6,6 +6,9 @@ import { barberCustomers, barberStats } from "@/server/services/team";
 import { removeStaffPhotoAction, setStaffPhotoAction } from "@/server/actions/team";
 import { ActionForm, SubmitButton } from "@/components/forms";
 import { StaffPhotoInput } from "@/components/team/photo-input";
+import { BookableSwitch } from "@/components/team/bookable-switch";
+import { setStaffBookableAction } from "@/server/actions/online-booking";
+import { can } from "@/server/auth/rbac";
 import { Badge, Card, CardTitle, EmptyState, Notice, PageHeader, Stat, Table, Td, Th, buttonClass } from "@/components/ui";
 import { Forbidden } from "@/components/forbidden";
 
@@ -19,6 +22,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
   const L = (he: string, en: string) => (locale === "he" ? he : en);
   const sp = await searchParams;
   const barber = user.role === "BARBER";
+  const canToggle = can(user.role, "services.edit");
+  const sw = (m: { id: string; acceptsBookings: boolean }) => canToggle ? <BookableSwitch id={m.id} on={m.acceptsBookings} action={setStaffBookableAction} labelOn={L("מקבל תורים באתר", "Takes online bookings")} labelOff={L("לא מקבל תורים באתר", "Not taking online bookings")} /> : null;
 
   const team = await db.user.findMany({
     where: { businessId: user.businessId, isActive: true, ...(barber ? { id: user.id } : { OR: [{ role: "BARBER" }, { acceptsBookings: true }] }) },
@@ -38,8 +43,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
         ) : (
           <div className="grid gap-4 md:grid-cols-2 xl:grid-cols-3">
             {team.map((m, i) => (
-              <Link key={m.id} href={`/team?staff=${m.id}`} className="block">
-                <Card className="transition hover:border-gold/50">
+              <Card key={m.id} className="transition hover:border-gold/50">
+                <Link href={`/team?staff=${m.id}`} className="block">
                   <div className="mb-3 flex items-center gap-3">
                     {m.photoMime ? <img src={photoUrl(m.id, m.photoUpdatedAt)} alt="" className="h-12 w-12 rounded-full object-cover" /> : <div className="grid h-12 w-12 place-items-center rounded-full bg-surface-2 text-lg text-gold">{m.name.slice(0, 1)}</div>}
                     <div className="min-w-0">
@@ -52,12 +57,13 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
                     <div><div className="text-lg font-bold text-text">{formatILS(stats[i].completedRevenue, locale)}</div><div className="text-muted">{L("הכנסות", "Revenue")}</div></div>
                     <div><div className="text-lg font-bold text-text">{stats[i].upcoming}</div><div className="text-muted">{L("תורים קרובים", "Upcoming")}</div></div>
                   </div>
-                </Card>
-              </Link>
+                </Link>
+                {canToggle && <div className="mt-3">{sw(m)}</div>}
+              </Card>
             ))}
           </div>
         )}
-        <Notice tone="neutral" className="mt-4">{L("ספר חדש: הגדרות ← משתמשים ← תפקיד \"ספר\". כדי שיופיע ללקוחות באתר: תורים ← הזמנה אונליין ← \"מקבל תורים\".", "New barber: Settings → Users → role \"Barber\". To show him to customers: Bookings → Online booking → \"Bookable\".")}</Notice>
+        <Notice tone="neutral" className="mt-4">{L("ספר חדש: הגדרות ← משתמשים ← תפקיד \"ספר\". המתג בכל כרטיס קובע אם הספר מופיע ללקוחות בקביעת תור באתר.", "New barber: Settings → Users → role \"Barber\". Use the switch on each card to show or hide him for customers.")}</Notice>
       </>
     );
   }
@@ -120,7 +126,8 @@ export default async function TeamPage({ searchParams }: { searchParams: Promise
               <SubmitButton variant="ghost" size="sm">{L("הסרת תמונה", "Remove photo")}</SubmitButton>
             </ActionForm>
           )}
-          {!me.acceptsBookings && <Notice tone="warning" className="mt-3">{L("הספר עדיין לא מופיע באתר. מפעילים ב: תורים ← הזמנה אונליין ← \"מקבל תורים\".", "Not shown on the website yet. Turn on in Bookings → Online booking → \"Bookable\".")}</Notice>}
+          {canToggle && <div className="mt-3">{sw(me)}</div>}
+          {!me.acceptsBookings && !canToggle && <Notice tone="warning" className="mt-3">{L("הספר עדיין לא מופיע באתר. מפעילים ב: תורים ← הזמנה אונליין ← \"מקבל תורים\".", "Not shown on the website yet. Turn on in Bookings → Online booking → \"Bookable\".")}</Notice>}
         </Card>
       </div>
     </>
