@@ -12,8 +12,8 @@
   var LOCAL = /localhost|127\.0\.0\.1/.test(location.hostname);
   var sent = {};
   // ── Google Ads (owner's account). Empty = off. The ID is public (it appears in every site using a Google tag). ──
-  var GADS_ID = "";          // e.g. "AW-123456789"
-  var GADS_LABEL = "";       // optional conversion label for "booked" (send_to = GADS_ID + "/" + GADS_LABEL)
+  var GADS_ID = "AW-18647057132"; // Google Ads (il.cutzz)
+  var GADS_LABEL = "01Q0COKistIdEOyFzrtF"; // "קביעת פגישה" conversion label for "booked" (send_to = GADS_ID + "/" + GADS_LABEL)
   var gOn = false;
   function cleanUrl() { return location.origin + location.pathname; } // never send the private ?booking= token
   function gads() {
