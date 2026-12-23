@@ -125,7 +125,7 @@
   function showBanner() {
     if (banner || !canShow()) return;
     // Don't stack on top of the "add to Home Screen" popup: wait until it's gone.
-    if (document.querySelector(".inst-pop, #ck-bar, .pm-sheet")) { setTimeout(showBanner, 4000); return; }
+    if (document.querySelector(".inst-pop, #ck-bar, .pm-sheet, .ct-box.show")) { setTimeout(showBanner, 4000); return; }
     injectCss();
     var l = L(), m = me(), first = (m.name || "").trim().split(/\s+/)[0];
     banner = document.createElement("aside");

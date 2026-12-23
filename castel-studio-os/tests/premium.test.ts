@@ -71,6 +71,14 @@ d("premium platform (PostgreSQL)", () => {
     expect((await db.appointment.findUniqueOrThrow({ where: { id: b.id } })).lookId).toBeNull();
   });
 
+  it("weekly opening hours come from the shop's own rules", async () => {
+    const { weeklyHours } = await import("@/server/services/arrival");
+    const branch = await db.branch.findFirstOrThrow({ where: { businessId: biz } });
+    await db.availabilityRule.createMany({ data: [{ branchId: branch.id, weekday: 4, startTime: "12:00", endTime: "20:00" }, { branchId: branch.id, weekday: 4, startTime: "09:30", endTime: "13:00" }, { branchId: branch.id, weekday: 4, startTime: "20:00", endTime: "23:00", kind: "premium" }, { branchId: branch.id, weekday: 4, staffId: staff, startTime: "06:00", endTime: "07:00" }] });
+    const h = await weeklyHours(biz);
+    expect(h[4].windows).toEqual(["09:30-20:00"]); expect(h[2].windows).toEqual(["09:00-13:00"]); expect(h[6].windows).toEqual([]);
+  });
+
   it("favourites and message preferences belong to the customer", async () => {
     const c = await db.customer.findFirstOrThrow({ where: { businessId: biz } }), look = await db.galleryLook.findFirstOrThrow({ where: { businessId: biz } });
     expect(await site.setFavorites(c, [look.id, look.id, "nope-nope", 7])).toEqual([look.id]);

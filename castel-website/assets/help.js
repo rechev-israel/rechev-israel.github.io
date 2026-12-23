@@ -55,7 +55,7 @@
     q = q.toLowerCase();
     if (/פנוי|מתי|זמין|היום|מחר|free|avail|slot|when|today|tomorrow/.test(q)) return "free";
     if (/מחיר|עולה|כמה|₪|שקל|price|cost|how much/.test(q)) return "price";
-    if (/ביטול|לבטל|לשנות|שינוי|להזיז|cancel|change|resched/.test(q)) return "cancel";
+    if (/ביטול|בטל|לשנות|שינוי|להזיז|cancel|change|resched/.test(q)) return "cancel";
     if (/איחור|מאחר|late/.test(q)) return "late";
     if (/איפה|כתובת|הגעה|חניה|וויז|waze|where|address|direction|park/.test(q)) return "where";
     if (/טלפון|להתקשר|phone|call/.test(q)) return "phone";
@@ -84,6 +84,8 @@
     var log = sec.querySelector(".hp-log");
     var me = document.createElement("div"); me.className = "hp-msg me"; me.textContent = q; log.appendChild(me);
     var bot = document.createElement("div"); bot.className = "hp-msg bot"; log.appendChild(bot);
+    // same answers and typing pause as the floating chat; the simple answers below stay as a fallback
+    if (window.IlChat) { bot.innerHTML = window.IlChat.dots(); log.scrollTop = log.scrollHeight; window.IlChat.answer(q).then(function (h) { bot.innerHTML = h; log.scrollTop = log.scrollHeight; }); return; }
     var k = intent(q);
     if (k === "free") freeTimes(q, bot); else bot.innerHTML = answer(k);
     log.scrollTop = log.scrollHeight;

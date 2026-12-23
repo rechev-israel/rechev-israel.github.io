@@ -272,3 +272,21 @@ export async function rescheduleSlots(auth: { device?: unknown; token?: unknown;
   const { slots } = await getSlots(a.businessId, { serviceId: a.serviceId, staffId: "any", date }, now, { excludeAppointmentId: a.id }).catch(() => ({ slots: [] as { start: number }[] }));
   return { slots: slots.filter((s) => s.start !== a.startsAt.getTime()).map((s) => ({ start: s.start, label: hm(s.start) })) };
 }
+
+/** Regular weekly opening hours exactly as the owner set them (0 = Sunday). Shop hours first; if none are set, the bookable barbers' hours. */
+export async function weeklyHours(businessId: string): Promise<{ day: number; windows: string[] }[]> {
+  const rules = await db.availabilityRule.findMany({
+    where: { isActive: true, kind: "regular", branch: { businessId, isActive: true }, OR: [{ staffId: null }, { staff: { isActive: true, acceptsBookings: true } }] },
+    select: { staffId: true, weekday: true, startTime: true, endTime: true },
+  });
+  const shop = rules.filter((r) => !r.staffId), use = shop.length ? shop : rules;
+  return Array.from({ length: 7 }, (_, day) => {
+    const merged: [string, string][] = [];
+    for (const r of use.filter((x) => x.weekday === day).sort((a, b) => a.startTime.localeCompare(b.startTime))) {
+      const last = merged[merged.length - 1];
+      if (last && r.startTime <= last[1]) last[1] = r.endTime > last[1] ? r.endTime : last[1];
+      else merged.push([r.startTime, r.endTime]);
+    }
+    return { day, windows: merged.map(([a, b]) => `${a}-${b}`) };
+  });
+}
