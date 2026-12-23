@@ -223,6 +223,19 @@ export async function runScheduled(now = new Date(), opts: { businessId?: string
         const r = await runAutomation(a, { customer: customerCtx(c) }, `bday:${c.id}:${p.year}`);
         if (r) count++;
       }
+    } else if (a.trigger === "schedule.inactive_customer") {
+      // Conditions decide the number of days, so a customer who does not match yet must not create a run (the dedupe key is once per visit).
+      const def = definitionSchema.safeParse(a.definition);
+      const customers = def.success ? await db.customer.findMany({
+        where: { businessId: a.businessId, archivedAt: null, status: { not: "BLOCKED" }, lastVisitAt: { gte: addDays(today, -365), lt: addDays(today, -6) }, appointments: { none: { startsAt: { gte: now }, status: { in: ["SCHEDULED", "CONFIRMED"] } } } },
+        orderBy: { lastVisitAt: "asc" }, take: 2000,
+      }) : [];
+      for (const c of customers) {
+        const ctx = { customer: { ...customerCtx(c), daysSinceVisit: Math.floor((today.getTime() - startOfDay(c.lastVisitAt!).getTime()) / 86400_000) } };
+        if (!evaluateConditions(def.data!.conditions, ctx).pass) continue;
+        const r = await runAutomation(a, ctx, `inactive:${c.id}:${toLocalInput(c.lastVisitAt!, false)}`);
+        if (r) count++;
+      }
     } else if (a.trigger === "schedule.lead_followup") {
       const leads = await db.lead.findMany({ where: { businessId: a.businessId, status: { in: ["NEW", "CONTACTED", "QUALIFIED"] }, nextFollowUpAt: { lte: now } }, include: { course: true } });
       for (const l of leads) {

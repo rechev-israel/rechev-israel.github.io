@@ -162,6 +162,8 @@ export type BookingInput = {
   forName?: string; forPhone?: string;
   /** Where the customer came from (whitelisted in normalizeChannel). */
   channel?: string;
+  /** Gallery look the customer asked for (validated: must be a visible look of this business). */
+  lookId?: string;
 };
 
 /** Create an online booking. Re-checks availability inside a SERIALIZABLE transaction, so two people can never take the same slot. */
@@ -180,6 +182,7 @@ export async function createOnlineBooking(businessId: string, input: BookingInpu
   const slot = slots.find((s) => s.start === input.start);
   if (!slot) throw new BookingError("slot_taken");
   const settings = await getBookingSettings(businessId);
+  const look = input.lookId ? await db.galleryLook.findFirst({ where: { id: input.lookId, businessId, active: true }, select: { id: true, nameHe: true } }) : null;
   const startsAt = new Date(input.start);
   const endsAt = new Date(input.start + service.durationMin * 60_000);
   const token = randomBytes(24).toString("base64url");
@@ -227,9 +230,9 @@ export async function createOnlineBooking(businessId: string, input: BookingInpu
         return tx.appointment.create({
           data: {
             businessId, branchId: branch?.id, customerId: customer.id, serviceId: service.id, staffId, startsAt, endsAt,
-            status: settings.autoConfirm ? "CONFIRMED" : "SCHEDULED", price: service.price, source: "online", channel: normalizeChannel(input.channel),
+            status: settings.autoConfirm ? "CONFIRMED" : "SCHEDULED", price: service.price, source: "online", channel: normalizeChannel(input.channel), lookId: look?.id ?? null,
             ...(booker ? { bookedByName: booker.name, bookedByPhone: booker.phone } : {}),
-            notes: [premium || service.premiumOnly ? "⭐ תור פרימיום" : "", nameNote, booker ? `נקבע עבורו ע״י ${booker.name} · ${booker.phone}` : "", input.notes?.trim().slice(0, 500)].filter(Boolean).join("\n") || null, manageTokenHash: hashManageToken(token),
+            notes: [premium || service.premiumOnly ? "⭐ תור פרימיום" : "", look ? `✂️ מהגלריה: ${look.nameHe}` : "", nameNote, booker ? `נקבע עבורו ע״י ${booker.name} · ${booker.phone}` : "", input.notes?.trim().slice(0, 500)].filter(Boolean).join("\n") || null, manageTokenHash: hashManageToken(token),
           },
           include: { staff: { select: { name: true } } },
         });

@@ -5,6 +5,7 @@ import { pageGuard } from "@/server/auth/guard";
 import { can } from "@/server/auth/rbac";
 import { db } from "@/lib/db";
 import { addMaterialAction, deleteMaterialAction } from "@/server/actions/academy";
+import { saveModuleAction, seedModulesAction } from "@/server/actions/learning";
 import { ActionForm, FieldError, InlineAction, SubmitButton } from "@/components/forms";
 import { Badge, Card, CardTitle, EmptyState, Input, Label, PageHeader, Select, Textarea } from "@/components/ui";
 import { Forbidden } from "@/components/forbidden";
@@ -15,11 +16,33 @@ export default async function CoursePage({ params }: { params: Promise<{ id: str
   const { id } = await params;
   const course = await db.course.findFirst({ where: { id, businessId: user.businessId }, include: { materials: { orderBy: [{ lessonNumber: "asc" }, { createdAt: "asc" }] } } });
   if (!course) notFound();
-  const edit = can(user.role, "academy.edit");
+  const edit = can(user.role, "academy.edit"), he = locale === "he";
+  const modules = await db.courseModule.findMany({ where: { courseId: course.id }, orderBy: { number: "asc" } });
   return (
     <>
       <Link href="/academy" className="mb-2 inline-flex min-h-9 items-center text-xs text-muted hover:text-gold">← {t.academy.title}</Link>
       <PageHeader title={`${t.academy.materials} — ${locale === "he" ? course.nameHe : course.nameEn}`} />
+      <Card className="mb-4 space-y-3">
+        <CardTitle>{he ? "שיעורים דיגיטליים" : "Digital lessons"}</CardTitle>
+        <p className="text-xs text-muted">{he ? "התלמידים הרשומים רואים רק שיעור שסימנתם כפתוח. סרטון: מעלים ליוטיוב כ״לא רשום״ ומדביקים כאן את הקישור." : "Enrolled students only see lessons marked as open. Video: upload to YouTube as Unlisted and paste the link."}</p>
+        {modules.length === 0 && edit && <InlineAction action={seedModulesAction} fields={{ courseId: course.id }} variant="primary">{he ? "יצירת 6 השיעורים לפי תוכנית הלימודים" : "Create the 6 curriculum lessons"}</InlineAction>}
+        {modules.map((m) => (
+          <details key={m.id} className="rounded-lg bg-surface-2 p-3">
+            <summary className="flex min-h-9 cursor-pointer items-center justify-between gap-2 text-sm"><span>{m.number}. {m.titleHe}</span><Badge tone={m.published ? "success" : "neutral"}>{m.published ? (he ? "פתוח" : "Open") : (he ? "טיוטה" : "Draft")}</Badge></summary>
+            {edit && (
+              <ActionForm action={saveModuleAction.bind(null, course.id, m.id)} className="mt-3 grid gap-3 sm:grid-cols-2">
+                <div><Label>{he ? "שם השיעור" : "Title (Hebrew)"}</Label><Input name="titleHe" defaultValue={m.titleHe} required /></div>
+                <div><Label>{he ? "שם באנגלית" : "Title (English)"}</Label><Input name="titleEn" dir="ltr" defaultValue={m.titleEn} /></div>
+                <div className="sm:col-span-2"><Label>{he ? "קישור לסרטון" : "Video link"}</Label><Input name="videoUrl" type="url" dir="ltr" placeholder="https://" defaultValue={m.videoUrl ?? ""} /></div>
+                <div><Label>{he ? "תוכן השיעור" : "Content"}</Label><Textarea name="body" rows={4} defaultValue={m.body} /></div>
+                <div><Label>{he ? "שיעורי בית" : "Homework"}</Label><Textarea name="homework" rows={4} defaultValue={m.homework} /></div>
+                <label className="flex items-center gap-2 text-sm"><input type="checkbox" name="published" defaultChecked={m.published} />{he ? "פתוח לתלמידים" : "Open to students"}</label>
+                <SubmitButton>{t.common.save}</SubmitButton>
+              </ActionForm>
+            )}
+          </details>
+        ))}
+      </Card>
       <div className="grid gap-4 lg:grid-cols-3">
         <Card className="lg:col-span-2">
           {course.materials.length ? (

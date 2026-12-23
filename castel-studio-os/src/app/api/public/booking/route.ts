@@ -21,6 +21,7 @@ const schema = z.object({
   // "Book for someone": the person getting the service
   forName: z.string().trim().max(80).optional(),
   forPhone: z.string().trim().max(20).optional(),
+  lookId: z.string().regex(/^[a-z0-9]{8,40}$/i).optional(),
   channel: z.string().max(40).optional(), // first-party "where did you come from" (whitelisted server-side)
 });
 

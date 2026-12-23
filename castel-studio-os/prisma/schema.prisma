@@ -176,6 +176,8 @@ enum ConsentStatus {
 }
 
 model Customer {
+  /// Which service messages the customer wants: { reminders, rebook, birthday, review, offers } (missing = yes)
+  messagePrefs  Json?
   /// Favourites the customer saved in MY il.cutzz (service, barber, days, time range) — used to prefill booking
   favorites                Json             @default("{}")
   /// Optional "time for a haircut" reminder preferences shown in MY il.cutzz: { enabled, weeks }.
@@ -274,6 +276,9 @@ model Interaction {
 // ───────────────────────── Booking ─────────────────────────
 
 model Service {
+  /// Short public description shown on the website (owner-written).
+  descriptionHe  String?
+  descriptionEn  String?
   /// Bookable only during premium hours (e.g. VIP service).
   premiumOnly    Boolean  @default(false)
   /// Offered on the public booking page.
@@ -303,6 +308,8 @@ enum AppointmentStatus {
 }
 
 model Appointment {
+  /// The gallery look the customer asked for ("אני רוצה בדיוק כזה")
+  lookId           String?
   /// UNPAID | PAID — manual payment tracking from the calendar.
   paymentStatus    String            @default("UNPAID")
   /// SHA-256 of the customer's private manage link token (online bookings only).
@@ -460,6 +467,10 @@ enum StudentStatus {
 }
 
 model Student {
+  /// Optional password the student chose for /student sign-in (bcrypt).
+  passwordHash     String?
+  failedLogins     Int               @default(0)
+  lockedUntil      DateTime?
   id               String            @id @default(cuid())
   businessId       String
   business         Business          @relation(fields: [businessId], references: [id], onDelete: Cascade)
@@ -1819,4 +1830,166 @@ model SiteVisit {
 
   @@unique([businessId, day, visitorHash])
   @@index([businessId, day])
+}
+
+/// Public images / short videos uploaded by the owner for the website (gallery, banners).
+model PublicMedia {
+  id         String   @id @default(cuid())
+  businessId String
+  mime       String
+  data       Bytes
+  bytes      Int
+  createdAt  DateTime @default(now())
+
+  @@index([businessId])
+}
+
+/// Shoppable gallery: a haircut the customer can ask for. Price and duration always come from the linked service.
+model GalleryLook {
+  id            String   @id @default(cuid())
+  businessId    String
+  nameHe        String
+  nameEn        String   @default("")
+  descriptionHe String   @default("")
+  descriptionEn String   @default("")
+  category      String   @default("")
+  serviceId     String?
+  /// "media:<PublicMedia id>" or a path on the business website ("/images/gallery/05.webp"); several = angles
+  images        String[]
+  videoUrl      String?
+  sortOrder     Int      @default(0)
+  active        Boolean  @default(false)
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+
+  @@index([businessId, active])
+}
+
+model LookFavorite {
+  id         String   @id @default(cuid())
+  businessId String
+  customerId String
+  lookId     String
+  createdAt  DateTime @default(now())
+
+  @@unique([customerId, lookId])
+}
+
+/// Owner-managed website content: banner, offers, academy public info, AI Mirror limits.
+model SiteContent {
+  businessId String   @id
+  data       Json     @default("{}")
+  updatedAt  DateTime @updatedAt
+}
+
+/// AI Mirror runs. The customer's own photo is never stored; the result is deleted automatically.
+model MirrorJob {
+  id         String    @id @default(cuid())
+  businessId String
+  /// SHA-256 of the visitor's random key
+  ownerHash  String
+  style      String
+  /// processing | succeeded | failed | deleted
+  status     String    @default("processing")
+  provider   String
+  model      String?
+  mime       String?
+  data       Bytes?
+  error      String?
+  /// Owner-configured estimate per image (agorot), for the cost report only
+  costAgorot Int       @default(0)
+  consentAt  DateTime
+  day        String
+  expiresAt  DateTime
+  createdAt  DateTime  @default(now())
+
+  @@index([businessId, day])
+  @@index([ownerHash, day])
+  @@index([expiresAt])
+}
+
+model CourseModule {
+  id          String   @id @default(cuid())
+  courseId    String
+  number      Int
+  titleHe     String
+  titleEn     String   @default("")
+  body        String   @default("")
+  videoUrl    String?
+  homework    String   @default("")
+  published   Boolean  @default(false)
+  updatedAt   DateTime @updatedAt
+
+  @@unique([courseId, number])
+}
+
+model ModuleProgress {
+  id           String   @id @default(cuid())
+  enrollmentId String
+  moduleId     String
+  completedAt  DateTime @default(now())
+
+  @@unique([enrollmentId, moduleId])
+}
+
+model HomeworkSubmission {
+  id           String    @id @default(cuid())
+  businessId   String
+  studentId    String
+  enrollmentId String
+  moduleId     String?
+  text         String    @default("")
+  linkUrl      String?
+  mediaIds     String[]
+  /// SUBMITTED | APPROVED | REDO
+  status       String    @default("SUBMITTED")
+  feedback     String?
+  reviewedById String?
+  reviewedAt   DateTime?
+  /// Shown in the student's personal portfolio
+  portfolio    Boolean   @default(false)
+  /// The student agreed to publish this work on the academy page; the owner still decides
+  publicConsentAt DateTime?
+  published    Boolean   @default(false)
+  createdAt    DateTime  @default(now())
+
+  @@index([businessId, status])
+  @@index([studentId])
+}
+
+model StudentMedia {
+  id         String   @id @default(cuid())
+  businessId String
+  studentId  String
+  mime       String
+  data       Bytes
+  bytes      Int
+  createdAt  DateTime @default(now())
+
+  @@index([studentId])
+}
+
+/// A testimonial written by a real student in their own portal, with consent. Published only by the owner.
+model StudentTestimonial {
+  id          String   @id @default(cuid())
+  businessId  String
+  studentId   String   @unique
+  displayName String
+  text        String
+  consentAt   DateTime
+  published   Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+
+  @@index([businessId, published])
+}
+
+model StudentSession {
+  id        String   @id @default(cuid())
+  studentId String
+  tokenHash String   @unique
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  @@index([studentId])
 }

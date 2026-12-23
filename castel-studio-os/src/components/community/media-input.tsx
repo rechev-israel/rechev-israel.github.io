@@ -2,7 +2,7 @@
 import * as React from "react";
 
 /** Picks a photo (resized in the browser to ≤1600px JPEG) or a short video (≤2.8MB) and stores it as a data URL. */
-export function MediaInput({ name = "media", required, label }: { name?: string; required?: boolean; label: string }) {
+export function MediaInput({ name = "media", required, label, imagesOnly }: { name?: string; required?: boolean; label: string; imagesOnly?: boolean }) {
   const [value, setValue] = React.useState("");
   const [preview, setPreview] = React.useState<{ url: string; video: boolean } | null>(null);
   const [err, setErr] = React.useState("");
@@ -27,7 +27,7 @@ export function MediaInput({ name = "media", required, label }: { name?: string;
   return (
     <div className="space-y-2">
       <label className="block text-sm">{label}
-        <input type="file" accept="image/jpeg,image/png,image/webp,video/mp4,video/webm" required={required && !value} onChange={(e) => pick(e.target.files?.[0])} className="mt-1 block w-full text-sm" />
+        <input type="file" accept={imagesOnly ? "image/jpeg,image/png,image/webp" : "image/jpeg,image/png,image/webp,video/mp4,video/webm"} required={required && !value} onChange={(e) => pick(e.target.files?.[0])} className="mt-1 block w-full text-sm" />
       </label>
       <input type="hidden" name={name} value={value} />
       {err && <p className="text-xs text-danger">{err}</p>}

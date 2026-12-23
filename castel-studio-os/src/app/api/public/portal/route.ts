@@ -17,6 +17,8 @@ import { levelFor } from "@/domain/experience";
 import { PersonalError, addPreferredStyle, closeConsultationByCustomer, createConsultation, glance, goalAction, journey, rateHaircut, saveHair, saveReminder, setPhotoMeta, wrapped } from "@/server/services/personal";
 import { CommunityError, setPhotoConsent, vote } from "@/server/services/community";
 import { SupportError, closeSupportByCustomer, createSupport, markNotificationsSeen } from "@/server/services/support";
+import { listFavorites, removeFavorite, setFavorites } from "@/server/services/site";
+import { getMessagePrefs, saveMessagePrefs } from "@/server/services/message-prefs";
 import { clientIp } from "../booking/errors";
 import { preflight, withCors } from "../booking/cors";
 
@@ -104,6 +106,11 @@ export async function POST(req: Request) {
         const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await createConsultation(c, body as never)) });
       }
       case "consult.close": { const c = await portalCustomer(body.device); await closeConsultationByCustomer(c, body.id); return json(req, { ok: true }); }
+      case "looks.list": { const c = await portalCustomer(body.device); return json(req, { looks: await listFavorites(c) }); }
+      case "looks.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, looks: await setFavorites(c, body.looks) }); }
+      case "looks.remove": { const c = await portalCustomer(body.device); return json(req, { ok: true, looks: await removeFavorite(c, body.id) }); }
+      case "prefs.get": { const c = await portalCustomer(body.device); return json(req, await getMessagePrefs(c)); }
+      case "prefs.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, ...(await saveMessagePrefs(c, { prefs: body.prefs, marketing: body.marketing })) }); }
       case "birthday.save": { const c = await portalCustomer(body.device); return json(req, { ok: true, birthday: await setBirthday(c, body.birthday) }); }
       case "offer.claim": case "shop.redeem": {
         if (!rateLimit(`loyal:${ip}`, 20, 10 * 60_000).ok) return json(req, { error: "rate_limited" }, 429);

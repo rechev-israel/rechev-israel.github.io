@@ -9,6 +9,7 @@ export const NAV: NavGroup[] = [
     key: "core",
     items: [
       { key: "dashboard", href: "/dashboard", icon: "LayoutDashboard", state: "live", permission: "dashboard.view" },
+      { key: "business", href: "/business", icon: "ChartNoAxesCombined", state: "live", permission: "business.view" },
       { key: "crm", href: "/crm", icon: "Users", state: "live", permission: "crm.view" },
       { key: "bookings", href: "/bookings", icon: "CalendarDays", state: "live", permission: "bookings.view" },
       { key: "team", href: "/team", icon: "Contact", state: "live", permission: "team.view" },
@@ -31,6 +32,8 @@ export const NAV: NavGroup[] = [
     items: [
       { key: "intelligence", href: "/intelligence", icon: "Radar", state: "live", permission: "finance.view" },
       { key: "analytics", href: "/analytics", icon: "LineChart", state: "live", permission: "dashboard.view" },
+      { key: "gallery", href: "/gallery", icon: "Scissors", state: "live", permission: "site.edit" },
+      { key: "website", href: "/website", icon: "PanelsTopLeft", state: "live", permission: "site.edit" },
       { key: "marketing", href: "/marketing", icon: "Megaphone", state: "live", permission: "marketing.view" },
       { key: "creative", href: "/creative", icon: "Palette", state: "live", permission: "creative.view" },
       { key: "sites", href: "/sites", icon: "Globe", state: "live", permission: "marketing.view" },

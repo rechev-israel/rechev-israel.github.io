@@ -1,6 +1,7 @@
 import { getExperience } from "@/server/services/experience";
 import { db } from "@/lib/db";
 import { toNumber } from "@/lib/utils";
+import { proofread, suggestServiceName } from "@/server/services/site";
 import { rateLimit } from "@/lib/rate-limit";
 import { bookableDates, bookableStaff, getBookingSettings, publicBusiness, syncPremiumService } from "@/server/services/online-booking";
 import { clientIp } from "../errors";
@@ -21,7 +22,7 @@ export async function GET(req: Request) {
   after(async () => { await syncPremiumService(b.id).catch(() => false); await autoCompletePastAppointments(b.id).catch(() => 0); await commsTick(b.id).catch(() => null); });
   const s = await getBookingSettings(b.id);
   const branch = await db.branch.findFirst({ where: { businessId: b.id, isActive: true }, orderBy: { createdAt: "asc" }, select: { phone: true } });
-  const base = { phone: branch?.phone ?? null, note: { he: s.noteHe ?? "", en: s.noteEn ?? "" }, cancelNoticeMin: s.cancelNoticeMin };
+  const base = { phone: branch?.phone ?? null, note: { he: proofread(s.noteHe ?? ""), en: s.noteEn ?? "" }, cancelNoticeMin: s.cancelNoticeMin };
   if (!s.enabled) return withCors(req, Response.json({ open: false, reason: "disabled", ...base }));
   const [services, staff] = await Promise.all([
     db.service.findMany({ where: { businessId: b.id, isActive: true, bookableOnline: true }, orderBy: [{ sortOrder: "asc" }, { price: "asc" }] }),
@@ -30,7 +31,7 @@ export async function GET(req: Request) {
   const reason = !services.length ? "no_services" : !staff.length ? "no_staff" : "";
   return edgeCached(withCors(req, Response.json({
     open: !reason, reason, ...base,
-    services: services.map((x) => ({ id: x.id, he: x.nameHe, en: x.nameEn, durationMin: x.durationMin, price: toNumber(x.price), premiumOnly: x.premiumOnly })),
+    services: services.map((x) => ({ id: x.id, he: proofread(x.nameHe), en: suggestServiceName(x)?.nameEn ?? x.nameEn, dhe: x.descriptionHe ?? "", den: x.descriptionEn ?? "", durationMin: x.durationMin, price: toNumber(x.price), premiumOnly: x.premiumOnly })),
     premiumSurcharge: s.premiumSurcharge,
     model: (await getExperience(b.id)).model.enabled,
     staff: await withPhotos(staff), dates: bookableDates(s.maxDaysAhead),

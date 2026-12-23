@@ -1,11 +1,15 @@
 import { db } from "@/lib/db";
 import { leadPublicSchema } from "@/lib/validation";
 import { rateLimit } from "@/lib/rate-limit";
+import { preflight, withCors } from "../booking/cors";
 import { logger } from "@/lib/logger";
 import { emitEvent } from "@/server/automation/engine";
 
 /** Public academy lead capture. Rate limited, honeypot-protected, requires explicit consent. */
-export async function POST(req: Request) {
+export const OPTIONS = preflight;
+export async function POST(req: Request) { return withCors(req, await handle(req)); }
+
+async function handle(req: Request) {
   const ip = req.headers.get("x-forwarded-for")?.split(",")[0]?.trim() || "unknown";
   if (!rateLimit(`lead:${ip}`, 5, 10 * 60_000).ok) return Response.json({ error: "rate_limited" }, { status: 429 });
   let body: unknown;

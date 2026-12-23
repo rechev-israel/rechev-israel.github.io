@@ -43,7 +43,7 @@ export function requiredEnvFor(kind: CreativeKind) {
 }
 
 async function openaiImage(prompt: string): Promise<StartResult> {
-  const model = env("OPENAI_IMAGE_MODEL") || "gpt-image-1";
+  const model = env("OPENAI_IMAGE_MODEL") || "gpt-image-2.6-sunburst";
   const res = await fetch("https://api.openai.com/v1/images/generations", {
     method: "POST",
     headers: { Authorization: `Bearer ${env("OPENAI_API_KEY")}`, "Content-Type": "application/json" },

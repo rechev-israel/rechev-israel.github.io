@@ -24,6 +24,13 @@ export type DraftInput = {
   auto?: boolean;
 };
 
+/** Customer choice per topic (MY il.cutzz → הודעות). Missing = wanted; consent rules still apply on top. */
+export const MESSAGE_TOPICS = { appointment_reminder: "reminders", rebook_suggestion: "rebook", winback: "rebook", birthday: "birthday", post_visit: "review" } as const;
+export function topicDeclined(prefs: unknown, templateKey?: string | null) {
+  const topic = templateKey ? (MESSAGE_TOPICS as Record<string, string>)[templateKey] : undefined;
+  return Boolean(topic && prefs && typeof prefs === "object" && (prefs as Record<string, unknown>)[topic] === false);
+}
+
 /** Pure consent/contact decision — unit tested. */
 export function contactDecision(input: {
   channel: string;
@@ -79,7 +86,7 @@ export async function draftMessage(input: DraftInput) {
   const vars = { business: "il.cutzz", name, ...input.vars };
   const body = renderTemplate(input.body ?? tpl?.body ?? "", vars);
   if (!body) throw new Error("empty message body");
-  const decision = contactDecision({ channel: input.channel, purpose, customer, lead, student });
+  const decision = topicDeclined(customer?.messagePrefs, input.templateKey) ? { ok: false as const, reason: "customer_declined_topic" } : contactDecision({ channel: input.channel, purpose, customer, lead, student });
   let autoApprove = false;
   if (decision.ok && input.auto) {
     const s = await db.bookingSettings.findUnique({ where: { businessId: input.businessId }, select: { autoSendTransactional: true, autoSendMarketing: true } });

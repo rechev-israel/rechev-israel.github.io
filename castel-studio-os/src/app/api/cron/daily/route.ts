@@ -7,6 +7,7 @@ import { flushDueMessages } from "@/server/comms/messages";
 import { refreshCreativeJobs } from "@/server/creative/service";
 import { autoCompletePastAppointments } from "@/server/services/bookings";
 import { hydrateSecrets } from "@/server/secrets/store";
+import { purgeMirror } from "@/server/services/mirror";
 import { recordCronRun } from "@/server/integrations/registry";
 
 export const maxDuration = 60;
@@ -25,6 +26,7 @@ export async function GET(req: Request) {
   const started = Date.now();
   let autoCompleted = 0;
   for (const b of await db.business.findMany({ select: { id: true } })) { await ensureBuiltinAutomations(db, b.id); autoCompleted += await autoCompletePastAppointments(b.id, { force: true }); }
+  await purgeMirror().catch((e) => logger.warn("mirror.purge_failed", { err: String(e) }));
   const scheduled = await runScheduled();
   const retried = await processRetries();
   const messages = await flushDueMessages();

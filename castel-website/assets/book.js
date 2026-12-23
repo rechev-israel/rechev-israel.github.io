@@ -180,6 +180,7 @@
   }
   function picked() {
     var L = t(), out = [], s = svcObj(), sl = slotObj();
+    if (S.look) out.push("✂️ " + esc(lang() === "en" && S.look.en ? S.look.en : S.look.he));
     if (S.step > 1 && s) out.push(esc(svcName(s)));
     var bp = S.step > 2 && manyBarbers() && staffById(S.staff); if (bp) out.push(esc(bp.name));
     if (S.step > 2 && S.date) out.push(esc(fmt(S.date, { weekday: "short", day: "numeric", month: "numeric" })));
@@ -549,7 +550,7 @@
     var L = t(), f = S.form;
     sending = true; S.busy = true; S.error = ""; render();
     post("", { serviceId: S.service, staffId: S.staff, date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
-      forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, website: f.website || "", deviceToken: readDev() || undefined, channel: window.castelChannel ? window.castelChannel() : undefined })
+      forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, lookId: S.look ? S.look.id : undefined, website: f.website || "", deviceToken: readDev() || undefined, channel: window.castelChannel ? window.castelChannel() : undefined })
       .then(function (d) {
         sending = false; S.busy = false;
         if (d._ok && d.token) {
@@ -603,7 +604,12 @@
       render(true);
       if (d.open && d.staff.length === 1) d.services.forEach(function (sv) { fetchDays(sv.id, d.staff[0].id); }); // one barber: his days are ready before the tap // prefetch: days and times are ready before the customer taps
       // "Book again" / waitlist from MY il.cutzz: the service (and maybe the day) is already chosen — the customer still picks and confirms.
-      var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date"), qr = qp.get("replay");
+      var qp = new URLSearchParams(location.search), qs = qp.get("service"), qd = qp.get("date"), qr = qp.get("replay"), ql = qp.get("look");
+      // "אני רוצה בדיוק כזה": the look travels with the booking, so the barber sees exactly what was chosen
+      if (ql && /^[a-z0-9]{8,40}$/i.test(ql)) fetch(API.replace("/booking", "/site"), { cache: "no-store" }).then(function (r) { return r.ok ? r.json() : null; }).then(function (x) {
+        var lk = x && x.looks && x.looks.filter(function (y) { return y.id === ql; })[0]; if (!lk) return;
+        S.look = { id: lk.id, he: lk.he, en: lk.en }; if (!S.busy && S.step < 4) render();
+      }).catch(function () { /* the booking works without it */ });
       // "Same cut again" (haircut replay): a ready note for the barber — the customer can edit or delete it
       if (qr && /^\d{4}-\d{2}-\d{2}$/.test(qr) && !S.form.notes) S.form.notes = (lang() === "he" ? "אותה תספורת כמו בתור מ־" : "Same cut as my visit on ") + fmt(qr, { day: "numeric", month: "numeric", year: "numeric" });
       if (d.open && qs && d.services.some(function (sv) { return sv.id === qs; })) {

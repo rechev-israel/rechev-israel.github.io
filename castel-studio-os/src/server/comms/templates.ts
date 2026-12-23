@@ -63,6 +63,26 @@ export const DEFAULT_TEMPLATES: TemplateDef[] = [
     },
   },
   {
+    key: "rebook_suggestion",
+    purpose: "marketing",
+    name: { he: "הצעה לתור הבא", en: "Rebooking suggestion" },
+    subject: { he: "הגיע הזמן לתספורת?", en: "Time for a fresh cut?" },
+    body: {
+      he: "היי {{name}}, עבר קצת זמן מהתספורת האחרונה ב-il.cutzz ✂️ רוצה לקבוע את הבאה? https://ilcutzz.com/my/ להסרה השב \"הסר\".",
+      en: "Hi {{name}}, it's been a little while since your last cut at il.cutzz ✂️ Want to book the next one? https://ilcutzz.com/my/ Reply STOP to opt out.",
+    },
+  },
+  {
+    key: "winback",
+    purpose: "marketing",
+    name: { he: "מזמן לא התראינו", en: "We miss you" },
+    subject: { he: "מזמן לא התראינו", en: "It's been a while" },
+    body: {
+      he: "היי {{name}}, מזמן לא התראינו ב-il.cutzz. נשמח לראות אותך שוב: https://ilcutzz.com/book/ להסרה השב \"הסר\".",
+      en: "Hi {{name}}, it's been a while since we saw you at il.cutzz. We'd love to have you back: https://ilcutzz.com/book/ Reply STOP to opt out.",
+    },
+  },
+  {
     key: "birthday",
     purpose: "marketing",
     name: { he: "יום הולדת", en: "Birthday" },

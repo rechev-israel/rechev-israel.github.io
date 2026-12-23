@@ -13,6 +13,7 @@ import { parseLocalDateTime } from "@/lib/dates";
 import { toNumber } from "@/lib/utils";
 import { csvToCaliEvents } from "@/server/integrations/cali/csv";
 import { applyCaliEvents } from "@/server/integrations/cali/sync";
+import { suggestServiceName } from "@/server/services/site";
 import { getI18n } from "@/i18n";
 import { runAction } from "./util";
 import type { AppointmentStatus } from "@prisma/client";
@@ -59,6 +60,17 @@ export async function saveServiceAction(id: string | null, _: ActionState, fd: F
     await audit({ businessId: user.businessId, userId: user.id, action: id ? "service.update" : "service.create", entityType: "Service", entityId: id });
     revalidatePath("/bookings/services");
   });
+}
+
+/** Applies the suggested spelling of a service name (name only). */
+export async function applyServiceNameAction(fd: FormData) {
+  const user = await requireUser("services.edit");
+  const s = await db.service.findFirst({ where: { id: String(fd.get("id")), businessId: user.businessId } });
+  const fix = s && suggestServiceName(s);
+  if (!s || !fix) return;
+  await db.service.update({ where: { id: s.id }, data: fix });
+  await audit({ businessId: user.businessId, userId: user.id, action: "service.rename", entityType: "Service", entityId: s.id, metadata: { from: s.nameHe, to: fix.nameHe } });
+  revalidatePath("/bookings/services");
 }
 
 export async function importBookingCsvAction(_: ActionState, fd: FormData): Promise<ActionState> {

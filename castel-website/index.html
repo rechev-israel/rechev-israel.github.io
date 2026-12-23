@@ -5,8 +5,8 @@
 <script data-move>/* old address -> ilcutzz.com, carrying this device's saved settings */(function(){try{var N="ilcutzz.com",h=location.hostname,L=localStorage,P="#castel-migrate=",i,k;function ok(k){return k&&k.indexOf("castel")===0}if(h==="remarkable-sfogliatella-b3c7b4.netlify.app"){var d={};for(i=0;i<L.length;i++){k=L.key(i);if(ok(k))d[k]=L.getItem(k)}var c={};document.cookie.replace(/(?:^|; )(castel_consent|castel_vid)=([^;]*)/g,function(_,a,b){c[a]=b});var p=btoa(unescape(encodeURIComponent(JSON.stringify({d:d,c:c,h:location.hash}))));location.replace("https://"+N+location.pathname+location.search+P+p);return}if((h===N||h==="www."+N)&&location.hash.indexOf(P)===0){var o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(P.length)))));for(k in o.d)if(ok(k)&&L.getItem(k)===null)L.setItem(k,o.d[k]);for(k in o.c)if(/^[\w]*$/.test(o.c[k])&&!new RegExp("(?:^|; )"+k+"=").test(document.cookie))document.cookie=k+"="+o.c[k]+"; Max-Age=31536000; Path=/; SameSite=Lax; Secure";var g=typeof o.h==="string"&&/^#[\w-]*$/.test(o.h)?o.h:"";history.replaceState(null,"",location.pathname+location.search+g)}}catch(e){try{if(location.hash.indexOf("#castel-migrate=")===0)history.replaceState(null,"",location.pathname+location.search)}catch(_){}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>il.cutzz · מספרת גברים באשקלון | קביעת תור אונליין</title>
-<meta name="description" content="מספרת גברים פרימיום ביריחו 12/2, אשקלון. תספורת ₪60, סידור זקן ₪20, גזירות ₪90, פנסים ₪120. קביעת תור אונליין תוך דקה. וגם il.cutzz ACADEMY – קורס ספרות למתחילים.">
-<meta name="castel-version" content="c13bb8da4ed0">
+<meta name="description" content="מספרת גברים פרימיום ביריחו 12/2, אשקלון. תספורות, פייד, גזירות, פנסים וסידור זקן. קביעת תור אונליין תוך דקה. וגם il.cutzz ACADEMY – קורס ספרות למתחילים.">
+<meta name="castel-version" content="cff29eb537f2">
 <script>(function(){var q=location.search,h=location.hash;if(/[?&]booking=/.test(q)||h==="#book"){location.replace("/book/"+(/[?&]booking=/.test(q)?q:""));}})();</script>
 <meta name="theme-color" content="#0B0B0B">
 <link rel="preconnect" href="https://castel-studio-delta.vercel.app" crossorigin>
@@ -21,7 +21,7 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="il.cutzz">
 <meta property="og:title" content="il.cutzz · מספרת גברים באשקלון | קביעת תור אונליין">
-<meta property="og:description" content="מספרת גברים פרימיום ביריחו 12/2, אשקלון. תספורת ₪60, סידור זקן ₪20, גזירות ₪90, פנסים ₪120. קביעת תור אונליין תוך דקה. וגם il.cutzz ACADEMY – קורס ספרות למתחילים.">
+<meta property="og:description" content="מספרת גברים פרימיום ביריחו 12/2, אשקלון. תספורות, פייד, גזירות, פנסים וסידור זקן. קביעת תור אונליין תוך דקה. וגם il.cutzz ACADEMY – קורס ספרות למתחילים.">
 <meta property="og:locale" content="he_IL">
 <meta property="og:locale:alternate" content="en_US">
 <meta property="og:image" content="https://ilcutzz.com/og-image.jpg">
@@ -33,7 +33,7 @@
 <script type="application/ld+json">
 {"@context":"https://schema.org","@graph":[
  {"@type":"EducationalOrganization","@id":"#academy","name":"il.cutzz ACADEMY","description":"Men's barbering education for complete beginners in Ashkelon, Israel.","telephone":"+972555711239","address":{"@type":"PostalAddress","addressLocality":"Ashkelon","addressCountry":"IL"},"sameAs":["https://www.instagram.com/il.cutzz/"]},
- {"@type":"BarberShop","@id":"#barbershop","name":"il.cutzz","description":"Premium men's barbering in Ashkelon, Israel.","url":"https://ilcutzz.com/","telephone":"+972555711239","priceRange":"₪20–₪120","address":{"@type":"PostalAddress","streetAddress":"יריחו 12/2","addressLocality":"אשקלון","addressCountry":"IL"},"potentialAction":{"@type":"ReserveAction","target":"https://ilcutzz.com/book/","name":"קביעת תור"},"sameAs":["https://www.instagram.com/il.cutzz/"]}
+ {"@type":"BarberShop","@id":"#barbershop","name":"il.cutzz","description":"Premium men's barbering in Ashkelon, Israel.","url":"https://ilcutzz.com/","telephone":"+972555711239","priceRange":"₪₪","address":{"@type":"PostalAddress","streetAddress":"יריחו 12/2","addressLocality":"אשקלון","addressCountry":"IL"},"potentialAction":{"@type":"ReserveAction","target":"https://ilcutzz.com/book/","name":"קביעת תור"},"sameAs":["https://www.instagram.com/il.cutzz/"]}
 ]}
 </script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -42,6 +42,7 @@
 <link rel="stylesheet" href="assets/castel.css?v=f4257b3f3b">
 <link rel="stylesheet" href="assets/plus.css?v=1497351c2e">
 <link rel="stylesheet" href="assets/titanium.css?v=a9d2c6bc73">
+<link rel="stylesheet" href="assets/premium.css?v=83f88db127">
 </head>
 <body class="intro" data-page="home">
 <a class="skip" href="#main" data-i18n="skip">דילוג לתוכן</a>
@@ -92,24 +93,22 @@
 </div>
 
 <main id="main">
-  <section class="hero hero-ac" id="home" aria-labelledby="h1">
+  <section class="hero hero-ac has-gates" id="home" aria-labelledby="h1">
     <canvas id="heroCanvas" aria-hidden="true"></canvas>
     <picture><source media="(max-width: 760px)" srcset="images/hero-m.webp" width="1080" height="1600"><img class="hero-img" data-fallback src="images/hero.webp" alt="" fetchpriority="high" decoding="async" width="2400" height="1350"></picture>
     <div class="coords" aria-hidden="true">Ashkelon · Israel</div>
     <div class="wrap">
       <p class="h-brand" aria-label="il.cutzz"><span class="wm wm-xl">il<i>.</i>cutzz</span></p>
-      <div class="indicator"><span class="en ind-a"><span class="ilc">il.cutzz</span> Academy</span><i></i><span class="en ind-b">Master the craft.</span></div>
-      <h1 id="h1"><span class="w"><span data-i18n="h.h1">מאפס למקצוע.</span></span></h1>
-      <p class="h-second" data-i18n="h.second">הדרך שלך לעולם ספרות הגברים מתחילה כאן.</p>
-      <div class="hero-row">
-        <div>
-          <p class="h-stats"><span data-i18n="h.s1">6 מפגשים</span><i aria-hidden="true"></i><span data-i18n="h.s2">13 שעות</span><i aria-hidden="true"></i><span data-i18n="h.s4">2 מסלולים</span></p>
-          <p class="h-support" data-i18n="h.support"></p>
-        </div>
-        <div class="hero-actions">
-          <a class="btn lg" href="#programs"><span data-i18n="h.cta1">לגלות את הקורס</span><svg class="arr" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
-          <a class="btn ghost" href="/book/" data-book data-i18n="cta.bookCut">קביעת תור לתספורת</a>
-        </div>
+      <h1 id="h1" data-i18n="gate.h1">מספרת גברים ואקדמיה לספרות באשקלון</h1>
+      <div class="gates">
+        <article class="gate"><img src="images/gallery/02.webp" alt="" decoding="async">
+          <b lang="en">BARBERSHOP</b><p id="gateShop" data-i18n="gate.shop">תספורת מדויקת, בזמן שנוח לך.</p>
+          <span class="g-live" id="gateLive" aria-live="polite"></span>
+          <div class="g-act"><a class="btn" href="/book/" data-book data-i18n="nav.book">קביעת תור</a><a class="btn ghost" href="#barbershop" data-i18n="gate.menu">שירותים ומחירים</a></div></article>
+        <article class="gate"><img src="images/instructor.webp" alt="" decoding="async">
+          <b lang="en">ACADEMY</b><p id="gateAcad" data-i18n="gate.acad">קורס ספרות למתחילים: 6 מפגשים, 13 שעות, 2 מסלולים.</p>
+          <span class="g-live" aria-hidden="true"></span>
+          <div class="g-act"><a class="btn" href="/academy/" data-i18n="gate.enter">כניסה לאקדמיה</a><a class="btn ghost" href="#programs" data-i18n="cta.choose">לבחירת מסלול הלימוד</a></div></article>
       </div>
       <a class="free-now" id="freeNow" href="/book/" hidden></a>
     </div>
@@ -443,13 +442,14 @@
   <button class="lb-btn lb-next" id="lbNext" type="button" aria-label="הבא" data-i18n-aria="aria.next"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
 </div>
 
-<script src="assets/castel.js?v=2b82c1ebea"></script>
-<script src="assets/account.js?v=a22107624f" defer></script>
-<script src="assets/review.js?v=b0c715ac18" defer></script>
-<script src="assets/live.js?v=c2bae63756" defer></script>
+<script src="assets/castel.js?v=6256c86815"></script>
+<script src="assets/premium.js?v=3c650dd224" defer></script>
+<script src="assets/account.js?v=b0aa01c3aa" defer></script>
+<script src="assets/review.js?v=aa8726f87c" defer></script>
+<script src="assets/live.js?v=fece0ceb17" defer></script>
 <script src="assets/community.js?v=eefc5933d6" defer></script>
 <script src="assets/help.js?v=a972148f9b" defer></script>
 <script src="assets/titanium.js?v=c836159fc4" defer></script>
-<script src="assets/track.js?v=0ee6d75f68" defer></script>
+<script src="assets/track.js?v=5a3e30f13f" defer></script>
 </body>
 </html>

@@ -204,6 +204,7 @@
   function hidePop() { if (pop) { pop.classList.remove("show"); setTimeout(function () { if (pop) { pop.remove(); pop = null; } }, 400); } }
   function showPop() {
     if (standalone() || read("castel.app.installed") || snoozed() || pop) return;
+    if (document.querySelector("#ck-bar, .crv-bn, .crv-wrap, .pm-sheet, .bp-modal")) { setTimeout(showPop, 4000); return; } // one popup at a time: cookies first
     pop = document.createElement("div"); pop.className = "inst-pop"; pop.setAttribute("role", "dialog"); pop.setAttribute("aria-live", "polite");
     renderPop(false, false);
     document.body.appendChild(pop);

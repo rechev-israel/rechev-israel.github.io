@@ -45,6 +45,8 @@
         fn.setAttribute("aria-label", (h ? "יש תור פנוי " + (day ? "מחר" : "היום") + " ב־" : "Free " + (day ? "tomorrow" : "today") + " at ") + x.time + (h ? ", לקביעת תור" : ", book now"));
         fn.hidden = false;
       } else fn.hidden = true;
+      var gl = document.getElementById("gateLive"), nx = data.nearest || x;
+      if (gl) { fn.hidden = true; gl.innerHTML = nx ? '<i aria-hidden="true"></i><a href="' + link(nx) + '">' + (h ? "התור הפנוי הקרוב: " : "Next free: ") + esc(when(nx.date, nx.time)) + "</a>" : ""; }
     }
     if (b) {
       var label = { open: h ? "פתוח עכשיו" : "Open now", closed: h ? "סגור כרגע" : "Closed now", vacation: h ? "בחופשה" : "On vacation", opening_soon: h ? "פתיחה בקרוב" : "Opening soon" }[b.status];

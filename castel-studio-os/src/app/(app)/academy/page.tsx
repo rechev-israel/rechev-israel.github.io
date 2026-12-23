@@ -48,6 +48,7 @@ export default async function AcademyPage() {
           <>
             <Link href="/join" target="_blank" className={buttonClass("secondary")}><ExternalLink size={14} /> {t.academy.landing}</Link>
             <Link href="/academy/leads" className={buttonClass("secondary")}>{t.academy.leads} ({leadCount})</Link>
+            <Link href="/academy/homework" className={buttonClass("secondary")}>{locale === "he" ? "שיעורי בית" : "Homework"}</Link>
             <Link href="/academy/students" className={buttonClass("secondary")}><Users size={14} /> {t.academy.students}</Link>
             {edit && <Link href="/academy/cohorts/new" className={buttonClass("primary")}><Plus size={14} /> {t.academy.newCohort}</Link>}
           </>

@@ -4,12 +4,12 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import {
   LayoutDashboard, Users, CalendarDays, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe,
-  MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText, Menu, X, Clock, Star, Crown, Sparkles, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Contact,
+  MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText, Menu, X, Clock, Star, Crown, Sparkles, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Contact, Scissors, PanelsTopLeft, ChartNoAxesCombined,
 } from "lucide-react";
 import { cn } from "@/lib/utils";
 import { BrandMark, Wordmark } from "./brand";
 
-const ICONS = { LayoutDashboard, Users, CalendarDays, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Contact, Clock, Star, Crown, Sparkles, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe, MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText };
+const ICONS = { Scissors, PanelsTopLeft, ChartNoAxesCombined, LayoutDashboard, Users, CalendarDays, ArrowLeftRight, MessageCircleQuestion, Award, LifeBuoy, Images, Radar, Contact, Clock, Star, Crown, Sparkles, GraduationCap, Wallet, ListChecks, LineChart, Megaphone, Palette, Globe, MessagesSquare, Workflow, Bot, UserRound, ShieldCheck, Plug, Settings, ScrollText };
 
 export type SidebarItem = { href: string; label: string; icon: keyof typeof ICONS; state: "live" | "partial" | "planned"; badge?: number };
 export type SidebarGroup = { label: string; items: SidebarItem[] };

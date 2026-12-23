@@ -98,6 +98,22 @@ export const BUILTIN_AUTOMATIONS: Builtin[] = [
     definition: { conditions: [], actions: [{ type: "message.draft", channel: "WHATSAPP", templateKey: "birthday" }] },
   },
   {
+    key: "rebook_suggestion",
+    name: "הצעה לתור הבא",
+    description: "כבוי עד שתפעיל: לקוח שעברו לפחות 21 ימים מהביקור האחרון ואין לו תור עתידי. נשלח פעם אחת אחרי כל ביקור, רק למי שאישר דיוור.",
+    trigger: "schedule.inactive_customer",
+    isActive: false,
+    definition: { conditions: [{ field: "customer.daysSinceVisit", op: "gte", value: 21 }, { field: "customer.daysSinceVisit", op: "lt", value: 45 }], actions: [{ type: "message.draft", channel: "WHATSAPP", templateKey: "rebook_suggestion" }] },
+  },
+  {
+    key: "winback",
+    name: "החזרת לקוח שנעלם",
+    description: "כבוי עד שתפעיל: לקוח שלא ביקר 60 ימים ויותר ואין לו תור עתידי. את מספר הימים משנים בתנאי. נשלח פעם אחת אחרי כל ביקור, רק למי שאישר דיוור.",
+    trigger: "schedule.inactive_customer",
+    isActive: false,
+    definition: { conditions: [{ field: "customer.daysSinceVisit", op: "gte", value: 60 }], actions: [{ type: "message.draft", channel: "WHATSAPP", templateKey: "winback" }] },
+  },
+  {
     key: "academy_payment",
     name: "תזכורת תשלום — אקדמיה",
     description: "כל יום ראשון: טיוטת תזכורת לתלמידים עם יתרה פתוחה (מחזור שמתחיל השבוע או רץ), ומשימת מעקב תשלום.",

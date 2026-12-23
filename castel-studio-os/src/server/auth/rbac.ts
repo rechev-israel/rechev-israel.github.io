@@ -6,6 +6,9 @@ import type { Role } from "@prisma/client";
  */
 export const PERMISSIONS = {
   "dashboard.view": ["OWNER", "MANAGER", "ACCOUNTANT", "VIEWER"],
+  /** Full business numbers and website content: the owner only. */
+  "business.view": ["OWNER"],
+  "site.edit": ["OWNER", "MANAGER"],
   "crm.view": ["OWNER", "MANAGER", "BARBER", "MARKETING", "VIEWER"],
   "crm.edit": ["OWNER", "MANAGER"],
   "crm.delete": ["OWNER", "MANAGER"],

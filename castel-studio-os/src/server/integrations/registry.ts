@@ -89,7 +89,7 @@ async function verifyOpenAI(): Promise<VerifyResult> {
   const h = { Authorization: `Bearer ${secret("OPENAI_API_KEY")}` };
   const list = await getJson("https://api.openai.com/v1/models", h);
   if (list.status !== 200) return httpFail("OpenAI", list.status, list.body);
-  const model = secret("OPENAI_IMAGE_MODEL") || "gpt-image-1";
+  const model = secret("OPENAI_IMAGE_MODEL") || "gpt-image-2.6-sunburst";
   const m = await getJson(`https://api.openai.com/v1/models/${encodeURIComponent(model)}`, h);
   if (m.status === 404) return fail(bi(`המפתח תקין, אבל מודל התמונות "${model}" לא זמין לארגון (ייתכן שנדרש אימות ארגון ב-OpenAI).`, `Key valid, but image model "${model}" is not available (OpenAI organization verification may be required).`));
   if (m.status !== 200) return httpFail("OpenAI", m.status, m.body);
@@ -307,9 +307,9 @@ export const INTEGRATIONS: IntegrationDef[] = [
   },
   {
     provider: "openai", name: "OpenAI Images", category: "media", auth: "api_key",
-    fields: [F("OPENAI_API_KEY", "מפתח API", "API key", { placeholder: "sk-…" }), F("OPENAI_IMAGE_MODEL", "מודל תמונות (רשות)", "Image model (optional)", { secret: false, required: false, placeholder: "gpt-image-1" })],
+    fields: [F("OPENAI_API_KEY", "מפתח API", "API key", { placeholder: "sk-…" }), F("OPENAI_IMAGE_MODEL", "מודל תמונות (רשות)", "Image model (optional)", { secret: false, required: false, placeholder: "gpt-image-2.6-sunburst" })],
     purpose: bi("יצירת תמונות בסטודיו הקריאייטיב.", "Image generation in the Creative Studio."),
-    steps: [bi("platform.openai.com → API keys → Create new secret key.", "platform.openai.com → API keys → Create new secret key."), bi("ל-gpt-image-1 ייתכן שנדרש אימות ארגון (Organization → Verify).", "gpt-image-1 may require organization verification."), bi("הדביקו כאן ולחצו ״בדיקת חיבור״.", "Paste here and click \"Test connection\".")],
+    steps: [bi("platform.openai.com → API keys → Create new secret key.", "platform.openai.com → API keys → Create new secret key."), bi("למודל התמונות ייתכן שנדרש אימות ארגון (Organization → Verify).", "gpt-image-1 may require organization verification."), bi("הדביקו כאן ולחצו ״בדיקת חיבור״.", "Paste here and click \"Test connection\".")],
     links: [{ label: "platform.openai.com", href: "https://platform.openai.com/api-keys" }],
     cost: bi("בתשלום לפי תמונה. הבדיקה חינמית.", "Paid per image. The test is free."),
     verify: verifyOpenAI,

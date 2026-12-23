@@ -247,7 +247,7 @@
       p4Quick() +
       '<a class="my-q" href="/style/">' + ICON.cut + "<b>" + l.qStyle + "</b><small>" + l.qStyleSub + "</small></a>" +
       (d.giftsEnabled ? '<a class="my-q" href="/gift/">' + ICON.crown + "<b>" + l.qGift + "</b><small>" + l.qGiftSub + "</small></a>" : "") + "</div></section>";
-    h += (window.MYPLUS ? window.MYPLUS.homeHelp(d) : "");
+    h += '<div data-mx="prefs"></div>' + (window.MYPLUS ? window.MYPLUS.homeHelp(d) : "");
     if (d.models && d.models.length) {
       var MST = lang() === "he" ? { PENDING_APPROVAL: "ממתין לאישור", APPROVED: "הבקשה אושרה", REJECTED: "הבקשה נדחתה", ALT_PROPOSED: "הוצע מועד חלופי", CANCELLED: "הבקשה בוטלה", EXPIRED: "תוקף הבקשה פג" } : { PENDING_APPROVAL: "Awaiting approval", APPROVED: "Approved", REJECTED: "Declined", ALT_PROPOSED: "Alternative proposed", CANCELLED: "Cancelled", EXPIRED: "Expired" };
       h += '<section class="my-sec"><h2>il.cutzz MODEL</h2><div class="my-card gold">' + d.models.map(function (m) {
@@ -539,7 +539,7 @@
       photos.map(function (x) {
         return '<figure class="my-ph"><img data-photo="' + x.id + '" alt="' + esc(x.note || "") + '"><span class="tags">' + (x.favorite ? "<span>★</span>" : "") + (x.shared ? "<span>✂</span>" : "") + (ref === x.id ? "<span>" + l.forNext + "</span>" : "") + (x.kind ? "<span>" + esc(p4.kinds[x.kind] || "") + "</span>" : "") + (x.published ? "<span>🌐</span>" : "") + "</span>" +
           (x.styleName || x.note ? "<figcaption>" + esc(x.styleName || x.note) + "</figcaption>" : "") + '<button type="button" class="open" data-photo-open="' + x.id + '" aria-label="' + esc(x.note || l.looks) + '"></button></figure>';
-      }).join("") + "</div>";
+      }).join("") + '</div><div data-mx="favs"></div>';
   }
 
   // ───────── Phase 4 — personal experience (hair profile, goals, routine, passport, journey, WRAPPED…) ─────────

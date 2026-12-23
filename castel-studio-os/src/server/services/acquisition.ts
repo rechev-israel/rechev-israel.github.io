@@ -11,7 +11,7 @@ export type ChannelRow = { key: Channel | "manual" | "unknown"; he: string; en: 
 export async function channelReport(businessId: string, days = 30, now = new Date()): Promise<ChannelRow[]> {
   const since = new Date(now.getTime() - days * 86400_000);
   const appts = await db.appointment.findMany({
-    where: { businessId, createdAt: { gte: since } },
+    where: { businessId, createdAt: { gte: since, lte: now } },
     select: { id: true, source: true, channel: true, status: true, price: true, customerId: true, createdAt: true },
   });
   const customerIds = [...new Set(appts.map((a) => a.customerId).filter((x): x is string => !!x))];

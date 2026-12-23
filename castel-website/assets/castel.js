@@ -56,7 +56,7 @@ const CONFIG = {
       dhe: "תספורת גברים קלאסית, מותאמת למבנה הפנים ולסגנון שלך.", den: "A classic men's haircut, tailored to your face and style." },
     { he: "תספורת + זקן", en: "Haircut + Beard", price: 60,
       dhe: "תספורת יחד עם סידור הזקן, למראה שלם ומדויק.", den: "A haircut together with a beard tidy-up, for a complete look." },
-    { he: "סידור זקן", en: "Beard Tidy-Up", price: 20,
+    { he: "סידור זקן", en: "Beard Tidy-Up", price: 0,
       dhe: "סידור קווים וניקוי הזקן לגימור חד.", den: "Clean lines and a tidy shape for a sharp finish." },
     { he: "תספורת גזירות", en: "Scissor-Work Haircut", price: 90,
       dhe: "תספורת עם עבודת גזירות ומספריים מדויקת.", den: "A haircut with precise cutting and scissor work." },
@@ -240,6 +240,7 @@ const I18N = {
 
 /* ---------- academy programs + curriculum copy (confirmed by il.cutzz) ---------- */
 Object.assign(I18N.he, {
+  "gate.h1": "מספרת גברים ואקדמיה לספרות באשקלון", "gate.shop": "תספורת מדויקת, בזמן שנוח לך.", "gate.menu": "שירותים ומחירים", "gate.acad": "קורס ספרות למתחילים: 6 מפגשים, 13 שעות, 2 מסלולים.", "gate.enter": "כניסה לאקדמיה",
   "h.s2": "13 שעות", "h.s3": "3 שבועות", "h.s4": "2 מסלולים",
   "h.support": "קורס ספרות גברים למתחילים מבית il.cutzz ACADEMY. שני מסלולי לימוד, שישה מפגשים, 13 שעות הכשרה וללא צורך בניסיון קודם.",
   "ai.h": "מאפס למקצוע. בדרך שמתאימה לך.", "ai.sub": "שני מסלולים. מטרה אחת. הדרך שלך למקצוע.",
@@ -303,6 +304,7 @@ Object.assign(I18N.he, {
   title: { home: "il.cutzz · מספרת גברים באשקלון | קביעת תור אונליין", academy: "קורס ספרות גברים למתחילים · מסלול קבוצתי ואישי VIP · il.cutzz ACADEMY" }
 });
 Object.assign(I18N.en, {
+  "gate.h1": "Men's barbershop and barber academy in Ashkelon", "gate.shop": "A precise cut, at a time that suits you.", "gate.menu": "Services & prices", "gate.acad": "A course for beginners: 6 sessions, 13 hours, 2 programs.", "gate.enter": "Enter the academy",
   "h.s1": "6 sessions", "h.s2": "13 hours", "h.s3": "3 weeks", "h.s4": "2 programs",
   "h.support": "A men's barbering course for beginners by il.cutzz ACADEMY. Two learning programs, six sessions, 13 training hours, no previous experience needed.",
   "ai.h": "From zero to the craft. Your way.", "ai.sub": "Two programs. One goal. Your path into the profession.",
@@ -481,13 +483,15 @@ function renderMarquee() {
 
 function renderServices() {
   const el = $("#svcList"); if (!el) return;
+  const live = window.IlServices && window.IlServices.html(CONFIG.services, pad); // the booking system is the single source of names, prices and durations
+  if (live) { el.innerHTML = live; return; }
   el.innerHTML = CONFIG.services.map((s, i) => {
     const name = LANG === "he" ? s.he : s.en, d = LANG === "he" ? s.dhe : s.den;
     return `<article class="svc rv">
       <span class="num" aria-hidden="true">${pad(i + 1)}</span>
       <h3>${esc(name)}${LANG === "he" ? `<small lang="en">${esc(s.en)}</small>` : ""}</h3>
       <p>${esc(d || "")}</p>
-      <span class="price"><sup>₪</sup>${s.price}</span>
+      <span class="price">${s.price ? `<sup>₪</sup>${s.price}` : ""}</span>
       <a class="btn sm ghost" href="${esc(CONFIG.bookingUrl)}" data-book>${t("svc.book")}<span class="sr"> · ${esc(name)}</span></a>
     </article>`;
   }).join("");
@@ -498,7 +502,7 @@ let galFilter = "all";
 const LAYOUT = ["t1", "t2", "t3", "t4", "t5", "t6", "t7"];
 function renderFilters() {
   const el = $("#filters"); if (!el) return;
-  const used = new Set(CONFIG.gallery.map(g => g.cat));
+  const used = new Set(window.IlLooks ? window.IlLooks.cats() : CONFIG.gallery.map(g => g.cat));
   el.innerHTML = CONFIG.categories.filter(([k]) => k === "all" || used.has(k))
     .map(([k, label]) => `<button type="button" class="chip" data-cat="${k}" aria-pressed="${k === galFilter}" lang="en">${label}</button>`).join("");
 }
@@ -506,6 +510,7 @@ function renderGalleries() {
   $$("[data-gallery]").forEach(grid => {
     const limit = +grid.dataset.limit || 0, isMain = grid.id === "grid";
     const f = isMain ? galFilter : "all";
+    if (isMain && window.IlLooks) { window.IlLooks.render(grid, f); return; }
     grid.classList.toggle("filtered", isMain && f !== "all");
     let view = CONFIG.gallery.map((g, i) => ({ ...g, i })).filter(g => f === "all" || g.cat === f);
     if (limit) view = view.slice(0, limit);

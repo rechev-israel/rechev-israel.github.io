@@ -44,3 +44,21 @@ export function CategoryBars({ data, locale }: { data: { label: string; amount: 
     </div>
   );
 }
+
+/** One measure over time or by bucket (single series, one axis). The title above names the series; a table view sits next to it. */
+export function SimpleBars({ data, locale, money, name, height = 220 }: { data: { label: string; value: number }[]; locale: string; money?: boolean; name: string; height?: number }) {
+  const f = money ? fmtILS(locale) : (v: number) => String(v);
+  return (
+    <div className="w-full" style={{ height }} dir="ltr">
+      <ResponsiveContainer>
+        <BarChart data={data} margin={{ top: 8, right: 4, left: 4, bottom: 0 }} barCategoryGap={2}>
+          <CartesianGrid stroke="var(--border)" vertical={false} />
+          <XAxis dataKey="label" {...axis} reversed={locale === "he"} minTickGap={14} />
+          <YAxis {...axis} allowDecimals={false} width={38} tickFormatter={(v) => (v >= 1000 ? `${Math.round(v / 100) / 10}k` : String(v))} orientation={locale === "he" ? "right" : "left"} />
+          <Tooltip contentStyle={tooltipStyle} labelStyle={{ color: "var(--muted)" }} itemStyle={{ color: "var(--text)" }} formatter={(v) => [f(Number(v ?? 0)), name]} cursor={{ fill: "var(--gold-soft)" }} />
+          <Bar dataKey="value" fill="var(--gold)" radius={[4, 4, 0, 0]} maxBarSize={24} />
+        </BarChart>
+      </ResponsiveContainer>
+    </div>
+  );
+}
