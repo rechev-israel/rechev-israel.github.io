@@ -29,6 +29,7 @@
   function head() { return "<h1>" + L("מראת AI", "AI Mirror") + '</h1><p class="lead">' + L("מעלים תמונה, בוחרים תספורת ורואים הדמיה עליכם. זו הדמיה בלבד: התוצאה בכיסא תלויה בשיער ובמבנה הראש.", "Upload a photo, choose a cut and see a preview on you. It is a simulation only: the real result depends on your hair and head shape.") + "</p>"; }
 
   function render() {
+    document.querySelectorAll("[data-lang]").forEach(function (b) { b.setAttribute("aria-pressed", String((b.dataset.lang === "he") === he())); });
     root.classList.add("mr");
     if (S.on === null) { root.innerHTML = head() + '<p role="status">' + L("טוען…", "Loading…") + "</p>"; return; }
     if (!S.on) { root.innerHTML = head() + '<p role="status">' + L("המראה עוד לא פתוחה. בינתיים אפשר למצוא תספורת בשאלון הקצר או בגלריה.", "The mirror isn't open yet. Meanwhile, find your cut with the short quiz or in the gallery.") + '</p><p style="display:flex;gap:10px;flex-wrap:wrap"><a class="bp-btn" href="/style/">' + L("לשאלון ההתאמה", "Take the quiz") + '</a><a class="bp-btn ghost" href="/#gallery">' + L("לגלריה", "Gallery") + "</a></p>"; return; }

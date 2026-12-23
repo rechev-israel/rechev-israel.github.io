@@ -41,7 +41,7 @@ export async function StudentView({ studentId, token }: { studentId: string; tok
   const ST: Record<string, [string, "success" | "warning" | "neutral"]> = { SUBMITTED: [L("ממתין לבדיקה", "Awaiting review"), "neutral"], APPROVED: [L("אושר", "Approved"), "success"], REDO: [L("לתקן ולשלוח שוב", "Please redo"), "warning"] };
   const portfolio = work.filter((w) => w.portfolio);
   return (
-    <main className="min-h-dvh">
+    <main className="silver min-h-dvh">
       <header className="no-print safe-top mx-auto flex max-w-4xl items-center justify-between px-4 py-4">
         <div className="flex items-center gap-3"><BrandMark /><Wordmark sub="ACADEMY · STUDENT" /></div>
         <div className="flex items-center gap-2">
@@ -136,6 +136,7 @@ export async function StudentView({ studentId, token }: { studentId: string; tok
 
               <div className={box}>
                 <h3 className="mb-3 font-semibold">{t.academy.schedule}</h3>
+                {e.cohort.lessons.length === 0 && <p className="text-sm text-muted">{L("מועדי המפגשים יתעדכנו כאן.", "Lesson dates will appear here.")}</p>}
                 <ul className="divide-y divide-border">
                   {e.cohort.lessons.map((l) => {
                     const att = e.attendance.find((a) => a.lessonId === l.id);

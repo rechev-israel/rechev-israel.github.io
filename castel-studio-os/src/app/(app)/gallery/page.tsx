@@ -22,8 +22,7 @@ export default async function GalleryAdmin() {
     db.lookFavorite.groupBy({ by: ["lookId"], where: { businessId: user.businessId }, _count: true }),
     db.appointment.groupBy({ by: ["lookId"], where: { businessId: user.businessId, lookId: { not: null } }, _count: true }),
   ]);
-  const media = await db.publicMedia.findMany({ where: { businessId: user.businessId, id: { in: looks.flatMap((l) => l.images.filter((x) => x.startsWith("media:")).map((x) => x.slice(6))) } }, select: { id: true, mime: true, data: true } });
-  const src = (ref: string) => { if (!ref.startsWith("media:")) return SITE + ref; const m = media.find((x) => x.id === ref.slice(6)); return m ? `data:${m.mime};base64,${Buffer.from(m.data).toString("base64")}` : ""; };
+  const src = (ref: string) => (ref.startsWith("media:") ? `/api/site-media/${ref.slice(6)}` : SITE + ref);
   const form = (l?: GalleryLook) => (
     <ActionForm action={saveLookAction.bind(null, l?.id ?? null)} resetOnSuccess={!l} className="grid gap-3 sm:grid-cols-2">
       <div><Label>{L("שם התספורת", "Name (Hebrew)")}</Label><Input name="nameHe" required maxLength={80} defaultValue={l?.nameHe} /></div>

@@ -14,7 +14,7 @@ export default async function StudentLogin() {
   if (await currentStudent()) redirect("/student");
   const { locale } = await getI18n(), L = (he: string, en: string) => (locale === "he" ? he : en);
   return (
-    <main className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4">
+    <main className="silver min-h-dvh"><div className="mx-auto flex min-h-dvh max-w-sm flex-col justify-center gap-6 px-4">
       <div className="flex items-center justify-center gap-3"><BrandMark /><Wordmark sub="ACADEMY · STUDENT" /></div>
       <Card>
         <h1 className="mb-4 text-lg font-semibold">{L("כניסת תלמידים", "Student sign-in")}</h1>
@@ -25,6 +25,6 @@ export default async function StudentLogin() {
         </ActionForm>
         <p className="mt-4 text-xs text-muted">{L("פעם ראשונה? פותחים את הקישור האישי שהמדריך שלח ובוחרים שם סיסמה. שכחתם? בקשו מהמדריך קישור חדש.", "First time? Open the personal link from your instructor and choose a password there. Forgot it? Ask for a new link.")}</p>
       </Card>
-    </main>
+    </div></main>
   );
 }

@@ -4,6 +4,8 @@
   var root = document.querySelector("[data-my-castel]"); if (!root) return;
   var API = "https://castel-studio-delta.vercel.app/api/public", ORIGIN = API.replace("/api/public", ""), site = null, favs = null, prefs = null, busy = {};
   var M = function () { return window.CastelMY; }, he = function () { return document.documentElement.lang !== "en"; }, L = function (h, e) { return he() ? h : e; };
+  // hearts tapped before the first booking live only on this phone: send them to the customer card
+  function localFavs() { try { return (JSON.parse(localStorage.getItem("castel.favLooks")) || []).filter(function (x) { return typeof x === "string" && !/^site-/.test(x); }); } catch (e) { return []; } }
   function favHtml() {
     var list = favs && site ? site.looks.filter(function (l) { return favs.indexOf(l.id) >= 0; }) : [], esc = M().esc;
     return '<section class="my-sec"><h2>' + L("תספורות ששמרתי מהגלריה", "Saved from the gallery") + "</h2>" + (list.length ? '<div class="my-gal">' + list.map(function (l) {
@@ -22,7 +24,7 @@
     var f = root.querySelector('[data-mx="favs"]'), p = root.querySelector('[data-mx="prefs"]');
     if (f && !f.firstChild) {
       if (favs && site) f.innerHTML = favHtml();
-      else if (!busy.f) { busy.f = 1; Promise.all([M().api("looks.list"), fetch(API + "/site").then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })]).then(function (x) { favs = x[0].looks; site = x[1]; fill(); }).catch(function () { /* the rest of the page works */ }).then(function () { busy.f = 0; }); }
+      else if (!busy.f) { busy.f = 1; var mine = localFavs(); Promise.all([mine.length ? M().api("looks.save", { looks: mine }) : M().api("looks.list"), fetch(API + "/site").then(function (r) { return r.ok ? r.json() : Promise.reject(r.status); })]).then(function (x) { favs = x[0].looks; site = x[1]; fill(); }).catch(function () { /* the rest of the page works */ }).then(function () { busy.f = 0; }); }
     }
     if (p && !p.firstChild) {
       if (prefs) p.innerHTML = prefsHtml();

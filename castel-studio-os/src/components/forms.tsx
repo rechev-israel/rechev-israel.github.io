@@ -1,13 +1,25 @@
 "use client";
 import * as React from "react";
-import { startTransition, useActionState } from "react";
+import { useActionState } from "react";
 import { useFormStatus } from "react-dom";
 import { Button } from "@/components/ui";
 import { cn } from "@/lib/utils";
 import type { ActionState } from "@/lib/validation";
 
 const FormCtx = React.createContext<ActionState>(null);
-const PendingCtx = React.createContext(false);
+const PendingCtx = React.createContext<boolean | null>(null);
+
+/**
+ * Safety net for a rare framework race: the refreshed page can arrive without waking the waiting screen. Any small update makes
+ * React look again, so the new data appears and the button is released. Costs nothing: no network request.
+ */
+function useWake() {
+  const [, tick] = React.useState(0);
+  const timers = React.useRef<ReturnType<typeof setTimeout>[]>([]);
+  const clear = () => { timers.current.forEach(clearTimeout); timers.current = []; };
+  React.useEffect(() => clear, []);
+  return () => { clear(); timers.current = [250, 700, 1500, 3000, 6000].map((ms) => setTimeout(() => tick((n) => n + 1), ms)); };
+}
 
 export function ActionForm({
   action,
@@ -22,7 +34,29 @@ export function ActionForm({
   resetOnSuccess?: boolean;
   showSuccess?: boolean;
 }) {
-  const [state, formAction, isPending] = useActionState(action, null);
+  // `useActionState` stays only as the no-JavaScript path. With JavaScript the result is read directly from the action's promise:
+  // inside a transition the result can wait forever for the page refresh, leaving the button on "…" although the data was saved.
+  const [nativeState, formAction] = useActionState(action, null);
+  const [result, setResult] = React.useState<{ state: ActionState } | null>(null);
+  const [isPending, setPending] = React.useState(false);
+  const wake = useWake();
+  const alive = React.useRef(true);
+  React.useEffect(() => { alive.current = true; return () => { alive.current = false; }; }, []);
+  const state = result ? result.state : nativeState;
+  const submit = async (fd: FormData) => {
+    setPending(true);
+    await Promise.resolve(); // outside the submit event, so the form's own status is not tied to the page refresh
+    try {
+      const next = await action(state, fd);
+      if (alive.current) setResult({ state: next });
+    } catch (e) {
+      // A redirect is performed by the router itself; anything else is shown instead of a silent failure.
+      const redirecting = typeof (e as { digest?: unknown })?.digest === "string" && String((e as { digest: string }).digest).startsWith("NEXT_REDIRECT");
+      if (alive.current && !redirecting) setResult({ state: { error: document.documentElement.lang === "en" ? "Could not save. Please try again." : "לא הצלחנו לשמור. נסו שוב." } });
+    } finally {
+      if (alive.current) { setPending(false); wake(); }
+    }
+  };
   const ref = React.useRef<HTMLFormElement>(null);
   React.useEffect(() => {
     if (state?.ok && resetOnSuccess) ref.current?.reset();
@@ -35,12 +69,12 @@ export function ActionForm({
         action={formAction}
         className={className}
         noValidate
-        // Dispatch manually so React does not auto-reset fields: users keep their input when validation fails.
+        // Submit manually so React does not auto-reset fields: users keep their input when validation fails.
         // Without JS the native `action` still works (progressive enhancement).
         onSubmit={(e) => {
           e.preventDefault();
           const fd = new FormData(e.currentTarget, (e.nativeEvent as SubmitEvent).submitter);
-          startTransition(() => formAction(fd));
+          void submit(fd);
         }}
       >
         {children}
@@ -68,7 +102,8 @@ export function FieldError({ name }: { name: string }) {
 
 export function SubmitButton({ children, variant = "primary", size = "md", className, pendingLabel }: { children: React.ReactNode; variant?: "primary" | "secondary" | "outline" | "danger" | "ghost"; size?: "sm" | "md"; className?: string; pendingLabel?: string }) {
   const { pending: nativePending } = useFormStatus();
-  const pending = nativePending || React.useContext(PendingCtx);
+  const formPending = React.useContext(PendingCtx);
+  const pending = formPending ?? nativePending;
   return (
     <Button type="submit" variant={variant} size={size} disabled={pending} className={cn(className)} aria-busy={pending}>
       {pending ? pendingLabel ?? "…" : children}
@@ -86,11 +121,13 @@ export function InlineAction({ action, children, fields, confirm, variant = "gho
   size?: "sm" | "md";
   className?: string;
 }) {
+  const wake = useWake();
   return (
     <form
       action={action}
       onSubmit={(e) => {
         if (confirm && !window.confirm(confirm)) e.preventDefault();
+        else wake();
       }}
       className="inline"
     >

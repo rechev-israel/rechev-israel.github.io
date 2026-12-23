@@ -191,7 +191,7 @@
 
   function stepService() {
     var L = t(), c = S.cfg, note = c.note && c.note[lang()];
-    return reviewsStrip() + head(L.h1, L.h1s) + (note ? '<p class="bp-note">' + esc(note) + "</p>" : "") + '<div class="bp-svcs">' + c.services.map(function (s) {
+    return reviewsStrip() + head(L.h1, L.h1s) + picked() + (note ? '<p class="bp-note">' + esc(note) + "</p>" : "") + '<div class="bp-svcs">' + c.services.map(function (s) {
       var lk = look(s), on = S.service === s.id, desc = lk[lang()];
       return '<button type="button" class="bp-svc' + (on ? " on" : "") + (s.premiumOnly ? " prem" : "") + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '">' +
         '<span class="bp-svc-img"><img src="' + lk.img + '" alt="" loading="lazy" decoding="async"></span>' +
@@ -580,7 +580,10 @@
 
   function openManage(token) {
     S.token = token;
-    return get("/manage?t=" + encodeURIComponent(token)).then(function (d) { S.manage = d._status === 200 ? d : { error: true }; render(); if (S.manage.googleAsk) setTimeout(openGoogleAsk, 1400); })
+    return get("/manage?t=" + encodeURIComponent(token)).then(function (d) { S.manage = d._status === 200 ? d : { error: true }; render();
+      // "How was it?" makes sense only after the visit: keep the reminder quiet until two hours after the appointment
+      if (S.manage.endsAt > Date.now()) try { localStorage.setItem("castel.review.snooze", String(S.manage.endsAt + 72e5)); } catch (e) { /* private mode */ }
+      if (S.manage.googleAsk) setTimeout(openGoogleAsk, 1400); })
       .catch(function () { S.manage = { error: true }; render(); });
   }
 
