@@ -50,7 +50,7 @@ const CONFIG = {
     ]
   },
 
-  // מחירון. desc ריק = לא מוצג תיאור (גזירות / פנסים ממתינים להגדרה מדויקת)
+  // מחירון. desc ריק = לא מוצג תיאור
   services: [
     { he: "תספורת רגילה", en: "Classic Haircut", price: 60,
       dhe: "תספורת גברים קלאסית, מותאמת למבנה הפנים ולסגנון שלך.", den: "A classic men's haircut, tailored to your face and style." },
@@ -59,9 +59,7 @@ const CONFIG = {
     { he: "סידור זקן", en: "Beard Tidy-Up", price: 20,
       dhe: "סידור קווים וניקוי הזקן לגימור חד.", den: "Clean lines and a tidy shape for a sharp finish." },
     { he: "תספורת גזירות", en: "Scissor-Work Haircut", price: 90,
-      dhe: "תספורת עם עבודת גזירות ומספריים מדויקת.", den: "A haircut with precise cutting and scissor work." },
-    { he: "תספורת פנסים", en: "Hair Design Haircut", price: 120,
-      dhe: "תספורת עם פנסים: קווים ועיצובים בשיער.", den: "A haircut with lines and designs cut into the hair." }
+      dhe: "תספורת עם עבודת גזירות ומספריים מדויקת.", den: "A haircut with precise cutting and scissor work." }
   ],
 
   // גלריה: עבודות אמיתיות של il.cutzz. להוספה: שמים קובץ ב-images/gallery ומוסיפים שורה
