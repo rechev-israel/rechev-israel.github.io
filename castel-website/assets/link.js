@@ -26,7 +26,7 @@
       var list = (s.slots || []).filter(function (x) { return !x.premium; }).slice(0, 8);
       if (!list.length) { box.innerHTML = '<span class="lk-muted">היום מלא.</span> ' + more("לתורים הקרובים ←"); return; }
       box.innerHTML = list.map(function (x) { return '<a class="lk-slot" href="/book/?service=' + encodeURIComponent(svc.id) + "&date=" + day + "&start=" + Number(x.start) + '">' + esc(x.label) + "</a>"; }).join("") +
-        '<span class="lk-muted" style="flex-basis:100%">' + esc(svc.he) + " · ₪" + esc(svc.price) + "</span>";
+        '<span class="lk-muted">' + esc(svc.he) + " · ₪" + esc(svc.price) + "</span>";
     });
   }).catch(function () { box.innerHTML = more("לקביעת תור ←"); });
 })();

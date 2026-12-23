@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <script data-move>/* old address -> ilcutzz.com, carrying this device's saved settings */(function(){try{var N="ilcutzz.com",h=location.hostname,L=localStorage,P="#castel-migrate=",i,k;function ok(k){return k&&k.indexOf("castel")===0}if(h==="remarkable-sfogliatella-b3c7b4.netlify.app"){var d={};for(i=0;i<L.length;i++){k=L.key(i);if(ok(k))d[k]=L.getItem(k)}var c={};document.cookie.replace(/(?:^|; )(castel_consent|castel_vid)=([^;]*)/g,function(_,a,b){c[a]=b});var p=btoa(unescape(encodeURIComponent(JSON.stringify({d:d,c:c,h:location.hash}))));location.replace("https://"+N+location.pathname+location.search+P+p);return}if((h===N||h==="www."+N)&&location.hash.indexOf(P)===0){var o=JSON.parse(decodeURIComponent(escape(atob(location.hash.slice(P.length)))));for(k in o.d)if(ok(k)&&L.getItem(k)===null)L.setItem(k,o.d[k]);for(k in o.c)if(/^[\w]*$/.test(o.c[k])&&!new RegExp("(?:^|; )"+k+"=").test(document.cookie))document.cookie=k+"="+o.c[k]+"; Max-Age=31536000; Path=/; SameSite=Lax; Secure";var g=typeof o.h==="string"&&/^#[\w-]*$/.test(o.h)?o.h:"";history.replaceState(null,"",location.pathname+location.search+g)}}catch(e){try{if(location.hash.indexOf("#castel-migrate=")===0)history.replaceState(null,"",location.pathname+location.search)}catch(_){}}})();</script>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="castel-version" content="2401a8f0845e">
+<meta name="castel-version" content="c13bb8da4ed0">
 <meta name="theme-color" content="#0B0B0B">
 <link rel="preconnect" href="https://castel-studio-delta.vercel.app" crossorigin>
 <link rel="manifest" href="/manifest.json">
@@ -18,38 +18,35 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;1,300;1,400&amp;family=Manrope:wght@400;500;600&amp;family=Heebo:wght@200;300;400;500;600&amp;display=swap" rel="stylesheet">
+<link rel="stylesheet" href="/assets/book.css?v=369423ef1a">
+<link rel="stylesheet" href="/assets/titanium.css?v=a9d2c6bc73">
 <title>il.cutzz · מספרה לגברים באשקלון</title>
 <meta name="description" content="il.cutzz, מספרה לגברים באשקלון. קובעים תור אונליין, רואים תורים פנויים להיום, ניווט וביקורות.">
 <meta name="robots" content="noindex">
-<link rel="stylesheet" href="/assets/link.css?v=acbec37381">
+<link rel="stylesheet" href="/assets/link.css?v=d702045783">
 </head>
-<body class="lk">
-<main class="lk-wrap" id="main">
-  <header class="lk-head">
-    <img class="lk-logo" src="/images/logo-mark.png" alt="" width="56" height="80">
-    <h1><span class="wm">il<i>.</i>cutzz</span></h1>
-    <p data-t="sub">מספרה לגברים · יריחו 12/2, אשקלון</p>
-  </header>
-
-  <a class="lk-btn main" data-go="/book/" href="/book/"><b data-t="book">קביעת תור אונליין</b><small data-t="bookSub">בוחרים שירות, ספר ושעה. דקה וזה סגור</small></a>
-
-  <section class="lk-today" aria-live="polite">
-    <h2 data-t="today">פנוי היום</h2>
-    <div class="lk-slots" data-slots><span class="lk-muted" data-t="loading">בודק מה פנוי…</span></div>
+<body class="lk lk-home">
+<main class="bp lk-wrap" id="main">
+  <section class="bp-hero">
+    <img class="bp-hero-img" src="/images/hero-m.webp" alt="" width="1080" height="1600" fetchpriority="high">
+    <div class="bp-hero-txt"><img class="wm-mark" src="/images/logo-mark.png" alt="" width="41" height="58"><h1><span class="wm">il<i>.</i>cutzz</span></h1><p>מספרה לגברים · יריחו 12/2, אשקלון</p></div>
   </section>
-
-  <nav class="lk-list">
-    <a class="lk-btn" data-wa href="https://wa.me/972555711239" target="_blank" rel="noopener"><b data-t="wa">וואטסאפ</b><small data-t="waSub">שאלה? כתבו לנו</small></a>
-    <a class="lk-btn" href="https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2012%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&amp;navigate=yes" target="_blank" rel="noopener"><b data-t="waze">ניווט בוויז</b><small>יריחו 12/2, אשקלון</small></a>
-    <a class="lk-btn" href="https://www.google.com/maps/search/?api=1&amp;query=Jericho+12+Ashkelon+Israel" target="_blank" rel="noopener"><b data-t="maps">גוגל מפות</b><small data-t="mapsSub">מיקום, שעות וביקורות</small></a>
-    <a class="lk-btn" data-go="/duo/" href="/duo/"><b data-t="duo">תור זוגי</b><small data-t="duoSub">לך ולחבר, אחד אחרי השני</small></a>
-    <a class="lk-btn" href="/my/"><b data-t="my">התורים שלי</b><small data-t="mySub">שינוי, ביטול ותור חוזר</small></a>
-    <a class="lk-btn" href="tel:+972555711239"><b data-t="call">חיוג</b><small dir="ltr">055-571-1239</small></a>
+  <a class="bp-btn lk-cta" href="/book/"><span>קביעת תור אונליין</span></a>
+  <p class="lk-cap">בוחרים שירות, ספר ושעה. דקה וזה סגור.</p>
+  <section class="lk-today" aria-live="polite"><h2>פנוי היום</h2><div class="lk-slots" data-slots><span class="lk-muted">בודק מה פנוי…</span></div></section>
+  <nav class="lk-list" aria-label="קישורים">
+    <a class="lk-row" href="https://wa.me/972555711239" target="_blank" rel="noopener"><span class="lk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 19l1.2-3.6A7.5 7.5 0 1 1 9 18z"/><path d="M9.3 9.2c0 3 2.6 5.5 5.4 5.6l.9-1.6-2-1-.8.8c-.9-.4-1.6-1.1-2-2l.8-.8-1-2z"/></svg></span><span><b>וואטסאפ</b><small>שאלה? כתבו לנו</small></span><i aria-hidden="true"></i></a>
+    <a class="lk-row" href="https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2012%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&amp;navigate=yes" target="_blank" rel="noopener"><span class="lk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 4L4 11l7 2 2 7z"/></svg></span><span><b>ניווט בוויז</b><small>יריחו 12/2, אשקלון</small></span><i aria-hidden="true"></i></a>
+    <a class="lk-row" href="https://www.google.com/maps/search/?api=1&amp;query=Jericho+12+Ashkelon+Israel" target="_blank" rel="noopener"><span class="lk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 21s6.5-6 6.5-11a6.5 6.5 0 0 0-13 0c0 5 6.500 11 6.500 11z"/><circle cx="12" cy="10" r="2.400"/></svg></span><span><b>גוגל מפות</b><small>מיקום וביקורות</small></span><i aria-hidden="true"></i></a>
+    <a class="lk-row" href="/duo/"><span class="lk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8" r="3"/><path d="M3.500 19c0-3 2.500-5 5.500-5s5.500 2 5.500 5"/><circle cx="17" cy="9" r="2.300"/><path d="M16.500 14c2.500 0 4 1.600 4 4"/></svg></span><span><b>תור זוגי</b><small>לך ולחבר, אחד אחרי השני</small></span><i aria-hidden="true"></i></a>
+    <a class="lk-row" href="/my/"><span class="lk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="4" y="5.500" width="16" height="14.500" rx="2"/><path d="M4 10h16M8.500 3.500v4M15.500 3.500v4"/></svg></span><span><b>התורים שלי</b><small>שינוי, ביטול ותור חוזר</small></span><i aria-hidden="true"></i></a>
+    <a class="lk-row" href="tel:+972555711239"><span class="lk-ic"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 4h3l1.500 4-2 1.500a11 11 0 0 0 6 6l1.500-2 4 1.500v3a1.500 1.500 0 0 1-1.600 1.500A15.500 15.500 0 0 1 4.500 5.600 1.500 1.500 0 0 1 6 4z"/></svg></span><span><b>חיוג</b><small><bdi dir="ltr">055-571-1239</bdi></small></span><i aria-hidden="true"></i></a>
   </nav>
-
-  <footer class="lk-foot"><a href="/">ilcutzz.com</a> · <a href="https://www.instagram.com/il.cutzz/" target="_blank" rel="noopener">@il.cutzz</a> · <a href="/privacy/" data-t="privacy">פרטיות</a></footer>
 </main>
-<script src="/assets/link.js?v=1ef7b69396" defer></script>
+<footer class="bp-foot">
+  <a href="/">il.cutzz</a> · <a href="https://www.instagram.com/il.cutzz/" target="_blank" rel="noopener">Instagram</a> · <a href="/privacy/">מדיניות פרטיות</a> · <a href="/accessibility/">הצהרת נגישות</a>
+</footer>
+<script src="/assets/link.js?v=cb555e1e00" defer></script>
 <script src="/assets/track.js?v=0ee6d75f68" defer></script>
 </body>
 </html>
