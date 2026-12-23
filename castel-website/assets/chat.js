@@ -53,10 +53,10 @@
   var main = function () { var l = (C && C.services || []).filter(function (s) { return !s.premiumOnly; }); return l.filter(function (s) { return /תספורת גבר/.test(s.he); })[0] || l[0]; };
   var RULES = [
     ["human", /לדבר עם (בן|מישהו|הספר|נציג)/], ["kids", /ילד|תינוק|\bkids?\b|child|toddler/], ["human", /נציג|בן ?אדם|לדבר עם|טלפון|להתקשר|וואטסאפ|ווצאפ|phone|call you|human|whatsapp/], ["course", /קורס|אקדמי|ללמוד|לימוד|ספרות|course|academy|learn/],
-    ["cancel", /ביטול|בטל|לשנות|שינוי|להזיז|לדחות|cancel|resched|change my/], ["late", /איחור|מאחר|לאחר|\blate\b/], ["gift", /מתנה|שובר|גיפט|gift|voucher/], ["park", /חני|לחנות|parking/],
+    ["cancel", /ביטול|בטל|לשנות|שינוי|להזיז|לדחות|cancel|resched|change my/], ["late", /איחור|מאחר|\blate\b/], ["gift", /מתנה|שובר|גיפט|gift|voucher/], ["park", /חני|לחנות|parking/],
     ["where", /איפה|כתובת|הגעה|להגיע|מיקום|וויז|ווייז|waze|where|address|direction|location/], ["free", /פנוי|פנויה|תור.*(קרוב|היום|מחר|השבוע)|(קרוב|היום|מחר).*תור|free|avail|slot|next app/], ["hours", /שעות|פתוח|סגור|פותחים|סוגרים|שישי|שבת|\bopen|hours|clos/],
     ["price", /מחיר|עולה|עולים|כמה זה|עלות|₪|שקל|price|cost|how much/], ["dur", /כמה זמן|לוקח|לוקחת|אורך|how long|duration/], ["pay", /תשלום|לשלם|אשראי|ביט|מזומן|\bpay|credit|cash/],
-    ["club", /מועדון|הטבות|נקודות|אזור אישי|התור שלי|התורים שלי|club|points|rewards|my app/], ["book", /לקבוע|לקבוע|קובעים|להזמין|תור|book|appoint/], ["how", /מה (אומר|נשמע|קורה|המצב|שלומ|העניינים|איתך)|איך (אתה|הולך)|how are you|what'?s up/], ["who", /מי אתה|מי זה|אתה (רובוט|בוט|אמיתי|אנושי)|רובוט|\bbot\b|who are you|are you (real|human)/], ["hi", /^(היי|הי|שלום|אהלן|בוקר טוב|ערב טוב|hi|hey|hello)\b|^(היי|הי|שלום|אהלן)/], ["thx", /תודה|מעולה|אחלה|thank|great/]
+    ["club", /מועדון|הטבות|נקודות|אזור אישי|התור שלי|התורים שלי|club|points|rewards|my app/], ["book", /לקבוע|לקבוע|קובעים|להזמין|תור|book|appoint/], ["how", /מה (אומר|נשמע|קורה|המצב|שלומ|העניינים|איתך)|איך (אתה|הולך)|how are you|what'?s up/], ["who", /איך קוראים|מה השם|your name|מי אתה|מי זה|אתה (רובוט|בוט|אמיתי|אנושי)|רובוט|\bbot\b|who are you|are you (real|human)/], ["hi", /^(היי|הי|שלום|אהלן|בוקר טוב|ערב טוב|hi|hey|hello)\b|^(היי|הי|שלום|אהלן)/], ["thx", /תודה|מעולה|אחלה|thank|great/], ["who", /להב|lahav/]
   ];
   function intent(q) { for (var i = 0; i < RULES.length; i++) if (RULES[i][1].test(q)) return RULES[i][0]; return service(q) ? "price" : ""; }
   function price(s) { return P(nm(s) + ": " + money(s.price) + L(", בערך ", ", about ") + mins(s.durationMin) + "."); }
@@ -65,7 +65,7 @@
     var off = P(L("לא הצלחתי להביא את הנתונים כרגע.", "I couldn't load the live data right now.")) + ln([waL(q), bookL()]);
     if (k === "hi") return P(L("היי! במה אפשר לעזור?", "Hi! How can I help?"));
     if (k === "how") return P(L("הכול טוב, תודה ששאלת! במה אפשר לעזור? אולי לבדוק תור פנוי?", "All good, thanks for asking! How can I help? Maybe find you a free time?")) + ln([bookL()]);
-    if (k === "who") return P(L("אני עוזר דיגיטלי, לא בן אדם. אני עונה על מחירים, שעות, כתובת ותורים. כדי לדבר עם הצוות אפשר לכתוב בוואטסאפ.", "I'm a digital assistant, not a person. I answer about prices, hours, the address and appointments. To reach the team, use WhatsApp.")) + ln([waL()]);
+    if (k === "who") return P(L("אני להב, עוזר דיגיטלי, לא בן אדם. אני עונה על מחירים, שעות, כתובת ותורים. כדי לדבר עם הצוות אפשר לכתוב בוואטסאפ.", "I'm Lahav, a digital assistant, not a person. I answer about prices, hours, the address and appointments. To reach the team, use WhatsApp.")) + ln([waL()]);
     if (k === "thx") return P(L("בשמחה. נתראה במספרה!", "You're welcome. See you at the shop!"));
     if (k === "kids") return P(L("אנחנו מספרת גברים, ולא עושים תספורות ילדים.", "We're a men's barbershop and don't do children's haircuts."));
     if (k === "human") return P(L("אפשר לכתוב לנו בוואטסאפ" + (phone ? " או להתקשר ל־" + phone : "") + ".", "Message us on WhatsApp" + (phone ? " or call " + phone : "") + ".")) + ln([waL()].concat(phone ? [[L("להתקשר", "Call"), "tel:" + phone]] : []));
@@ -124,11 +124,11 @@
     var sub = box.querySelector(".ct-tt span"), txt = sub.textContent; sub.textContent = L("מקליד…", "Typing…"); var b = add("bot", DOTS());
     return typed(q, quick).then(function (html) { sub.textContent = txt; b.innerHTML = html; busy = false; var g = box.querySelector(".ct-log"); g.scrollTop = Math.max(0, b.offsetTop - 70 - g.offsetTop + g.clientTop); if (b.offsetTop + b.offsetHeight - g.offsetTop < g.clientHeight) g.scrollTop = 0; });
   }
-  function hello() { add("bot", P(L("היי! אני העוזר הדיגיטלי של il.cutzz. אפשר לשאול אותי על מחירים, שעות, כתובת ותורים פנויים.", "Hi! I'm the il.cutzz digital assistant. Ask me about prices, hours, the address and free times."))); }
+  function hello() { add("bot", P(L("היי! אני להב, העוזר הדיגיטלי של il.cutzz. אפשר לשאול אותי על מחירים, שעות, כתובת ותורים פנויים.", "Hi! I'm Lahav, the il.cutzz digital assistant. Ask me about prices, hours, the address and free times."))); }
   function draw() {
     var chips = he() ? ["מתי התור הפנוי הקרוב?", "כמה עולה תספורת?", "מה שעות הפתיחה?", "איפה אתם?", "איך מבטלים תור?", "פרטים על הקורס"] : ["Next free time?", "How much is a haircut?", "Opening hours?", "Where are you?", "How do I cancel?", "About the course"];
-    fab.setAttribute("aria-label", L("פתיחת הצ׳אט", "Open chat")); box.setAttribute("aria-label", L("העוזר הדיגיטלי של il.cutzz", "il.cutzz digital assistant")); box.dir = he() ? "rtl" : "ltr";
-    box.innerHTML = '<div class="ct-hd"><span class="ct-av"><img src="/images/logo-mark.png" alt=""></span><div class="ct-tt"><b>il.cutzz</b><span>' + L("עוזר דיגיטלי · תשובות אוטומטיות", "Digital assistant · automatic answers") + '</span></div><button type="button" data-new aria-label="' + L("שיחה חדשה", "New chat") + '" title="' + L("שיחה חדשה", "New chat") + '">↺</button><button type="button" data-x aria-label="' + L("סגירה", "Close") + '">✕</button></div><div class="ct-log" role="log" aria-live="polite"></div><div class="ct-ch">' + chips.map(function (c) { return '<button type="button" data-q>' + esc(c) + "</button>"; }).join("") + '</div><form class="ct-fm"><input name="q" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="' + L("כתבו שאלה…", "Type a question…") + '" aria-label="' + L("השאלה שלך", "Your question") + '"><button type="submit">' + L("שליחה", "Send") + "</button></form>";
+    fab.setAttribute("aria-label", L("צ׳אט עם להב, העוזר הדיגיטלי", "Chat with Lahav, the digital assistant")); box.setAttribute("aria-label", L("להב, העוזר הדיגיטלי של il.cutzz", "Lahav, il.cutzz digital assistant")); box.dir = he() ? "rtl" : "ltr";
+    box.innerHTML = '<div class="ct-hd"><span class="ct-av"><img src="/images/logo-mark.png" alt=""></span><div class="ct-tt"><b>' + L("להב", "Lahav") + "</b><span>" + L("העוזר הדיגיטלי של il.cutzz", "il.cutzz digital assistant") + '</span></div><button type="button" data-new aria-label="' + L("שיחה חדשה", "New chat") + '" title="' + L("שיחה חדשה", "New chat") + '">↺</button><button type="button" data-x aria-label="' + L("סגירה", "Close") + '">✕</button></div><div class="ct-log" role="log" aria-live="polite"></div><div class="ct-ch">' + chips.map(function (c) { return '<button type="button" data-q>' + esc(c) + "</button>"; }).join("") + '</div><form class="ct-fm"><input name="q" maxlength="200" autocomplete="off" enterkeyhint="send" placeholder="' + L("כתבו שאלה…", "Type a question…") + '" aria-label="' + L("השאלה שלך", "Your question") + '"><button type="submit">' + L("שליחה", "Send") + "</button></form>";
     hello();
   }
   function open() {
@@ -138,7 +138,7 @@
   function close() { box.classList.remove("show"); box.inert = true; if (last && last.focus) last.focus({ preventScroll: true }); }
 
   var st = document.createElement("style"); st.textContent = css; document.head.appendChild(st);
-  fab = document.createElement("button"); fab.type = "button"; fab.className = "ct-fab"; fab.setAttribute("aria-haspopup", "dialog"); fab.setAttribute("aria-label", L("פתיחת הצ׳אט", "Open chat")); fab.innerHTML = '<img src="/images/logo-mark.png" alt=""><i aria-hidden="true"></i>';
+  fab = document.createElement("button"); fab.type = "button"; fab.className = "ct-fab"; fab.setAttribute("aria-haspopup", "dialog"); fab.setAttribute("aria-label", L("צ׳אט עם להב, העוזר הדיגיטלי", "Chat with Lahav, the digital assistant")); fab.innerHTML = '<img src="/images/logo-mark.png" alt=""><i aria-hidden="true"></i>';
   box = document.createElement("section"); box.className = "ct-box"; box.setAttribute("role", "dialog"); box.inert = true;
   document.body.appendChild(fab); document.body.appendChild(box);
   fab.addEventListener("click", open);

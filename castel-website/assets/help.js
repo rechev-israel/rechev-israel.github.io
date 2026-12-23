@@ -16,7 +16,7 @@
 
   var T = {
     he: {
-      faqH: "שאלות נפוצות", asstH: "העוזר של il.cutzz", asstSub: "שאלו על מחירים, תורים פנויים, ביטולים או הגעה. התשובות מבוססות על הנתונים האמיתיים של המספרה.", ph: "למשל: מתי יש תור פנוי?", ask: "שאל",
+      faqH: "שאלות נפוצות", asstH: "להב, העוזר הדיגיטלי של il.cutzz", asstSub: "שאלו על מחירים, תורים פנויים, ביטולים או הגעה. התשובות מבוססות על הנתונים האמיתיים של המספרה.", ph: "למשל: מתי יש תור פנוי?", ask: "שאל",
       chips: ["מתי יש תור פנוי?", "כמה עולה תספורת?", "איך מבטלים תור?", "איפה אתם?"], estH: "מחשבון מחיר", estSub: "בחרו שירותים וראו מחיר וזמן משוערים.", total: "סה״כ", dur: "זמן משוער", min: "דק׳", cmpH: "השוואת שירותים", svc: "שירות", price: "מחיר", time: "זמן", prem: "פרימיום", bookThis: "לקביעת תור",
       loading: "טוען…", noFree: "לא מצאתי כרגע תורים פנויים בימים הקרובים. אפשר להצטרף לרשימת המתנה ב־MY il.cutzz.", free: "התורים הפנויים הקרובים ל{s}:", bookAt: "לקביעת התור",
       prices: "המחירים העדכניים:", cancel: "אפשר לבטל או לשנות תור דרך MY il.cutzz או הקישור שקיבלתם, עד {h} שעות לפני התור. אחר כך — בטלפון {p}.", late: "חשוב לדעת: ", where: "אנחנו ב{a}.", nav: "ניווט ב־Waze", call: "אפשר להתקשר: ", howBook: "קובעים תור אונליין: בוחרים שירות, יום ושעה פנויים, ומקבלים אישור. ", book: "לקביעת תור", my: "ב־MY il.cutzz רואים את התורים, המועדון וההטבות שלכם.", myGo: "ל־MY il.cutzz",
@@ -24,7 +24,7 @@
       q: [["איך קובעים תור?", "book"], ["עד מתי אפשר לבטל או לשנות?", "cancel"], ["מה המחירים?", "price"], ["איפה המספרה?", "where"], ["מה זה MY il.cutzz?", "my"], ["מה קורה אם מאחרים?", "late"]]
     },
     en: {
-      faqH: "FAQ", asstH: "il.cutzz assistant", asstSub: "Ask about prices, free times, cancellations or getting here. Answers come from the shop's real data.", ph: "e.g. When is the next free slot?", ask: "Ask",
+      faqH: "FAQ", asstH: "Lahav, il.cutzz digital assistant", asstSub: "Ask about prices, free times, cancellations or getting here. Answers come from the shop's real data.", ph: "e.g. When is the next free slot?", ask: "Ask",
       chips: ["When is the next free slot?", "How much is a haircut?", "How do I cancel?", "Where are you?"], estH: "Price estimator", estSub: "Pick services to see an estimated price and time.", total: "Total", dur: "Estimated time", min: "min", cmpH: "Compare services", svc: "Service", price: "Price", time: "Time", prem: "Premium", bookThis: "Book",
       loading: "Loading…", noFree: "No free slots in the coming days right now. You can join the waitlist in MY il.cutzz.", free: "Next free times for {s}:", bookAt: "Book this time",
       prices: "Current prices:", cancel: "You can cancel or change through MY il.cutzz or your booking link, up to {h} hours before. After that — call {p}.", late: "Good to know: ", where: "We're at {a}.", nav: "Navigate with Waze", call: "Call us: ", howBook: "Book online: choose a service, a free day and time, and get a confirmation. ", book: "Book now", my: "MY il.cutzz shows your appointments, club and rewards.", myGo: "Open MY il.cutzz",
