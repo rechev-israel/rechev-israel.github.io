@@ -83,9 +83,13 @@
     }
   };
   // Customer-facing descriptions and imagery (presentation only — prices, durations and IDs come from the system).
+  function isCombo(s) { return /תספורת.*זקן/.test(s.he); }
   var LOOK = [
     { test: function (s) { return s.premiumOnly; }, img: "/images/hero-m.webp", he: "תספורת מחוץ לשעות הפעילות", en: "A haircut outside regular opening hours" },
     { test: function (s) { return /גזיר/.test(s.he); }, img: "/images/gallery/04.webp", he: "תספורת גזירות כל הראש בסטייל אופנתי", en: "Full scissor cut in a fashionable style" },
+    { test: isCombo, img: "/images/gallery/01.webp", he: "תספורת יחד עם סידור הזקן, למראה שלם ומדויק", en: "A haircut together with a beard tidy-up" },
+    // once "haircut + beard" is a service of its own, the regular haircut must not promise a beard too
+    { test: function (s) { return /גבר/.test(s.he) && S.cfg && S.cfg.services.some(isCombo); }, img: "/images/gallery/06.webp", he: "תספורת גברים מותאמת למבנה הפנים ולסגנון שלך", en: "A men's haircut tailored to your face and style" },
     { test: function (s) { return /גבר/.test(s.he); }, img: "/images/gallery/06.webp", he: "תספורת משולבת עם עיצוב לזקן", en: "Haircut combined with beard styling" }
   ];
   function look(s) { for (var i = 0; i < LOOK.length; i++) if (LOOK[i].test(s)) return LOOK[i]; return { img: "/images/gallery/02.webp", he: "", en: "" }; }
@@ -192,7 +196,7 @@
   function stepService() {
     var L = t(), c = S.cfg, note = c.note && c.note[lang()];
     return reviewsStrip() + head(L.h1, L.h1s) + picked() + (note ? '<p class="bp-note">' + esc(note) + "</p>" : "") + '<div class="bp-svcs">' + c.services.map(function (s) {
-      var lk = look(s), on = S.service === s.id, desc = lk[lang()];
+      var lk = look(s), on = S.service === s.id, desc = (lang() === "en" ? s.den : s.dhe) || lk[lang()]; // the owner's own text comes first
       return '<button type="button" class="bp-svc' + (on ? " on" : "") + (s.premiumOnly ? " prem" : "") + '" data-svc="' + esc(s.id) + '" aria-pressed="' + on + '">' +
         '<span class="bp-svc-img"><img src="' + lk.img + '" alt="" loading="lazy" decoding="async"></span>' +
         '<span class="bp-svc-body">' + (s.premiumOnly ? '<span class="bp-badge">★ ' + L.premium + "</span>" : "") +
