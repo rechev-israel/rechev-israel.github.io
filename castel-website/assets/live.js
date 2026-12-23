@@ -29,7 +29,7 @@
       if (me.nextCut && me.nextCut.due) return '<a class="lv-me" href="/book/"><b>' + hi + "</b><span>" + (h ? "עברו " + me.nextCut.weeksSince + " שבועות מהתספורת האחרונה. אולי הגיע הזמן להתחדש?" : "It's been " + me.nextCut.weeksSince + " weeks since your last cut. Time for a fresh one?") + "</span></a>";
       return '<a class="lv-me" href="/my/"><b>' + hi + "</b><span>MY il.cutzz</span></a>";
     }
-    if (!device() && !firstSeen()) return '<p class="lv-first"><b>' + (h ? "ביקור ראשון?" : "First visit?") + "</b> " + (h ? "בוחרים שירות, בוחרים שעה פנויה, ומקבלים אישור. אנחנו ביריחו 11, אשקלון." : "Pick a service, pick a free time, get a confirmation. We're at Yericho 11, Ashkelon.") + ' <button type="button" class="lv-x" data-lv-x aria-label="' + (h ? "סגירה" : "Close") + '">✕</button></p>';
+    if (!device() && !firstSeen()) return '<p class="lv-first"><b>' + (h ? "ביקור ראשון?" : "First visit?") + "</b> " + (h ? "בוחרים שירות, בוחרים שעה פנויה, ומקבלים אישור. אנחנו ביריחו 12/2, אשקלון." : "Pick a service, pick a free time, get a confirmation. We're at Yericho 12/2, Ashkelon.") + ' <button type="button" class="lv-x" data-lv-x aria-label="' + (h ? "סגירה" : "Close") + '">✕</button></p>';
     return "";
   }
   function render() {

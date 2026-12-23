@@ -31,9 +31,9 @@
   if (!root) return;
 
   // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
-  var ADDR = { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" };
+  var ADDR = { he: "יריחו 12/2, אשקלון", en: "Jericho Street 12/2, Ashkelon, Israel" };
   var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
-  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel";
+  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+12+Ashkelon+Israel";
   function locBlock() {
     var he = document.documentElement.lang !== "en";
     return '<div class="loc-box"><p class="loc-t">📍 ' + (he ? ADDR.he : ADDR.en) + '</p><div class="loc-btns"><a class="loc-b" href="' + WAZE + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Waze" : "Waze") + '</a><a class="loc-b" href="' + GMAPS + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Google Maps" : "Google Maps") + '</a><button type="button" class="loc-b" data-copy-addr="' + (he ? ADDR.he : ADDR.en) + '">' + (he ? "העתקת כתובת" : "Copy address") + "</button></div></div>";

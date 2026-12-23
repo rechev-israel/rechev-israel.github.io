@@ -33,9 +33,9 @@
   if (!root) return;
 
   // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
-  var ADDR = { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" };
+  var ADDR = { he: "יריחו 12/2, אשקלון", en: "Jericho Street 12/2, Ashkelon, Israel" };
   var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
-  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel";
+  var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+12+Ashkelon+Israel";
   function locBlock() {
     var he = document.documentElement.lang !== "en";
     return '<div class="loc-box"><p class="loc-t">📍 ' + (he ? ADDR.he : ADDR.en) + '</p><div class="loc-btns"><a class="loc-b" href="' + WAZE + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Waze" : "Waze") + '</a><a class="loc-b" href="' + GMAPS + '" target="_blank" rel="noopener">' + (he ? "ניווט ב־Google Maps" : "Google Maps") + '</a><button type="button" class="loc-b" data-copy-addr="' + (he ? ADDR.he : ADDR.en) + '">' + (he ? "העתקת כתובת" : "Copy address") + "</button></div></div>";
@@ -544,7 +544,7 @@
   // ───────── Phase 4 — personal experience (hair profile, goals, routine, passport, journey, WRAPPED…) ─────────
   var P4 = {
     he: {
-      welcomeH: "ברוך הבא ל־<span class=\"ilc\">il.cutzz</span>", welcomeSub: "מספרה בוטיק ביריחו 11, אשקלון. ככה זה עובד:", welcomeSteps: ["בוחרים שירות", "בוחרים יום ושעה פנויים", "מקבלים אישור ותזכורת, ומגיעים"], welcomeSvc: "לשירותים ולמחירים", welcomePrefs: "ספר לנו על השיער שלך (לא חובה)",
+      welcomeH: "ברוך הבא ל־<span class=\"ilc\">il.cutzz</span>", welcomeSub: "מספרה בוטיק ביריחו 12/2, אשקלון. ככה זה עובד:", welcomeSteps: ["בוחרים שירות", "בוחרים יום ושעה פנויים", "מקבלים אישור ותזכורת, ומגיעים"], welcomeSvc: "לשירותים ולמחירים", welcomePrefs: "ספר לנו על השיער שלך (לא חובה)",
       nextCutH: "התספורת הבאה", nextCutBody: "עברו {w} מהתספורת האחרונה שלך. אולי הגיע הזמן להתחדש?", nextCutSoon: "התספורת האחרונה שלך הייתה לפני {w}. לפי הקצב שלך, כדאי לקבוע לקראת {d}.", wk1: "שבוע", wkN: "{n} שבועות", days0: "כמה ימים",
       basis: { history: "לפי הקצב שלך", reminder: "לפי התזכורת שבחרת", default: "כלל אצבע: כל 4 שבועות" }, bookNow: "לקביעת תור",
       qPassport: "הדרכון שלי", qPassportSub: "פרופיל, הישגים וכרטיס", qJourney: "המסע שלי", qJourneySub: "כל התספורות שלך", qWrapped: "WRAPPED", qWrappedSub: "הסיכום האישי שלך",
@@ -569,7 +569,7 @@
       wH: "<span class=\"ilc\">il.cutzz</span> WRAPPED", wPeriod: { all: "מאז ומעולם", "6m": "חצי שנה אחרונה" }, wVisits: "ביקורים", wTop: "השירות שהכי אהבת", wGap: "כל {n} ימים בממוצע", wMonths: "חודשים עם תספורת", wRewards: "הטבות שצברת", wRating: "הדירוג הממוצע שלך", wBarber: "הספר שלך", wSince: "איתנו מאז {d}", wEmpty: "אין עדיין ביקורים בתקופה הזו.", wShare: "שיתוף", wSave: "שמירת תמונה", wShareNote: "התמונה לשיתוף לא כוללת שם, טלפון או פרטים אישיים."
     },
     en: {
-      welcomeH: "Welcome to <span class=\"ilc\">il.cutzz</span>", welcomeSub: "A boutique barbershop at Yericho 11, Ashkelon. Here's how it works:", welcomeSteps: ["Pick a service", "Pick a free day and time", "Get a confirmation and reminder, then come in"], welcomeSvc: "Services & prices", welcomePrefs: "Tell us about your hair (optional)",
+      welcomeH: "Welcome to <span class=\"ilc\">il.cutzz</span>", welcomeSub: "A boutique barbershop at Yericho 12/2, Ashkelon. Here's how it works:", welcomeSteps: ["Pick a service", "Pick a free day and time", "Get a confirmation and reminder, then come in"], welcomeSvc: "Services & prices", welcomePrefs: "Tell us about your hair (optional)",
       nextCutH: "Your next haircut", nextCutBody: "It's been {w} since your last haircut. Time for a fresh one?", nextCutSoon: "Your last haircut was {w} ago. At your pace, aim for around {d}.", wk1: "a week", wkN: "{n} weeks", days0: "a few days",
       basis: { history: "Based on your pace", reminder: "Based on your reminder", default: "Rule of thumb: every 4 weeks" }, bookNow: "Book now",
       qPassport: "My passport", qPassportSub: "Profile, badges & card", qJourney: "My journey", qJourneySub: "All your haircuts", qWrapped: "WRAPPED", qWrappedSub: "Your personal recap",
@@ -791,7 +791,7 @@
     if (w.rewards) rows.push([String(w.rewards), p.wRewards]);
     var y0 = 440; x.direction = rtl ? "rtl" : "ltr";
     rows.slice(0, 5).forEach(function (r, i) { var yy = y0 + i * 165; x.fillStyle = "#f3eadb"; x.font = (r[0].length > 12 ? "300 58px" : "300 92px") + " Georgia, serif"; x.fillText(r[0], 540, yy); x.fillStyle = "rgba(233,216,189,.7)"; x.font = "400 34px sans-serif"; x.fillText(r[1], 540, yy + 52); });
-    x.fillStyle = "rgba(200,205,212,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 11, אשקלון · @il.cutzz", 540, 1250);
+    x.fillStyle = "rgba(200,205,212,.8)"; x.font = "400 30px sans-serif"; x.fillText("יריחו 12/2, אשקלון · @il.cutzz", 540, 1250);
     c.toBlob(function (blob) {
       if (!blob) return;
       var file = typeof File === "function" ? new File([blob], "ilcutzz-wrapped.png", { type: "image/png" }) : null;

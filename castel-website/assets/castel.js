@@ -14,10 +14,10 @@ const CONFIG = {
   instagramHandle: "@il.cutzz",
 
   // לא להמציא. ריק = לא מוצג באתר
-  address: { he: "יריחו 11, אשקלון", en: "Jericho Street 11, Ashkelon, Israel" },
+  address: { he: "יריחו 12/2, אשקלון", en: "Jericho Street 12/2, Ashkelon, Israel" },
   // ניווט לפי כתובת (לא קואורדינטות מומצאות). להחליף בקישור לעסק המאומת כשיהיה.
   wazeUrl: "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes",
-  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jericho+11+Ashkelon+Israel",
+  mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jericho+12+Ashkelon+Israel",
   hours: [],                                   // למשל [{ he: "ראשון – חמישי", en: "Sun – Thu", time: "10:00 – 20:00" }]
   instructor: { he: "", en: "" },              // שם המדריך, למשל { he: "שם פרטי", en: "First name" }
 
@@ -157,7 +157,7 @@ const I18N = {
     "ct.title": "יצירת קשר", "ct.intro": "בחרו את הערוץ המתאים: שאלות על הקורס, תור לתספורת או כל דבר אחר.",
     "ch.aT": "פניות לאקדמיה", "ch.aP": "שאלות על הקורס והרשמה, ישירות בוואטסאפ.",
     "ch.bT": "תורים למספרה", "ch.bP": "קביעת תור לתספורת ישירות כאן באתר.", "bk.title": "קביעת תור", "bk.intro": "בוחרים שירות, יום ושעה. התור נקבע תוך דקה.",
-    "ch.gT": "פניות כלליות", "ct.call": "חיוג", "ct.city": "יריחו 11, אשקלון", "ct.hours": "שעות פעילות", "ct.addr": "כתובת", "ct.nav": "ניווט",
+    "ch.gT": "פניות כלליות", "ct.call": "חיוג", "ct.city": "יריחו 12/2, אשקלון", "ct.hours": "שעות פעילות", "ct.addr": "כתובת", "ct.nav": "ניווט",
     "foot.rights": "כל הזכויות שמורות", "foot.tag": "אקדמיה לספרות גברים ומספרה פרימיום באשקלון",
     title: { home: "il.cutzz · מספרת גברים באשקלון | קביעת תור אונליין", academy: "קורס ספרות גברים למתחילים · il.cutzz ACADEMY · אשקלון" }
   },
@@ -231,7 +231,7 @@ const I18N = {
     "ct.title": "Contact", "ct.intro": "Pick the right channel: course questions, a haircut appointment or anything else.",
     "ch.aT": "Academy inquiries", "ch.aP": "Course questions and registration, directly on WhatsApp.",
     "ch.bT": "Barbershop appointments", "ch.bP": "Book a haircut right here on the site.", "bk.title": "Book an appointment", "bk.intro": "Pick a service, day and time. Booked in a minute.",
-    "ch.gT": "General contact", "ct.call": "Call", "ct.city": "Jericho Street 11, Ashkelon", "ct.hours": "Opening hours", "ct.addr": "Address", "ct.nav": "Directions",
+    "ch.gT": "General contact", "ct.call": "Call", "ct.city": "Jericho Street 12/2, Ashkelon", "ct.hours": "Opening hours", "ct.addr": "Address", "ct.nav": "Directions",
     "foot.rights": "All rights reserved", "foot.tag": "Men's barbering academy and premium barbershop in Ashkelon",
     title: { home: "il.cutzz · Men's Barbershop in Ashkelon | Book Online", academy: "Men's Barbering Course for Beginners · il.cutzz ACADEMY · Ashkelon" }
   }
