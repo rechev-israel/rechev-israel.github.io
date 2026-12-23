@@ -133,8 +133,8 @@ export async function lastMinuteSlots(businessId: string, now = new Date()) {
  * and usual gap between visits. Needs at least 2 completed visits; otherwise null (normal booking).
  */
 export async function recommendation(businessId: string, customerId: string, now = new Date()) {
-  const visits = await db.appointment.findMany({ where: { customerId, businessId, status: "COMPLETED" }, orderBy: { startsAt: "asc" }, select: { startsAt: true, serviceId: true }, take: 50 });
-  if (visits.length < 2) return null;
+  const visits = await db.appointment.findMany({ where: { customerId, businessId, status: "COMPLETED" }, orderBy: { startsAt: "asc" }, select: { startsAt: true, serviceId: true, staffId: true }, take: 50 });
+  if (!visits.length) return null; // after the first visit already: "your next cut in ~3 weeks"
   const mode = <T,>(xs: T[]) => { const m = new Map<T, number>(); xs.forEach((x) => m.set(x, (m.get(x) ?? 0) + 1)); return [...m.entries()].sort((a, b) => b[1] - a[1])[0]?.[0]; };
   const serviceIds = visits.map((v) => v.serviceId).filter((x): x is string => Boolean(x));
   const favs = parseFavorites((await db.customer.findUnique({ where: { id: customerId }, select: { favorites: true } }))?.favorites);
@@ -145,23 +145,28 @@ export async function recommendation(businessId: string, customerId: string, now
   const minutes = visits.map((v) => { const p = zonedParts(v.startsAt); return p.hour * 60 + p.minute; });
   const prefMin = minutes.sort((a, b) => a - b)[Math.floor(minutes.length / 2)];
   const gaps = visits.slice(1).map((v, i) => (v.startsAt.getTime() - visits[i].startsAt.getTime()) / 86400_000).filter((g) => g >= 5 && g <= 120);
-  const gap = gaps.length ? Math.round(gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)]) : 28;
+  const gap = gaps.length ? Math.round(gaps.sort((a, b) => a - b)[Math.floor(gaps.length / 2)]) : 21;
   const upcoming = await db.appointment.count({ where: { customerId, status: { in: ["SCHEDULED", "CONFIRMED"] }, startsAt: { gt: now } } });
   if (upcoming) return null; // already booked — nothing to recommend
   const target = dayKey(Math.max(now.getTime(), visits[visits.length - 1].startsAt.getTime() + gap * 86400_000));
   const days = await availableDays(businessId, { serviceId: service.id, staffId: "any", withSlots: true }, now).catch(() => []);
   const candidates = days.filter((d) => d.date >= target && (d as { slots?: unknown[] }).slots?.length) as { date: string; slots: { start: number; label: string }[] }[];
   if (!candidates.length) return null;
+  // Same barber as usual, when he still takes online bookings and is free then.
+  const usual = mode(visits.map((v) => v.staffId).filter((x): x is string => Boolean(x)));
+  const staffId = usual && (await bookableStaff(businessId)).some((x) => x.id === usual) ? usual : null;
   const wd = (date: string) => { const d = parseDay(date)!; return d.weekday; };
   // saved favourite days / time range win over habits
   const okDay = (date: string) => (favs.days.length ? favs.days.includes(wd(date)) : wd(date) === weekday);
   const inRange = (t: number) => { if (favs.fromMin == null && favs.toMin == null) return true; const p = zonedParts(new Date(t)), m = p.hour * 60 + p.minute; return m >= (favs.fromMin ?? 0) && m < (favs.toMin ?? 1440); };
-  const ranged = candidates.map((d) => ({ ...d, slots: d.slots.filter((x) => inRange(x.start)) })).filter((d) => d.slots.length);
-  const pool = ranged.length ? ranged : candidates;
+  const mine = staffId ? candidates.map((d) => ({ ...d, slots: d.slots.filter((x) => ((x as { staff?: string[] }).staff ?? []).includes(staffId)) })).filter((d) => d.slots.length) : [];
+  const base = mine.length ? mine : candidates;
+  const ranged = base.map((d) => ({ ...d, slots: d.slots.filter((x) => inRange(x.start)) })).filter((d) => d.slots.length);
+  const pool = ranged.length ? ranged : base;
   const day = pool.slice(0, 10).find((d) => okDay(d.date)) ?? pool[0];
   const target2 = favs.fromMin != null || favs.toMin != null ? ((favs.fromMin ?? Math.max(0, (favs.toMin ?? 0) - 240)) + (favs.toMin ?? Math.min(1440, (favs.fromMin ?? 0) + 240))) / 2 : prefMin;
   const best = day.slots.map((x) => { const p = zonedParts(new Date(x.start)); return { x, diff: Math.abs(p.hour * 60 + p.minute - target2) }; }).sort((a, b) => a.diff - b.diff)[0].x;
-  return { serviceId: service.id, service: { he: service.nameHe, en: service.nameEn }, date: day.date, time: best.label, start: best.start, gapDays: gap, sameWeekday: wd(day.date) === weekday };
+  return { serviceId: service.id, service: { he: service.nameHe, en: service.nameEn }, date: day.date, time: best.label, start: best.start, gapDays: gap, staffId: mine.length ? staffId : null, sameWeekday: wd(day.date) === weekday };
 }
 
 // ───────── Who is asking: device key (MY il.cutzz) or the booking's private link ─────────

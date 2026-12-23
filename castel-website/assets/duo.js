@@ -118,7 +118,7 @@
   function submit() {
     if (sending) return; sending = true; S.busy = true; S.error = ""; render();
     var F = S.form, l = L(), dev = read(DEV);
-    fetch(API + "/duo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: S.date, start: S.start, a: { serviceId: S.a, name: F.an, phone: F.ap }, b: { serviceId: S.b, name: F.bn, phone: F.bp }, marketingConsent: !!F.mkt, terms: true, website: F.website || "", deviceToken: dev && /^[A-Za-z0-9_-]{30,64}$/.test(dev) ? dev : undefined }) })
+    fetch(API + "/duo", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ date: S.date, start: S.start, a: { serviceId: S.a, name: F.an, phone: F.ap }, b: { serviceId: S.b, name: F.bn, phone: F.bp }, marketingConsent: !!F.mkt, terms: true, website: F.website || "", deviceToken: dev && /^[A-Za-z0-9_-]{30,64}$/.test(dev) ? dev : undefined, channel: window.castelChannel ? window.castelChannel() : undefined }) })
       .then(function (r) { return r.json().catch(function () { return {}; }).then(function (d) { if (!r.ok) throw new Error(d.error || "err"); return d; }); })
       .then(function (d) { sending = false; S.busy = false; if (d.deviceToken) store(DEV, d.deviceToken); store(MEM, JSON.stringify({ name: F.an, phone: F.ap })); S.done = d; render(); window.scrollTo({ top: 0, behavior: reduce ? "auto" : "smooth" }); })
       .catch(function (x) { sending = false; S.busy = false; S.error = l.e[x.message] || l.e.err; if (x.message === "slot_taken") { loadSlots(); go(3, "back"); S.error = l.e.slot_taken; } render(); });

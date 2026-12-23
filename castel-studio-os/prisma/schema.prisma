@@ -344,6 +344,8 @@ model Appointment {
   status           AppointmentStatus @default(SCHEDULED)
   price            Decimal?          @db.Decimal(10, 2)
   source           String            @default("manual") // manual | external-import
+  /// Online bookings: where the customer came from (instagram, tiktok, google-ads, google-maps…). Whitelisted, never personal.
+  channel          String?
   externalRef      String?
   notes            String?
   cancelledAt      DateTime?

@@ -183,7 +183,7 @@ export function nextCutFrom(visits: Date[], prefs: ReminderPrefs, hasUpcoming: b
   if (!visits.length || hasUpcoming) return null;
   const last = visits[visits.length - 1];
   const gap = avgGapDays(visits);
-  const days = prefs.weeks ? prefs.weeks * 7 : gap ?? 28;
+  const days = prefs.weeks ? prefs.weeks * 7 : gap ?? 21;
   const basis = prefs.weeks ? "reminder" : gap ? "history" : "default";
   const due = new Date(last.getTime() + days * DAY);
   const daysSince = Math.floor((now.getTime() - last.getTime()) / DAY);

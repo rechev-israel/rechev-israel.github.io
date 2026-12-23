@@ -11,6 +11,40 @@
   if (navigator.doNotTrack === "1") return;
   var LOCAL = /localhost|127\.0\.0\.1/.test(location.hostname);
   var sent = {};
+  // ── Where did this visitor come from? (first-party; a channel NAME only, never an ID; sent only with a booking) ──
+  // Last non-direct touch is kept for 14 days so "saw it on Instagram, booked 2 days later" still counts.
+  var CHS = ["google-ads", "google-maps", "google", "instagram", "tiktok", "facebook", "whatsapp", "story", "link"];
+  var ALIAS = { ig: "instagram", insta: "instagram", tt: "tiktok", maps: "google-maps", gbp: "google-maps", gmb: "google-maps", fb: "facebook", wa: "whatsapp", ads: "google-ads", bio: "link" };
+  function detectChannel() {
+    var q = new URLSearchParams(location.search), s = (q.get("src") || "").toLowerCase();
+    s = ALIAS[s] || s;
+    if (CHS.indexOf(s) >= 0) return s;
+    if (q.get("gclid") || q.get("gbraid") || q.get("wbraid")) return "google-ads";
+    var us = (q.get("utm_source") || "").toLowerCase(), um = (q.get("utm_medium") || "").toLowerCase();
+    if (us) {
+      if (/google/.test(us)) return /cpc|ppc|paid|ads/.test(um) ? "google-ads" : "google";
+      if (/^(ig|instagram)/.test(us)) return "instagram";
+      if (/tiktok/.test(us)) return "tiktok";
+      if (/^(fb|facebook|meta)/.test(us)) return "facebook";
+      if (/whatsapp|^wa$/.test(us)) return "whatsapp";
+    }
+    var r = ""; try { r = document.referrer ? new URL(document.referrer).hostname : ""; } catch (e) { r = ""; }
+    if (!r || r === location.hostname) return "";
+    if (/(^|\.)instagram\.com$/.test(r)) return "instagram";
+    if (/(^|\.)tiktok\.com$/.test(r)) return "tiktok";
+    if (/(^|\.)(facebook\.com|fb\.com|fb\.me)$/.test(r)) return "facebook";
+    if (/(^|\.)whatsapp\.(com|net)$/.test(r)) return "whatsapp";
+    if (/(^|\.)google\.[a-z.]+$/.test(r)) return "google";
+    return "";
+  }
+  (function () {
+    var c = detectChannel();
+    try { if (c) localStorage.setItem("castel.ch", JSON.stringify({ c: c, t: Date.now() })); } catch (e) { /* private mode */ }
+  })();
+  window.castelChannel = function () {
+    try { var v = JSON.parse(localStorage.getItem("castel.ch") || "null"); if (v && CHS.indexOf(v.c) >= 0 && Date.now() - v.t < 14 * 86400000) return v.c; } catch (e) { /* ignore */ }
+    return "direct";
+  };
   // ── Google Ads (owner's account). Empty = off. The ID is public (it appears in every site using a Google tag). ──
   var GADS_ID = "AW-18647057132"; // Google Ads (il.cutzz)
   var GADS_LABEL = "01Q0COKistIdEOyFzrtF"; // "קביעת פגישה" conversion label for "booked" (send_to = GADS_ID + "/" + GADS_LABEL)

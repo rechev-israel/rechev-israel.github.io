@@ -114,7 +114,7 @@ async function overviewFor(c: NonNullable<Awaited<ReturnType<typeof customerByPh
     return {
       id: a.id, status: a.status, service: a.service ? { he: a.service.nameHe, en: a.service.nameEn } : null,
       date: `${p.year}-${pad(p.month)}-${pad(p.day)}`, time: `${pad(p.hour)}:${pad(p.minute)}`,
-      durationMin: Math.round((a.endsAt.getTime() - a.startsAt.getTime()) / 60000), price: toNumber(a.price), staff: a.staff?.name ?? null,
+      durationMin: Math.round((a.endsAt.getTime() - a.startsAt.getTime()) / 60000), price: toNumber(a.price), staff: a.staff?.name ?? null, staffId: a.staffId,
       canCancel: isUp(a) && canCustomerCancel(a.startsAt.getTime(), now, settings.cancelNoticeMin),
     };
   };

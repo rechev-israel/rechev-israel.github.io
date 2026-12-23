@@ -53,7 +53,7 @@ export default async function MarketingPage({ searchParams }: { searchParams: Pr
 
   return (
     <>
-      <PageHeader title={t.nav.marketing} subtitle={L("קמפיינים, לוח תוכן לאינסטגרם וטיקטוק, משפך לידים ומחוללי תוכן AI", "Campaigns, Instagram & TikTok content calendar, lead funnel and AI content generators")} />
+      <PageHeader title={t.nav.marketing} subtitle={L("קמפיינים, לוח תוכן לאינסטגרם וטיקטוק, משפך לידים ומחוללי תוכן AI", "Campaigns, Instagram & TikTok content calendar, lead funnel and AI content generators")} actions={<Link href="/marketing/story" className="inline-flex h-9 items-center rounded-full bg-gold px-4 text-sm font-semibold text-black">{L("📸 סטורי תורים פנויים", "📸 Free-slots story")}</Link>} />
       <nav className="-mx-4 mb-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:mx-0 sm:px-0">
         {TABS.map((k) => <Link key={k} href={`/marketing?tab=${k}`} className={buttonClass(tab === k ? "outline" : "ghost", "sm", "shrink-0")}>{tabLabel[k]}</Link>)}
       </nav>

@@ -34,7 +34,7 @@
 
   // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
   var ADDR = { he: "יריחו 12/2, אשקלון", en: "Jericho Street 12/2, Ashkelon, Israel" };
-  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
+  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2012%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
   var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+12+Ashkelon+Israel";
   function locBlock() {
     var he = document.documentElement.lang !== "en";
@@ -81,7 +81,7 @@
       transfer: "↪ העברה למישהו אחר", transferH: "העברת התור למישהו אחר", transferSub: "המספרה צריכה לאשר את ההעברה. עד אז התור נשאר שלך בדיוק כמו שהוא.", transferName: "שם מלא של מי שיגיע", transferPhone: "הטלפון שלו/ה", transferSend: "שליחת בקשה", transferPending: "בקשת העברה ל־{n} ממתינה לאישור המספרה.", transferRejected: "בקשת ההעברה לא אושרה. התור נשאר שלך.", transferCancel: "ביטול הבקשה", transferSent: "הבקשה נשלחה ✓",
       favH: "המועדפים שלי", favSub: "נשתמש בזה כדי להציע לך תורים מתאימים. אפשר לשנות בכל רגע.", favService: "שירות מועדף", favStaff: "ספר מועדף", favDays: "ימים מועדפים", favFrom: "שעות מועדפות: מ־", favTo: "עד", favSave: "שמירת מועדפים", anyOpt: "ללא העדפה",
       eTransfer: { same_phone: "זה המספר שלך. צריך מספר של אדם אחר.", pending: "כבר יש בקשת העברה ממתינה.", name: "נא למלא שם מלא.", phone: "מספר טלפון לא תקין.", not_active: "אי אפשר להעביר את התור הזה." },
-      sugH: "מומלץ בשבילך", sugBody: "לפי הביקורים שלך: {s}, {d} ב־{t}", sugGo: "לבחירת שעה ואישור", sugNote: "שעה פנויה אמיתית לפי היומן. התור נקבע רק אחרי שתאשר.",
+      sugH: "מומלץ בשבילך", sugBody: "לפי הביקורים שלך: {s}, {d} ב־{t}", sugGo: "לבחירת שעה ואישור", sugYes: "קביעת התור הזה", sugWith: " אצל {b}", sugNote: "שעה פנויה אמיתית לפי היומן. התור נקבע רק אחרי שתאשר.",
       apCard: "כרטיס התור", apRef: "מספר הזמנה", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "שתף את התור", apDownload: "הורדת הכרטיס", apShareText: "נתראה ב־il.cutzz ✂️ {s} · {d} בשעה {t}",
       rq: "בקשות מיוחדות", rqSub: "ספרו לספר מה אתם רוצים לפני התור. הבקשה לא משנה את משך התור או את המחיר.", rqStyle: "סגנון", rqFade: "סוג פייד", rqBeard: "העדפות לזקן", rqChanges: "מה לשנות מהפעם הקודמת", rqNote: "הערה", rqPhoto: "תמונת השראה (תוצג לספר)", rqReview: "סיכום הבקשה", rqConfirm: "שליחה לספר", rqEdit: "עריכה", rqSent: "הבקשה נשלחה לספר ✓", rqRemove: "מחיקת הבקשה", rqHas: "יש בקשה", rqEmpty: "מלאו לפחות פרט אחד.", rqPh: { changes: "למשל: פייד נמוך ולהשאיר יותר אורך למעלה" },
       surprise: "ההפתעה שלך מ־il.cutzz", surpriseSub: "גרדו את הכרטיס כדי לחשוף את ההטבה שלכם.", surpriseOpen: "לחשיפת ההפתעה", surpriseGot: "ההטבה נשמרה בהטבות שלך ✓", surpriseHint: "גרדו כאן ✨", nSurprise: "מחכה לך הפתעה מ־il.cutzz 🎁",
@@ -115,7 +115,7 @@
       transfer: "↪ Give to someone else", transferH: "Transfer your appointment", transferSub: "The shop needs to approve the transfer. Until then the appointment stays yours exactly as it is.", transferName: "Full name of who's coming", transferPhone: "Their phone", transferSend: "Send request", transferPending: "Transfer to {n} is waiting for the shop's approval.", transferRejected: "The transfer wasn't approved. The appointment is still yours.", transferCancel: "Cancel request", transferSent: "Request sent ✓",
       favH: "My favourites", favSub: "We use this to suggest times that suit you. Change it anytime.", favService: "Favourite service", favStaff: "Favourite barber", favDays: "Favourite days", favFrom: "Preferred hours: from", favTo: "until", favSave: "Save favourites", anyOpt: "No preference",
       eTransfer: { same_phone: "That's your number. Use the other person's number.", pending: "A transfer request is already pending.", name: "Please enter a full name.", phone: "Invalid phone number.", not_active: "This appointment can't be transferred." },
-      sugH: "Recommended for you", sugBody: "Based on your visits: {s}, {d} at {t}", sugGo: "Pick the time & confirm", sugNote: "A real free time from the calendar. Booked only after you confirm.",
+      sugH: "Recommended for you", sugBody: "Based on your visits: {s}, {d} at {t}", sugGo: "Pick the time & confirm", sugYes: "Book this time", sugWith: " with {b}", sugNote: "A real free time from the calendar. Booked only after you confirm.",
       apCard: "Appointment card", apRef: "Booking ref", apApple: "Apple / iPhone", apGoogle: "Google Calendar", apShare: "Share", apDownload: "Download card", apShareText: "See you at il.cutzz ✂️ {s} · {d} at {t}",
       rq: "Special requests", rqSub: "Tell your barber what you'd like before the appointment. It doesn't change duration or price.", rqStyle: "Style", rqFade: "Fade type", rqBeard: "Beard", rqChanges: "What to change from last time", rqNote: "Note", rqPhoto: "Inspiration photo (shown to your barber)", rqReview: "Summary", rqConfirm: "Send to barber", rqEdit: "Edit", rqSent: "Sent to your barber ✓", rqRemove: "Delete request", rqHas: "Request sent", rqEmpty: "Fill in at least one detail.", rqPh: { changes: "e.g. low fade, keep more length on top" },
       surprise: "Your il.cutzz surprise", surpriseSub: "Scratch the card to reveal your benefit.", surpriseOpen: "Reveal", surpriseGot: "Saved to your rewards ✓", surpriseHint: "Scratch here ✨", nSurprise: "A surprise from CASTEL is waiting 🎁",
@@ -161,7 +161,8 @@
   // ───────── views ─────────
   function svcById(id) { return (S.data.services || []).filter(function (s) { return s.id === id; })[0]; }
   function lastRebook() { return (S.data.history || []).filter(function (a) { return a.serviceId && a.status === "COMPLETED"; })[0] || (S.data.history || []).filter(function (a) { return a.serviceId; })[0]; }
-  function bookUrl(svc, date) { return "/book/" + (svc ? "?service=" + encodeURIComponent(svc) + (date ? "&date=" + date : "") : ""); }
+  function bookUrl(svc, date, staff, start) { return "/book/" + (svc ? "?service=" + encodeURIComponent(svc) + (staffName(staff) ? "&staff=" + encodeURIComponent(staff) : "") + (date ? "&date=" + date : "") + (start ? "&start=" + start : "") : ""); }
+  function staffName(id) { var p = id && (S.data.staff || []).filter(function (x) { return x.id === id; })[0]; return p ? p.name : ""; } // only barbers who take online bookings
 
   function arrivalRow(n) {
     var a = n.arrival, l = L(); if (!a) return "";
@@ -220,8 +221,8 @@
     } else {
       if (!(d.visitsTotal || 0) && !(d.history || []).length) h += welcomeCard();
       h += nextCutCard();
-      if (d.suggestion) { var sg = d.suggestion; h += '<div class="my-card gold my-sug"><p class="my-eyebrow">✦ ' + l.sugH + "</p><h3>" + esc(l.sugBody.replace("{s}", svcName(sg.service)).replace("{d}", dLong(sg.date)).replace("{t}", sg.time)) + '</h3><p class="my-muted bp-small">' + l.sugNote + '</p><div class="my-row"><a class="bp-btn sm" href="' + bookUrl(sg.serviceId, sg.date) + '">' + l.sugGo + "</a></div></div>"; }
-      h += '<div class="my-card"><h3>' + l.noNext + '</h3><p class="my-muted">' + l.noNextSub + '</p><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + "</a>" + (lastRebook() ? '<a class="bp-btn ghost sm" href="' + bookUrl(lastRebook().serviceId) + '">' + l.again + "</a>" : "") + "</div></div>";
+      if (d.suggestion) { var sg = d.suggestion; h += '<div class="my-card gold my-sug"><p class="my-eyebrow">✦ ' + l.sugH + "</p><h3>" + esc(l.sugBody.replace("{s}", svcName(sg.service)).replace("{d}", dLong(sg.date)).replace("{t}", sg.time) + (staffName(sg.staffId) ? l.sugWith.replace("{b}", staffName(sg.staffId)) : "")) + '</h3><p class="my-muted bp-small">' + l.sugNote + '</p><div class="my-row"><a class="bp-btn sm" href="' + bookUrl(sg.serviceId, sg.date, sg.staffId, sg.staffId ? sg.start : 0) + '">' + (staffName(sg.staffId) ? l.sugYes : l.sugGo) + "</a></div></div>"; }
+      h += '<div class="my-card"><h3>' + l.noNext + '</h3><p class="my-muted">' + l.noNextSub + '</p><div class="my-row"><a class="bp-btn sm" href="/book/">' + l.book + "</a>" + (lastRebook() ? '<a class="bp-btn ghost sm" href="' + bookUrl(lastRebook().serviceId, "", lastRebook().staffId) + '">' + l.again + "</a>" : "") + "</div></div>";
     }
     h += "</section>";
     var notes = (d.notifications || []).map(function (x) {
@@ -240,7 +241,7 @@
     var rb = lastRebook();
     h += '<section class="my-sec"><h2>' + l.quick + '</h2><div class="my-quick">' +
       '<a class="my-q" href="/book/">' + ICON.plus + "<b>" + l.qBook + "</b><small>" + l.qBookSub + "</small></a>" +
-      (rb ? '<a class="my-q" href="' + bookUrl(rb.serviceId) + '">' + ICON.repeat + "<b>" + l.again + "</b><small>" + esc(svcName(rb.service)) + "</small></a>" : '<button type="button" class="my-q" data-tab="appts" data-focus="wl">' + ICON.clock + "<b>" + l.qWait + "</b><small>" + l.qWaitSub + "</small></button>") +
+      (rb ? '<a class="my-q" href="' + bookUrl(rb.serviceId, "", rb.staffId) + '">' + ICON.repeat + "<b>" + l.again + "</b><small>" + esc(svcName(rb.service)) + "</small></a>" : '<button type="button" class="my-q" data-tab="appts" data-focus="wl">' + ICON.clock + "<b>" + l.qWait + "</b><small>" + l.qWaitSub + "</small></button>") +
       '<button type="button" class="my-q" data-tab="cut">' + ICON.cut + "<b>" + l.qCut + "</b><small>" + l.qCutSub + "</small></button>" +
       '<button type="button" class="my-q" data-tab="looks">' + ICON.img + "<b>" + l.qLooks + "</b><small>" + l.qLooksSub + "</small></button>" +
       p4Quick() +
@@ -398,7 +399,7 @@
     var l = L(), act = "";
     if (upcoming) act = '<button type="button" class="my-chip" data-apcard="' + a.id + '">✦ ' + l.apCard + '</button><button type="button" class="my-chip" data-request="' + a.id + '">✂ ' + (a.hasRequest ? l.rqHas : l.rq) + '</button><button type="button" class="my-chip" data-ics="' + a.id + '">' + ICON.cal + l.cal + "</button>" + (a.canCancel ? '<button type="button" class="my-chip danger" data-cancel="' + a.id + '">' + l.cancel + "</button>" : "");
     else {
-      if (a.serviceId) act += '<a class="my-chip" href="' + bookUrl(a.serviceId) + (a.status === "COMPLETED" ? "&replay=" + a.date : "") + '">' + ICON.repeat + (a.status === "COMPLETED" ? P().replay : l.again) + "</a>";
+      if (a.serviceId) act += '<a class="my-chip" href="' + bookUrl(a.serviceId, "", a.staffId) + (a.status === "COMPLETED" ? "&replay=" + a.date : "") + '">' + ICON.repeat + (a.status === "COMPLETED" ? P().replay : l.again) + "</a>";
       if (a.status === "COMPLETED") act += a.myRating ? '<button type="button" class="my-chip" data-myrate="' + a.id + '">' + esc(P().myRated.replace("{n}", a.myRating)) + "</button>" : '<button type="button" class="my-chip" data-myrate="' + a.id + '">✎ ' + P().myRate + "</button>";
       if (a.canReview) act += '<button type="button" class="my-chip" data-rate="' + a.id + '">★ ' + l.rate + "</button>";
       else if (a.rating) act += '<span class="my-stars" aria-label="' + l.rated + " " + a.rating + '/5">' + "★★★★★".slice(0, a.rating) + "</span>";
@@ -546,7 +547,7 @@
     he: {
       welcomeH: "ברוך הבא ל־<span class=\"ilc\">il.cutzz</span>", welcomeSub: "מספרה בוטיק ביריחו 12/2, אשקלון. ככה זה עובד:", welcomeSteps: ["בוחרים שירות", "בוחרים יום ושעה פנויים", "מקבלים אישור ותזכורת, ומגיעים"], welcomeSvc: "לשירותים ולמחירים", welcomePrefs: "ספר לנו על השיער שלך (לא חובה)",
       nextCutH: "התספורת הבאה", nextCutBody: "עברו {w} מהתספורת האחרונה שלך. אולי הגיע הזמן להתחדש?", nextCutSoon: "התספורת האחרונה שלך הייתה לפני {w}. לפי הקצב שלך, כדאי לקבוע לקראת {d}.", wk1: "שבוע", wkN: "{n} שבועות", days0: "כמה ימים",
-      basis: { history: "לפי הקצב שלך", reminder: "לפי התזכורת שבחרת", default: "כלל אצבע: כל 4 שבועות" }, bookNow: "לקביעת תור",
+      basis: { history: "לפי הקצב שלך", reminder: "לפי התזכורת שבחרת", default: "כלל אצבע: כל 3 שבועות" }, bookNow: "לקביעת תור",
       qPassport: "הדרכון שלי", qPassportSub: "פרופיל, הישגים וכרטיס", qJourney: "המסע שלי", qJourneySub: "כל התספורות שלך", qWrapped: "WRAPPED", qWrappedSub: "הסיכום האישי שלך",
       nNextcut: "עברו {w} מהתספורת האחרונה. אולי הגיע הזמן להתחדש?", nConsult: "המספרה ענתה לבקשת הייעוץ שלך", nConsultGo: "לתשובה",
       hairH: "פרופיל השיער שלי", hairSub: "עוזר לנו להתאים לך תספורת וטיפוח. אפשר לשנות או למחוק בכל רגע.", hType: "סוג שיער", hTexture: "עובי השיער", hLength: "אורך", hStyles: "סגנונות שאני אוהב", hAddStyle: "הוספת סגנון", hProducts: "מוצרים שאני משתמש בהם", hStyling: "העדפות עיצוב", hSave: "שמירת פרופיל", hClear: "מחיקת הפרופיל", hClearQ: "למחוק את פרופיל השיער?",
@@ -571,7 +572,7 @@
     en: {
       welcomeH: "Welcome to <span class=\"ilc\">il.cutzz</span>", welcomeSub: "A boutique barbershop at Yericho 12/2, Ashkelon. Here's how it works:", welcomeSteps: ["Pick a service", "Pick a free day and time", "Get a confirmation and reminder, then come in"], welcomeSvc: "Services & prices", welcomePrefs: "Tell us about your hair (optional)",
       nextCutH: "Your next haircut", nextCutBody: "It's been {w} since your last haircut. Time for a fresh one?", nextCutSoon: "Your last haircut was {w} ago. At your pace, aim for around {d}.", wk1: "a week", wkN: "{n} weeks", days0: "a few days",
-      basis: { history: "Based on your pace", reminder: "Based on your reminder", default: "Rule of thumb: every 4 weeks" }, bookNow: "Book now",
+      basis: { history: "Based on your pace", reminder: "Based on your reminder", default: "Rule of thumb: every 3 weeks" }, bookNow: "Book now",
       qPassport: "My passport", qPassportSub: "Profile, badges & card", qJourney: "My journey", qJourneySub: "All your haircuts", qWrapped: "WRAPPED", qWrappedSub: "Your personal recap",
       nNextcut: "It's been {w} since your last haircut. Time for a fresh one?", nConsult: "The shop answered your consultation", nConsultGo: "See answer",
       hairH: "My hair profile", hairSub: "Helps us tailor your cut and care. Change or delete it anytime.", hType: "Hair type", hTexture: "Thickness", hLength: "Length", hStyles: "Styles I like", hAddStyle: "Add a style", hProducts: "Products I use", hStyling: "Styling preferences", hSave: "Save profile", hClear: "Delete profile", hClearQ: "Delete your hair profile?",

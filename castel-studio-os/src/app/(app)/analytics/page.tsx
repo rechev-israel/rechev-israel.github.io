@@ -9,10 +9,13 @@ import { bookingAnalytics } from "@/server/services/bookings";
 import { Badge, Card, CardTitle, EmptyState, Notice, PageHeader, Stat, Table, Td, Th } from "@/components/ui";
 import { CategoryBars, RevenueChart } from "@/components/charts";
 import { Forbidden } from "@/components/forbidden";
+import { channelReport } from "@/server/services/acquisition";
 
 export const metadata = { title: "Analytics" };
 
-export default async function AnalyticsPage() {
+export default async function AnalyticsPage({ searchParams }: { searchParams: Promise<{ days?: string }> }) {
+  const sp = await searchParams;
+  const chDays = sp.days === "90" ? 90 : sp.days === "7" ? 7 : 30;
   const { user, t, locale, allowed } = await pageGuard("dashboard.view");
   if (!allowed) return <Forbidden message={t.errors.forbidden} />;
   const since = addMonths(startOfMonth(), -5);
@@ -26,6 +29,10 @@ export default async function AnalyticsPage() {
     bookingAnalytics(user.businessId, 30),
     bookingAnalytics(user.businessId, 90),
   ]);
+  const channels = await channelReport(user.businessId, chDays);
+  const he = locale === "he";
+  const ils = (n: number) => `₪${Math.round(n).toLocaleString("he-IL")}`;
+  const chTotal = channels.reduce((a, r) => ({ bookings: a.bookings + r.bookings, revenue: a.revenue + r.revenue, newCustomers: a.newCustomers + r.newCustomers }), { bookings: 0, revenue: 0, newCustomers: 0 });
   const totalCustomers = segments.reduce((s, x) => s + x._count, 0);
   const retained = segments.filter((s) => s.status === "ACTIVE" || s.status === "VIP").reduce((s, x) => s + x._count, 0);
   const leadSources = Object.entries(leads.reduce<Record<string, number>>((a, l) => ((a[l.source ?? "—"] = (a[l.source ?? "—"] ?? 0) + 1), a), {})).map(([label, amount]) => ({ label, amount }));
@@ -40,6 +47,25 @@ export default async function AnalyticsPage() {
         <Stat label={`${t.bookings.noShowRate} 30/90`} value={`${b30.noShowRate ?? "—"}% / ${b90.noShowRate ?? "—"}%`} />
         <Stat label={`${t.bookings.cancellationRate} 30/90`} value={`${b30.cancellationRate ?? "—"}% / ${b90.cancellationRate ?? "—"}%`} />
       </div>
+      <Card className="mb-4" id="channels">
+        <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+          <CardTitle>{he ? "מאיפה מגיעים הלקוחות" : "Where customers come from"}</CardTitle>
+          <div className="flex gap-1 text-xs">{[7, 30, 90].map((d) => <Link key={d} href={`/analytics?days=${d}#channels`} className={`rounded-full px-3 py-1 ${d === chDays ? "bg-gold text-black" : "bg-surface-2 hover:text-gold"}`}>{d} {he ? "יום" : "days"}</Link>)}</div>
+        </div>
+        {channels.length ? (
+          <>
+            <ul className="space-y-3">{channels.map((r) => (
+              <li key={r.key}>
+                <div className="flex items-baseline justify-between gap-3 text-sm"><span className="font-medium">{he ? r.he : r.en}</span><b className="shrink-0 tabular-nums text-gold">{ils(r.revenue)}</b></div>
+                <div className="my-1 h-2 overflow-hidden rounded-full bg-surface-2"><div className="h-full rounded-full bg-gold" style={{ width: `${(r.bookings / Math.max(1, ...channels.map((c) => c.bookings))) * 100}%` }} /></div>
+                <p className="text-xs tabular-nums text-muted">{r.bookings} {he ? "תורים" : "bookings"} · {r.newCustomers} {he ? "לקוחות חדשים" : "new customers"} · {chTotal.bookings ? Math.round((r.bookings / chTotal.bookings) * 100) : 0}%</p>
+              </li>))}
+            </ul>
+            <div className="mt-4 flex items-baseline justify-between gap-3 border-t border-white/10 pt-3 text-sm font-semibold"><span>{he ? "סה״כ" : "Total"}: {chTotal.bookings} {he ? "תורים" : "bookings"} · {chTotal.newCustomers} {he ? "לקוחות חדשים" : "new"}</span><span className="tabular-nums text-gold">{ils(chTotal.revenue)}</span></div>
+            <p className="mt-2 text-xs text-muted">{he ? "לפי תורים שנקבעו בתקופה. המקור נרשם אוטומטית מהקישור שממנו הלקוח הגיע (למשל ilcutzz.com/ig מהביו באינסטגרם). הכנסה = מחיר תורים שסומנו \"הושלם\"." : "By bookings made in the period. The source is recorded from the link the customer came from. Revenue = price of completed appointments."}</p>
+          </>
+        ) : <EmptyState title={he ? "עוד אין תורים בתקופה הזו" : "No bookings in this period yet"} />}
+      </Card>
       <div className="grid gap-4 lg:grid-cols-2">
         <Card><CardTitle>{t.dashboard.revenueTrend}</CardTitle><RevenueChart data={monthlySeries(txs, months)} locale={locale} labels={{ income: t.finance.income, expense: t.finance.expense, net: t.finance.net }} /></Card>
         <Card>

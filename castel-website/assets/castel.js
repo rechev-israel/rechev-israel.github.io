@@ -16,7 +16,7 @@ const CONFIG = {
   // לא להמציא. ריק = לא מוצג באתר
   address: { he: "יריחו 12/2, אשקלון", en: "Jericho Street 12/2, Ashkelon, Israel" },
   // ניווט לפי כתובת (לא קואורדינטות מומצאות). להחליף בקישור לעסק המאומת כשיהיה.
-  wazeUrl: "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes",
+  wazeUrl: "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2012%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes",
   mapsUrl: "https://www.google.com/maps/search/?api=1&query=Jericho+12+Ashkelon+Israel",
   hours: [],                                   // למשל [{ he: "ראשון – חמישי", en: "Sun – Thu", time: "10:00 – 20:00" }]
   instructor: { he: "", en: "" },              // שם המדריך, למשל { he: "שם פרטי", en: "First name" }

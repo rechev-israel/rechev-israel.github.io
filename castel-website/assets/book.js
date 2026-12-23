@@ -103,7 +103,7 @@
 
   // il.cutzz location (official address from the owner; navigation by address — no invented coordinates)
   var ADDR = { he: "יריחו 12/2, אשקלון", en: "Jericho Street 12/2, Ashkelon, Israel" };
-  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2011%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
+  var WAZE = "https://waze.com/ul?q=%D7%99%D7%A8%D7%99%D7%97%D7%95%2012%20%D7%90%D7%A9%D7%A7%D7%9C%D7%95%D7%9F&navigate=yes";
   var GMAPS = "https://www.google.com/maps/search/?api=1&query=Jericho+12+Ashkelon+Israel";
   function locBlock() {
     var he = document.documentElement.lang !== "en";
@@ -460,6 +460,16 @@
       forOther: f.forOther.checked, forName: f.forName ? f.forName.value : (S.form.forName || ""), forPhone: f.forPhone ? f.forPhone.value : (S.form.forPhone || "") };
   }
 
+  // Pick a barber (tap, or "book again with the same barber" link). With a wanted date, jump straight to its times.
+  function choosePerson(id) {
+    S.staff = id; if (S.staff !== "any") loadDays(); render(true);
+    var wd = S.wantDate, sv = S.service, st = S.staff, ws = S.wantStart; S.wantDate = ""; S.wantStart = 0;
+    if (wd && st !== "any") fetchDays(sv, st).then(function (days) {
+      if (S.service !== sv || S.staff !== st || S.step !== 2) return;
+      applyDays(days);
+      if (days.some(function (x) { return x.date === wd && x.free > 0; })) { S.date = wd; S.month = wd.slice(0, 7); loadSlots(); go(3, "fwd"); if (ws && (S.slots || []).some(function (x) { return x.start === ws; })) pickTime(ws); } else render();
+    });
+  }
   root.addEventListener("click", function (e) {
     var b = e.target.closest("button"); if (!b || b.disabled) return;
     var L = t();
@@ -467,15 +477,7 @@
       if (S.service !== b.dataset.svc) { S.service = b.dataset.svc; if (!manyBarbers() || S.staff !== "any") loadDays(); }
       b.classList.add("on"); // instant feedback, then glide on
       setTimeout(function () { go(2, "fwd"); }, reduce ? 0 : 180);
-    } else if (b.dataset.staff) {
-      S.staff = b.dataset.staff; if (S.staff !== "any") loadDays(); render(true);
-      var wd = S.wantDate, sv = S.service, st = S.staff; S.wantDate = "";
-      if (wd && st !== "any") fetchDays(sv, st).then(function (days) {
-        if (S.service !== sv || S.staff !== st || S.step !== 2) return;
-        applyDays(days);
-        if (days.some(function (x) { return x.date === wd && x.free > 0; })) { S.date = wd; S.month = wd.slice(0, 7); loadSlots(); go(3, "fwd"); } else render();
-      });
-    }
+    } else if (b.dataset.staff) choosePerson(b.dataset.staff);
     else if (b.classList.contains("bp-mnav")) { if (b.dataset.month) { S.month = b.dataset.month; render(); } }
     else if (b.dataset.date) { if (S.date !== b.dataset.date) { S.date = b.dataset.date; loadSlots(); } go(3, "fwd"); }
     else if (b.dataset.start) pickTime(Number(b.dataset.start));
@@ -547,7 +549,7 @@
     var L = t(), f = S.form;
     sending = true; S.busy = true; S.error = ""; render();
     post("", { serviceId: S.service, staffId: S.staff, date: S.date, start: S.start, name: f.name, phone: f.phone, notes: f.notes || undefined, marketingConsent: !!f.mkt,
-      forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, website: f.website || "", deviceToken: readDev() || undefined })
+      forName: f.forOther ? f.forName : undefined, forPhone: f.forOther ? f.forPhone : undefined, terms: true, website: f.website || "", deviceToken: readDev() || undefined, channel: window.castelChannel ? window.castelChannel() : undefined })
       .then(function (d) {
         sending = false; S.busy = false;
         if (d._ok && d.token) {
@@ -607,6 +609,9 @@
       if (d.open && qs && d.services.some(function (sv) { return sv.id === qs; })) {
         S.service = qs; go(2, "fwd");
         if (qd && /^\d{4}-\d{2}-\d{2}$/.test(qd)) S.wantDate = qd; // opened on that day once the customer picks the barber
+        S.wantStart = Number(qp.get("start")) || 0; // the recommended time: straight to the details if it is still free
+        var qst = qp.get("staff"); // "book again" with the same barber — only if he still takes online bookings
+        if (qst && d.staff.some(function (p) { return p.id === qst; })) choosePerson(qst);
       }
     }).catch(function () { S.cfg = { open: false }; render(); });
   }

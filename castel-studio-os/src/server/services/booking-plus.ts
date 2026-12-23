@@ -1,3 +1,4 @@
+import { normalizeChannel } from "@/lib/channels";
 import { randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -111,7 +112,7 @@ export async function duoDays(businessId: string, q: { a?: unknown; b?: unknown 
   return out;
 }
 
-export type DuoInput = { date?: unknown; start?: unknown; a?: { serviceId?: unknown; name?: unknown; phone?: unknown }; b?: { serviceId?: unknown; name?: unknown; phone?: unknown }; marketingConsent?: unknown; deviceToken?: unknown };
+export type DuoInput = { date?: unknown; start?: unknown; a?: { serviceId?: unknown; name?: unknown; phone?: unknown }; b?: { serviceId?: unknown; name?: unknown; phone?: unknown }; marketingConsent?: unknown; deviceToken?: unknown; channel?: unknown };
 
 /**
  * Book both appointments in ONE transaction: either both are created (same barber, back to back) or neither.
@@ -157,7 +158,7 @@ export async function createDuoBooking(businessId: string, input: DuoInput, now 
         };
         const ca = await person(pa, na, input.marketingConsent === true), cb = await person(pb, nb, false);
         const status = settings.autoConfirm ? "CONFIRMED" : "SCHEDULED";
-        const common = { businessId, branchId: branch?.id, staffId, status, source: "online", duoId } as const;
+        const common = { businessId, branchId: branch?.id, staffId, status, source: "online", channel: normalizeChannel(input.channel), duoId } as const;
         const x = await tx.appointment.create({ data: { ...common, customerId: ca.id, serviceId: sa.id, startsAt: aStart, endsAt: aEnd, price: sa.price, notes: `👥 תור זוגי עם ${nb}`, manageTokenHash: hashManageToken(tokA) } });
         const y = await tx.appointment.create({ data: { ...common, customerId: cb.id, serviceId: sb.id, startsAt: aEnd, endsAt: bEnd, price: sb.price, notes: `👥 תור זוגי עם ${na} · נקבע ע״י ${na}`, bookedByName: na, bookedByPhone: pa, manageTokenHash: hashManageToken(tokB) } });
         return [x, y] as const;

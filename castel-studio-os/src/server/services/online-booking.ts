@@ -1,3 +1,4 @@
+import { normalizeChannel } from "@/lib/channels";
 import { createHash, randomBytes } from "node:crypto";
 import { Prisma } from "@prisma/client";
 import { db } from "@/lib/db";
@@ -159,6 +160,8 @@ export type BookingInput = {
   serviceId: string; staffId: string; date: string; start: number; name: string; phone: string; notes?: string; marketingConsent?: boolean; locale?: string; deviceToken?: string;
   /** "Book for someone": the person getting the service (name + phone). The booker (name/phone above) is recorded, never linked to that person's account. */
   forName?: string; forPhone?: string;
+  /** Where the customer came from (whitelisted in normalizeChannel). */
+  channel?: string;
 };
 
 /** Create an online booking. Re-checks availability inside a SERIALIZABLE transaction, so two people can never take the same slot. */
@@ -224,7 +227,7 @@ export async function createOnlineBooking(businessId: string, input: BookingInpu
         return tx.appointment.create({
           data: {
             businessId, branchId: branch?.id, customerId: customer.id, serviceId: service.id, staffId, startsAt, endsAt,
-            status: settings.autoConfirm ? "CONFIRMED" : "SCHEDULED", price: service.price, source: "online",
+            status: settings.autoConfirm ? "CONFIRMED" : "SCHEDULED", price: service.price, source: "online", channel: normalizeChannel(input.channel),
             ...(booker ? { bookedByName: booker.name, bookedByPhone: booker.phone } : {}),
             notes: [premium || service.premiumOnly ? "⭐ תור פרימיום" : "", nameNote, booker ? `נקבע עבורו ע״י ${booker.name} · ${booker.phone}` : "", input.notes?.trim().slice(0, 500)].filter(Boolean).join("\n") || null, manageTokenHash: hashManageToken(token),
           },

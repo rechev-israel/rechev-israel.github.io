@@ -1,2 +1,9 @@
 # Short link for customers: leave a Google review
 /review  https://g.page/r/CbJNoslLk_MiEBM/review  302
+
+# Link in bio + source-tagged short links (the booking records where the customer came from)
+/ig      /link/?src=instagram    302
+/tt      /link/?src=tiktok       302
+/fb      /link/?src=facebook     302
+/maps    /book/?src=google-maps  302
+/story   /book/?src=story        302
