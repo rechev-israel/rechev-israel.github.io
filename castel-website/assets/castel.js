@@ -56,7 +56,7 @@ const CONFIG = {
       dhe: "תספורת גברים קלאסית, מותאמת למבנה הפנים ולסגנון שלך.", den: "A classic men's haircut, tailored to your face and style." },
     { he: "תספורת + זקן", en: "Haircut + Beard", price: 60,
       dhe: "תספורת יחד עם סידור הזקן, למראה שלם ומדויק.", den: "A haircut together with a beard tidy-up, for a complete look." },
-    { he: "סידור זקן", en: "Beard Tidy-Up", price: 0,
+    { he: "סידור זקן", en: "Beard Tidy-Up", price: 20,
       dhe: "סידור קווים וניקוי הזקן לגימור חד.", den: "Clean lines and a tidy shape for a sharp finish." },
     { he: "תספורת גזירות", en: "Scissor-Work Haircut", price: 90,
       dhe: "תספורת עם עבודת גזירות ומספריים מדויקת.", den: "A haircut with precise cutting and scissor work." },
